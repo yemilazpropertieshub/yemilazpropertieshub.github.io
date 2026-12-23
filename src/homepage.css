@@ -349,3 +349,43 @@ html:has(.public-site) { scroll-padding-top: calc(80px + env(safe-area-inset-top
   .public-site .property-grid .property-price b { font-size: 15px; color: #142f43; overflow-wrap: anywhere; }
   .public-site .property-grid .property-price > span { font-size: 10px; margin: 0; }
 }
+
+/* Property search and curated listings */
+.public-site .homepage-content .home-search {
+  display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr auto; gap: 10px;
+  align-items: end; max-width: 1050px; padding: 14px; margin: 0 0 12px;
+  background: #fff; border: 1px solid #e6e0d5; border-radius: 14px;
+  box-shadow: 0 8px 25px #0c1c2a26; color: #142f43;
+}
+.home-search label { display: grid; gap: 5px; min-width: 0; font-size: 12px; font-weight: 700; }
+.home-search :is(select,input) {
+  width: 100%; min-width: 0; height: 42px; padding: 0 9px; border: 1px solid #dcd6cd;
+  border-radius: 8px; background: #fbf9f5; color: #142f43; font: inherit; font-size: 14px;
+}
+.public-site .homepage-content .home-search button { min-height: 42px; padding: 0 16px; }
+.public-site .homepage-content .home-featured { background: #fff; }
+.home-featured-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+.home-featured-heading p { color: #526477; margin: 0; font-size: 14px; }
+.public-site .homepage-content .home-quick-actions {
+  display: flex; flex-wrap: wrap; gap: 10px; background: #f8f4eb;
+}
+.home-quick-actions :is(a,button) {
+  display: inline-flex; align-items: center; gap: 9px; border: 1px solid #e0d7ca;
+  border-radius: 10px; padding: 10px 14px; min-height: 44px; background: #fff;
+  color: #142f43; font-weight: 650; text-decoration: none; cursor: pointer;
+}
+.home-quick-actions :is(a,button):hover { border-color: #7553a0; color: #694993; }
+.property-cover { display: block; width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.public-site .property-image { overflow: hidden; }
+.public-site .property-image :is(.property-tag,.verified-tag,.listing-status-tag,.photo-count) { z-index: 1; }
+@media(max-width: 900px) {
+  .public-site .homepage-content .home-search { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .home-search button { grid-column: 1 / -1; }
+}
+@media(max-width: 700px) {
+  .public-site .homepage-content .home-search { gap: 8px; padding: 10px; }
+  .home-search label { font-size: 11px; }
+  .home-search :is(select,input) { height: 40px; font-size: 16px; }
+  .home-featured-heading { align-items: start; flex-direction: column; }
+  .home-quick-actions :is(a,button) { flex: 1 1 140px; font-size: 13px; }
+}
