@@ -155,3 +155,29 @@
 @media (prefers-reduced-motion: reduce) {
   .homepage-content *, .homepage-content *::before, .homepage-content *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Keep the public header in the viewport at every screen width. */
+.public-site {
+  --public-header-height: calc(80px + env(safe-area-inset-top, 0px));
+  padding-top: var(--public-header-height);
+}
+.public-site > .public-nav {
+  position: fixed !important;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--public-header-height);
+  box-sizing: border-box;
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  z-index: 100;
+  background: #fff;
+  transform: none !important;
+  box-shadow: 0 3px 14px #142f4310;
+}
+html:has(.public-site) {
+  scroll-padding-top: calc(var(--public-header-height, 80px) + 12px + env(safe-area-inset-top, 0px));
+}
+@media (max-width: 900px) {
+  .public-site { --public-header-height: calc(72px + env(safe-area-inset-top, 0px)); padding-top: var(--public-header-height); }
+  html:has(.public-site) { scroll-padding-top: calc(84px + env(safe-area-inset-top, 0px)); }
+}
