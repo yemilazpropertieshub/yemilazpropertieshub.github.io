@@ -263,3 +263,89 @@ html:has(.public-site) { scroll-padding-top: calc(80px + env(safe-area-inset-top
   .homepage-content .community-spotlight-grid { grid-template-columns: 1fr; }
   .public-site .public-footer { padding-block: 20px 12px; }
 }
+
+/* Two community profiles per row on phones */
+@media (max-width: 700px) {
+  .public-site .homepage-content .community-spotlight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .public-site .homepage-content .community-spotlight-card {
+    min-width: 0; min-height: 180px; padding: 12px;
+    border-radius: 13px;
+  }
+  .public-site .homepage-content .community-spotlight-card .community-member-avatar {
+    width: 38px; height: 38px;
+  }
+  .public-site .homepage-content .community-spotlight-card .community-member-role {
+    position: static; margin-top: 9px; font-size: 10px;
+  }
+  .public-site .homepage-content .community-spotlight-card h3 {
+    margin: 5px 0; font-size: clamp(14px, 4vw, 18px);
+    line-height: 1.25; overflow-wrap: anywhere;
+  }
+  .public-site .homepage-content .community-spotlight-card .community-member-level {
+    margin-top: 5px; padding: 4px 6px; font-size: 10px; line-height: 1.3;
+    max-width: 100%; border-radius: 9px;
+  }
+  .public-site .homepage-content .community-spotlight-card .community-member-level svg { flex: none; }
+  .public-site .homepage-content .community-card-open-hint { padding-top: 10px; font-size: 12px; }
+  .public-site .homepage-content .community-spotlight-card:focus-visible { outline: 3px solid #9067bd; outline-offset: 2px; }
+}
+
+/* Compact property cards for mobile browsing */
+@media (max-width: 700px) {
+  .public-site .property-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    align-items: stretch;
+  }
+  .public-site .property-grid .property-card {
+    display: block; min-width: 0; min-height: 0; border-radius: 13px;
+    overflow: hidden; background: #fff;
+  }
+  .public-site .property-grid .property-open {
+    display: flex; flex-direction: column; width: 100%; height: 100%;
+    min-width: 0; text-align: left;
+  }
+  .public-site .property-grid .property-image {
+    width: 100%; height: auto; min-height: 0; aspect-ratio: 1.35;
+    background-size: cover; background-position: center; flex: none;
+  }
+  .public-site .property-grid .property-tag {
+    top: 7px; left: 7px; padding: 4px 6px; font-size: 9px;
+    max-width: calc(100% - 42px); border-radius: 5px;
+  }
+  .public-site .property-grid .favourite-button {
+    top: 6px; right: 6px; width: 30px; height: 30px;
+  }
+  .public-site .property-grid .verified-tag {
+    top: auto; bottom: 6px; left: 7px; font-size: 9px;
+  }
+  .public-site .property-grid .listing-status-tag { bottom: 6px; left: 7px; }
+  .public-site .property-grid .photo-count { right: 6px; bottom: 6px; font-size: 9px; }
+  .public-site .property-grid .property-info {
+    display: flex; flex-direction: column; align-items: flex-start; flex: 1;
+    width: 100%; min-width: 0; padding: 10px; gap: 4px; box-sizing: border-box;
+  }
+  .public-site .property-grid .property-area {
+    font-size: 11px; line-height: 1.35; color: #53677b;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; overflow-wrap: anywhere;
+  }
+  .public-site .property-grid .property-info h3 {
+    margin: 0; font-size: 15px; line-height: 1.25; color: #142f43;
+    overflow-wrap: anywhere;
+  }
+  .public-site .property-grid .property-type-label { font-size: 12px; color: #526477; }
+  .public-site .property-grid .property-features {
+    display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 3px 0;
+    border: 0; width: 100%;
+  }
+  .public-site .property-grid .property-features span { font-size: 10px; }
+  .public-site .property-grid .property-price {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px;
+    border-top: 1px solid #e9e3da; margin-top: auto; padding-top: 8px; width: 100%;
+  }
+  .public-site .property-grid .property-price b { font-size: 15px; color: #142f43; overflow-wrap: anywhere; }
+  .public-site .property-grid .property-price > span { font-size: 10px; margin: 0; }
+}
