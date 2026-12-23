@@ -22,3 +22,38 @@
   .workspace-metric-icon { width: 30px; height: 30px; }
   .workspace-actions button { font-size: 12px; }
 }
+
+.workspace-action-centre { margin: 20px 0; padding: clamp(16px,2.5vw,28px); border: 1px solid #e1d9eb; border-radius: 16px; background: linear-gradient(135deg,#fff,#f8f3fc); color: #142f43; }
+.action-centre-heading h2 { margin: 5px 0; font-size: clamp(22px,2.5vw,32px); letter-spacing: -.04em; }
+.action-centre-heading p,.action-centre-grid p { color: #526477; line-height: 1.5; }
+.action-centre-heading { margin-bottom: 16px; }
+.action-centre-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+.action-centre-grid > div,.workspace-record-finder { background: #fff; border: 1px solid #e6dfd5; border-radius: 12px; padding: 14px; }
+.action-centre-grid h3 { margin: 0 0 9px; font-size: 17px; }
+.action-priorities button,.record-finder-results button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 9px 11px; margin-top: 6px; border: 1px solid #e6dfd5; border-radius: 9px; background: #fbf9f5; color: #142f43; text-align: left; cursor: pointer; }
+.action-priorities button span,.action-activity article { display: grid; gap: 3px; }
+.action-centre-grid small,.workspace-record-finder small { color: #526477; font-size: 12px; }
+.action-priorities .priority-urgent { background: #fff3e8; border-color: #ebc8a6; }
+.action-activity article { padding: 8px 0; border-bottom: 1px solid #eee8df; }
+.action-activity details,.workspace-record-finder { margin-top: 12px; }
+.workspace-action-centre summary { cursor: pointer; font-weight: 650; min-height: 32px; }
+.action-activity label { display: flex; align-items: center; gap: 8px; }
+.record-finder-controls,.record-finder-controls label { display: flex; align-items: center; gap: 8px; }
+.record-finder-controls label { flex: 1; min-width: 0; }
+.record-finder-controls :is(input,select) { min-width: 0; min-height: 42px; border: 1px solid #dcd4ca; border-radius: 8px; padding: 7px; background: #fff; color: #142f43; font-size: 16px; }
+.record-finder-controls input { width: 100%; }
+.record-finder-results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+.workspace-connection { padding: 10px; border-radius: 8px; background: #fff0de; color: #754310; }
+.workspace-action-centre :is(button,summary,input,select):focus-visible { outline: 3px solid #9067bd; outline-offset: 2px; }
+@media(max-width: 700px) {
+ .action-centre-grid { grid-template-columns: 1fr; }
+ .record-finder-results { grid-template-columns: 1fr; }
+ .record-finder-controls { flex-wrap: wrap; }
+ .record-finder-controls label { flex-basis: 100%; }
+}
+
+.record-finder-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.record-finder-filters label { display: grid; gap: 4px; flex: 1 1 130px; font-size: 12px; color: #526477; }
+.record-finder-filters :is(select,input) { min-height: 42px; min-width: 0; padding: 7px; border: 1px solid #dcd4ca; border-radius: 8px; background: #fff; color: #142f43; font-size: 16px; }
+.record-finder-results button span { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.workspace-action-centre button { min-height: 44px; }
