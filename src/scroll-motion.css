@@ -1,0 +1,19 @@
+/* Gentle, one-time entrances. Navigation remains fixed and untransformed. */
+.motion-pending {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.motion-visible {
+  transition: opacity 420ms ease-out, transform 420ms cubic-bezier(.22,1,.36,1);
+}
+.public-nav nav.is-open { animation: menu-appear 180ms ease-out both; }
+@keyframes menu-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-pending, .motion-visible {
+    opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+  .public-nav nav.is-open { animation: none; }
+}

@@ -10,6 +10,7 @@ import {
 import './style.css';
 import './palette.css';
 import './homepage.css';
+import './scroll-motion.css';
 import RoommateFinder from './RoommateFinder';
 
 const supabase = import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -3250,4 +3251,72 @@ function EmptyState({ title, text, action }) {
   return <div className="empty-management"><span><Building2 size={23}/></span><h3>{title}</h3><p>{text}</p>{action && <button className="secondary-button" onClick={action}><Plus size={15}/> Add a record</button>}</div>;
 }
 
-createRoot(document.getElementById('root')).render(<App/>);
+function ScrollMotion() {
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!('IntersectionObserver' in window)) return;
+    let observer;
+    let frame = 0;
+    const pending = new Set();
+    const selectors = [
+      '.homepage-content > section:not(.public-hero-banner) > div:first-child',
+      '.homepage-content .property-card',
+      '.homepage-content .community-spotlight-card',
+      '.homepage-content .home-feature-category',
+      '.homepage-content .market-card',
+      '.content-grid > .panel',
+      '.listings-section .property-card',
+      '.staff-property-card'
+    ].join(',');
+    function reveal(element) {
+      element.classList.remove('motion-pending');
+      element.classList.add('motion-visible');
+      pending.delete(element);
+      observer?.unobserve(element);
+    }
+    function scan() {
+      frame = 0;
+      if (preference.matches) return;
+      document.querySelectorAll(selectors).forEach((element) => {
+        if (element.classList.contains('motion-visible') || pending.has(element)) return;
+        const rect = element.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          element.classList.add('motion-visible');
+          return;
+        }
+        element.classList.add('motion-pending');
+        pending.add(element);
+        observer.observe(element);
+      });
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(scan); }
+    function reset() {
+      observer?.disconnect();
+      pending.forEach(reveal);
+      pending.clear();
+      if (preference.matches) return;
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => { if (entry.isIntersecting) reveal(entry.target); });
+      }, { threshold: 0.08, rootMargin: '0px 0px 24px 0px' });
+      schedule();
+    }
+    function onFocus(event) {
+      for (let element = event.target; element && element !== document.body; element = element.parentElement) {
+        if (pending.has(element)) reveal(element);
+      }
+    }
+    const changes = new MutationObserver(schedule);
+    changes.observe(document.getElementById('root'), { childList: true, subtree: true });
+    preference.addEventListener('change', reset);
+    document.addEventListener('focusin', onFocus);
+    reset();
+    return () => {
+      changes.disconnect(); observer?.disconnect(); cancelAnimationFrame(frame);
+      preference.removeEventListener('change', reset); document.removeEventListener('focusin', onFocus);
+      pending.forEach(reveal);
+    };
+  }, []);
+  return null;
+}
+
+createRoot(document.getElementById('root')).render(<><App/><ScrollMotion/></>);
