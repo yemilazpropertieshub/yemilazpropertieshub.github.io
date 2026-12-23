@@ -1,0 +1,55 @@
+/* Keep persistent navigation clear of content and give dialogs the full viewport. */
+html {
+  scroll-padding-top: calc(var(--visible-header-height, 0px) + var(--section-nav-height, 0px) + 12px);
+  scroll-padding-bottom: calc(var(--visible-bottom-height, 0px) + 12px);
+}
+html:has(.modal-backdrop, .confirm-backdrop, .rm-overlay, .spotlight-message-overlay, .gallery-lightbox) {
+  overflow: hidden;
+}
+body:has(.bottom-navigation) {
+  padding-bottom: var(--visible-bottom-height, 0px);
+}
+:is(.modal-backdrop, .confirm-backdrop, .rm-overlay, .spotlight-message-overlay) {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+}
+:is(.modal-backdrop > .modal, .confirm-backdrop > .confirm-dialog, .rm-overlay > .rm-dialog, .spotlight-message-overlay > *) {
+  min-height: 0;
+  max-height: calc(100vh - max(12px, env(safe-area-inset-top, 0px)) - max(12px, env(safe-area-inset-bottom, 0px)));
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top, 0px)) - max(12px, env(safe-area-inset-bottom, 0px)));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  margin-block: 0;
+  scroll-padding-block: 12px;
+}
+html:has(.modal-backdrop, .confirm-backdrop, .rm-overlay, .spotlight-message-overlay) .bottom-navigation {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* The navigation below the portal header follows its actual height on wrapped layouts. */
+.portal-section-navigation { top: var(--visible-header-height, 80px); }
+@media (max-width: 650px) {
+  .portal-section-navigation { top: var(--visible-header-height, 104px); }
+}
+@media (max-width: 700px) {
+  :is(.modal-backdrop > .modal, .confirm-backdrop > .confirm-dialog, .rm-overlay > .rm-dialog) {
+    width: min(100%, 600px);
+    box-sizing: border-box;
+  }
+  :is(.modal-backdrop, .confirm-backdrop, .rm-overlay) :is(input, select, textarea) {
+    scroll-margin-block: 12px;
+  }
+}
+/* A lightbox also needs to sit above the fixed public header. */
+.gallery-lightbox { z-index: 1000; }

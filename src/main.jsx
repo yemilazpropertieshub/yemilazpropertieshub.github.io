@@ -12,6 +12,8 @@ import './palette.css';
 import './homepage.css';
 import './scroll-motion.css';
 import './workspace-overview.css';
+import './viewport-layout.css';
+import ViewportLayout from './ViewportLayout';
 import RoommateFinder from './RoommateFinder';
 
 const supabase = import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -3529,4 +3531,4 @@ function ScrollMotion() {
   return null;
 }
 
-createRoot(document.getElementById('root')).render(<><App/><ScrollMotion/></>);
+createRoot(document.getElementById('root')).render(<><App/><ScrollMotion/><ViewportLayout/></>);
