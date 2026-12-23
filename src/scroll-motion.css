@@ -1,10 +1,10 @@
 /* Gentle, one-time entrances. Navigation remains fixed and untransformed. */
-.motion-pending {
-  opacity: 0;
-  transform: translateY(14px);
-}
-.motion-visible {
-  transition: opacity 420ms ease-out, transform 420ms cubic-bezier(.22,1,.36,1);
+/* Content stays visible even if an observer fails or is delayed. */
+.motion-pending { opacity: 1; }
+.motion-enter { animation: content-enter 380ms ease-out; }
+@keyframes content-enter {
+  from { opacity: .78; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 .public-nav nav.is-open { animation: menu-appear 180ms ease-out both; }
 @keyframes menu-appear {
@@ -12,8 +12,8 @@
   to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .motion-pending, .motion-visible {
-    opacity: 1 !important; transform: none !important; transition: none !important;
+  .motion-pending, .motion-visible, .motion-enter {
+    opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important;
   }
   .public-nav nav.is-open { animation: none; }
 }

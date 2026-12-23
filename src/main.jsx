@@ -3271,6 +3271,9 @@ function ScrollMotion() {
     function reveal(element) {
       element.classList.remove('motion-pending');
       element.classList.add('motion-visible');
+      if (!preference.matches && element.getBoundingClientRect().top < window.innerHeight && element.getBoundingClientRect().bottom > 0) {
+        element.classList.add('motion-enter');
+      }
       pending.delete(element);
       observer?.unobserve(element);
     }
@@ -3297,7 +3300,7 @@ function ScrollMotion() {
       if (preference.matches) return;
       observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => { if (entry.isIntersecting) reveal(entry.target); });
-      }, { threshold: 0.08, rootMargin: '0px 0px 24px 0px' });
+      }, { threshold: 0, rootMargin: '0px 0px 0px 0px' });
       schedule();
     }
     function onFocus(event) {
