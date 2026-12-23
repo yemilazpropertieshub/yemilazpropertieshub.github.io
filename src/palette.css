@@ -60,3 +60,48 @@ body,.public-site,.brand-site,.app-shell {
   .public-nav .brand-lockup>.brand-symbol { width:43px; height:43px }
   .brand-watermark>.brand-symbol { width:min(72%,125px) }
 }
+
+
+/* Persistent navigation */
+:root { --bottom-nav-height: 68px; --header-offset: 78px }
+html { scroll-padding-top: var(--header-offset); scroll-padding-bottom: calc(var(--bottom-nav-height) + 12px) }
+.public-nav,.portal-header,.login-portal-header,.main-area>.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: #fff; border-bottom: 1px solid var(--line);
+}
+.bottom-navigation {
+  position: fixed; inset: auto 0 0; z-index: 35;
+  padding: 0 max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+  background: #fff; border-top: 1px solid var(--line);
+  box-shadow: 0 -5px 24px #142f4310;
+}
+.bottom-navigation-inner {
+  min-height: var(--bottom-nav-height); max-width: 720px; margin: auto;
+  display: flex; align-items: stretch; justify-content: center; gap: 6px;
+}
+.bottom-navigation a,.bottom-navigation button {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; padding: 7px 4px;
+  border: 0; border-radius: 10px; background: transparent; color: #526477;
+  text-decoration: none; font: 600 11px 'DM Sans', sans-serif; text-align: center;
+}
+.bottom-navigation svg { flex: none; stroke-width: 1.8 }
+.bottom-navigation a:hover,.bottom-navigation button:hover,.bottom-navigation [aria-current="page"] {
+  background: #f1eaf8; color: #493268;
+}
+.bottom-navigation :focus-visible { outline: 2px solid #7553a0; outline-offset: -2px }
+body:has(.bottom-navigation) { padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom)) }
+.app-shell .bottom-navigation { left: 248px }
+.app-shell.navigation-open .sidebar { z-index: 45 }
+.app-shell.navigation-open .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 40; background: #142f4340; border: 0 }
+@media(max-width: 900px) {
+  .app-shell .bottom-navigation { left: 0 }
+  :root { --bottom-nav-height: 62px; --header-offset: 72px }
+}
+@media(max-width: 480px) {
+  .bottom-navigation-inner { gap: 2px }
+  .bottom-navigation a,.bottom-navigation button { font-size: 10px; gap: 3px }
+}
+@media(prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+}

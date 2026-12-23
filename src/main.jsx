@@ -133,6 +133,32 @@ function BrandWatermark() {
   return <div className="brand-watermark" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <BrandSymbol key={index}/>)}</div>;
 }
 
+function BottomNavigation({ items, active, label = 'Quick navigation' }) {
+  return <nav className="bottom-navigation" aria-label={label}>
+    <div className="bottom-navigation-inner">{items.map(({ label: title, Icon, href, onClick, key }) =>
+      href ? <a key={key || title} href={href} aria-current={active === key ? 'page' : undefined}><Icon size={20} aria-hidden="true"/><span>{title}</span></a>
+        : <button key={key || title} type="button" onClick={onClick} aria-current={active === key ? 'page' : undefined}><Icon size={20} aria-hidden="true"/><span>{title}</span></button>
+    )}</div>
+  </nav>;
+}
+
+function PortalBottomNavigation({ items }) {
+  const [available, setAvailable] = useState([]);
+  useEffect(() => {
+    const update = () => setAvailable(items.filter(item => document.getElementById(item.id)));
+    update();
+  }, [items.map(item => item.id).join('|')]);
+  const iconFor = (title) => /message/i.test(title) ? MessageCircle : /property|properties|tenancy/i.test(title) ? Building2 : /charge|payment/i.test(title) ? Wallet : /profile|account/i.test(title) ? UserRound : FileText;
+  const chosen = available.slice(0, 3);
+  if (!chosen.length) return null;
+  const messages = available.find(item => /messages/i.test(item.title));
+  if (messages && !chosen.some(item => item.id === messages.id)) chosen.push(messages);
+  return <BottomNavigation label="Portal quick navigation" items={chosen.map((item, index) => ({
+    label: item.title, Icon: iconFor(item.title),
+    onClick: () => document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }))}/>;
+}
+
 function ScrollNavigation() { return null; }
 
 function AuthLoadingScreen({ onContinue }) {
@@ -1496,11 +1522,11 @@ function App() {
   if (portal !== 'admin' && ['stakeholder', 'tenant','property_seeker','complainant'].includes(accountRole)) return <><StakeholderPortal auth={auth} role={accountRole} availablePortals={accountPortals} onSwitchPortal={switchAccountPortal} tenant={tenantAccount} contacts={tenantContacts} cases={stakeholderCases} activeComplaint={activeComplaint} setActiveComplaint={setActiveComplaint} messages={complaintMessages} onSend={addComplaintMessage} onResolution={changeComplaintResolution} properties={propertyRecords} onSubmitComplaint={submitComplaint} notifications={notifications} onReadNotification={markNotificationRead} complaintUnreadCounts={complaintUnreadCounts} onOpenComplaint={(item) => { markComplaintNotificationsRead(item.id); setActiveComplaint(item); }} onSignOut={() => supabase.auth.signOut()} toast={toast} onClearToast={() => setToast('')} onDownloadDocuments={downloadTenantPortalDocuments} tenantDocsBusy={tenantDocsBusy} canReviewUpgrades={isPlatformReviewer} onOpenUpgradeReview={() => window.location.assign(`${window.location.pathname}?portal=review`)}/><ScrollNavigation/><PropertyHelpAssistant/></>;
 
   return <>
-    <div className={`app-shell theme-${landlordProfile?.brand_template || 'jade'}`}>
+    <div className={`app-shell theme-${landlordProfile?.brand_template || 'jade'} ${menu ? 'navigation-open' : ''}`}>
       <ScrollNavigation/><PropertyHelpAssistant/>
       <BrandWatermark logo={showAdministrationOnly ? 'horizon' : landlordProfile?.brand_logo || 'horizon'}/>
       {menu && <button className="sidebar-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setMenu(false)}/>}
-      <aside id="property-navigation" className={`sidebar ${menu ? 'open' : ''}`} aria-label="Property management categories">
+      <aside id="property-navigation" tabIndex={-1} className={`sidebar ${menu ? 'open' : ''}`} aria-label="Property management categories">
         <div className="brand"><BrandLockup name={showAdministrationOnly ? 'Yemilaz Administration' : landlordProfile?.business_name || 'Yemilaz Properties'} logo={showAdministrationOnly ? 'horizon' : landlordProfile?.brand_logo || 'horizon'} className="workspace-brand"/><button type="button" className="mobile-close" aria-label="Close categories" onClick={() => setMenu(false)}><X size={19}/></button></div>
         <div className="workspace-pill"><div className="workspace-avatar">{showAdministrationOnly ? 'YA' : initials(landlordProfile?.business_name || 'Y')}</div><span>{showAdministrationOnly ? 'Administration centre' : landlordProfile?.business_name || 'Property portfolio'}</span><ChevronDown size={15}/></div>
         <div className="side-scroll">{(showAdministrationOnly ? [{ title: 'Platform administration', links: adminNavigationLinks }] : nav).map((group) => <div className="nav-group" key={group.title}><span className="nav-label">{group.title}</span>{group.links.map(([route, Icon, displayLabel = route]) => <button key={route} aria-current={page === route ? 'page' : undefined} className={`nav-link ${page === route ? 'selected' : ''}`} onClick={() => { setPage(route); setMenu(false); }}><Icon size={18} aria-hidden="true"/><span className="nav-link-label">{displayLabel}</span>{route === 'Tenants' && auth && <span className="nav-count" aria-label={`${tenants.length} tenants`}>{tenants.length}</span>}{route === 'Notifications' && notifications.some((notice) => !notice.read_at) && <span className="nav-count" aria-label={`${notifications.filter((notice) => !notice.read_at).length} unread notifications`}>{notifications.filter((notice) => !notice.read_at).length}</span>}</button>)}</div>)}</div>
@@ -1533,6 +1559,15 @@ function App() {
           onRecordPayment={() => setPage('Payments & charges')} onEditTransaction={(record) => setEditingPerson({ ...record, kind: 'charge' })} onVoidTransaction={voidTransaction} onSetTransactionPaid={setTransactionPaid} onDeleteTransaction={deleteUnpaidTransaction} transactionActionId={transactionActionId} onSendPacket={sendTenantPackets} sendingTenant={sendingTenant}
           onDownloadPdfs={downloadTenantPdfs} downloadingTenant={downloadingTenant} hasPaid={paidForTenant}
         />}
+        <BottomNavigation label="Dashboard quick navigation" active={page} items={[
+          ...(showAdministrationOnly ? [{ key: 'Platform overview', label: 'Overview', Icon: LayoutDashboard, onClick: () => setPage('Platform overview') }] : [
+            { key: 'Overview', label: 'Dashboard', Icon: LayoutDashboard, onClick: () => setPage('Overview') },
+            { key: 'Properties', label: 'Properties', Icon: Building2, onClick: () => setPage('Properties') },
+            { key: 'Tenants', label: 'Tenants', Icon: Users, onClick: () => setPage('Tenants') },
+            { key: 'Property messages', label: 'Messages', Icon: MessageCircle, onClick: () => setPage('Property messages') }
+          ]),
+          { key: 'menu', label: 'All sections', Icon: Menu, onClick: () => { if (window.matchMedia('(max-width: 900px)').matches) setMenu(open => !open); else document.getElementById('property-navigation')?.focus(); } }
+        ]}/>
         <footer className="site-footer"><BrandLockup name={landlordProfile?.business_name || 'Yemilaz Properties'} className="site-footer-brand"/><span>© {new Date().getFullYear()} {landlordProfile?.business_name || 'Yemilaz Properties'}</span><span>Property management and records by Yemilaz Properties.</span></footer>
       </main>
     </div>
@@ -1827,6 +1862,13 @@ function PublicLanding({ properties, onSignIn, onComplaint }) {
       </details><p className="support-legal-note">These general website guidelines are provided for information and do not replace the terms of a specific property agreement or advice from a qualified professional. Please have the policies reviewed for your business and local requirements before relying on them as formal legal documents.</p></section>
       </>}
     </main>
+    <BottomNavigation label="Website quick navigation" items={[
+      { label: 'Home', Icon: Home, href: policyPage ? '/' : '#top' },
+      { label: 'Properties', Icon: Building2, href: policyPage ? '/#homes' : '#homes' },
+      { label: 'Features', Icon: Sparkles, href: policyPage ? '/#features' : '#features' },
+      { label: 'Help', Icon: CircleHelp, href: policyPage ? '/#support' : '#support' },
+      { label: 'Sign in', Icon: KeyRound, onClick: onSignIn }
+    ]}/>
     <footer className="public-footer"><div className="footer-main">
       <div className="footer-brand-block"><a className="public-brand" href="#top" aria-label="Yemilaz Properties home"><BrandLockup name="Yemilaz Properties" logo="horizon"/></a><p>Property, made clearer.<br/><span>Discover, connect and manage spaces across Nigeria.</span></p></div>
       <div className="footer-link-group"><span className="footer-group-title">EXPLORE</span><nav aria-label="Explore Yemilaz Properties"><a href="#homes">Find a property</a><a href="#features">Platform features</a><a href="#about" onClick={(event) => { event.preventDefault(); openAbout(); }}>About us</a></nav></div>
@@ -2293,6 +2335,7 @@ function StaffPortal({ auth, role, availablePortals = [], onSwitchPortal, staff,
   return <div className="brand-site theme-jade staff-portal-shell"><header className="portal-header"><div className="portal-header-identity"><BrandLockup name="Yemilaz Properties" logo="horizon"/><span className="portal-role-chip">{roleLabel} portal</span></div><div className="portal-header-actions"><AccountPortalSwitcher roles={availablePortals} activeRole={role} onSelect={onSwitchPortal}/><button className="homepage-visibility-shortcut" onClick={() => window.location.assign(`${window.location.pathname}?portal=account&section=community`)}><Sparkles size={15}/><span>Community spotlight</span></button><PortalNotificationCenter notices={notifications} onRead={onReadNotification}/>{canReviewUpgrades&&<button className="secondary-button" onClick={onOpenUpgradeReview}><ShieldCheck size={14}/> Upgrade reviews</button>}<AccountProfilePhoto auth={auth}/><span className="portal-email" title={auth.email}>{auth.email}</span><button className="secondary-button portal-logout" onClick={onSignOut}><LogOut size={15}/> Sign out</button></div></header><main className="stakeholder-portal staff-portal">
     <section className={`staff-command-hero role-${role}`}><div className="staff-hero-content"><div className="staff-hero-kicker"><span className="staff-live-mark"><i/> YOUR PROPERTY TEAM</span><span className="staff-role-badge"><ShieldCheck size={13}/>{roleLabel} access</span></div><h1>Good day, {staffName.split(' ')[0]}</h1><p>{focus} Your role is connected to {properties.length} {properties.length === 1 ? 'property' : 'properties'} and {tenants.length} {tenants.length === 1 ? 'tenant record' : 'tenant records'}.</p><div className="staff-hero-actions">{shortcuts.map(([label,id,Icon],index)=><button key={id} className={index===0?'staff-hero-primary':'staff-hero-secondary'} onClick={()=>jumpTo(id)}><Icon size={16}/>{label}<ArrowRight size={14}/></button>)}</div></div><div className="staff-hero-aside"><div className="staff-monogram">{initials(staffName)}</div><span className="eyebrow">TODAY’S SNAPSHOT</span><div className="staff-hero-metrics"><article><Building2 size={15}/><span>Properties</span><b>{properties.length}</b></article><article><Users size={15}/><span>Tenant contacts</span><b>{tenants.length}</b></article><article><MessageCircle size={15}/><span>Open matters</span><b>{openCaseCount}</b></article><article><Bell size={15}/><span>New updates</span><b>{unreadCount}</b></article></div><small>{staff?.full_name ? `Profile: ${roleLabel}` : 'Your linked profile is being prepared'}</small></div></section>
     <PortalSectionNavigation items={sectionLinks} label={`${roleLabel} portal sections`}/>
+    <PortalBottomNavigation items={sectionLinks}/>
     <div className="staff-section-intro"><span className="eyebrow">YOUR ROLE AT A GLANCE</span><h2>{role === 'caretaker' ? 'Property care, made clear' : role === 'lawyer' ? 'Your legal work, in one place' : 'Your property relationships'}</h2><p>{roleDescription}</p></div>
     <div className="tenant-profile-grid"><section className="panel tenant-profile-section"><span className="eyebrow">CONTACT DETAILS</span><h2>{staffName}</h2><p>{staff?.email || auth.email}</p><p>{staff?.phone || 'Ask your property manager to add a phone number.'}</p><p>{staff?.permanent_address || 'No address is on file.'}</p></section><section className="panel tenant-profile-section"><span className="eyebrow">YOUR RESPONSIBILITIES</span><h2>{roleLabel}</h2><p>{roleDescription}</p><div className="tenant-profile-facts"><span>Assigned properties <b>{properties.length}</b></span><span>Tenant contacts <b>{tenants.length}</b></span></div></section></div>
     <section id="staff-properties" className="panel tenant-profile-section"><div className="panel-heading"><div><span className="eyebrow">PROPERTY RECORDS</span><h2>Properties assigned to you</h2><p>Review the locations and property details connected to your role.</p></div></div>{properties.length ? <div className="property-grid">{properties.map((property) => <article className="panel tenant-profile-section staff-property-card" key={property.id}><span className="eyebrow">{property.property_type || 'PROPERTY'} · {property.status || 'ASSIGNED'}</span><h2>{property.name}</h2><p>{[property.address, property.city, property.state, property.country].filter(Boolean).join(', ') || 'Address not provided'}</p></article>)}</div> : <EmptyState title="No properties assigned yet" text="Your property manager will add the property records connected to your role here."/>}</section>
@@ -2762,6 +2805,10 @@ function StakeholderPortal({ auth, role, availablePortals = [], onSwitchPortal, 
     <header className="portal-header"><div className="portal-header-identity"><BrandLockup name="Yemilaz Properties" logo="horizon"/><span className="portal-role-chip">{roleLabel} portal</span></div><div className="portal-header-actions"><AccountPortalSwitcher roles={availablePortals} activeRole={role} onSelect={onSwitchPortal}/><button className="homepage-visibility-shortcut" onClick={() => window.location.assign(`${window.location.pathname}?portal=account&section=community`)}><Sparkles size={15}/><span>Community spotlight</span></button><PortalNotificationCenter notices={notifications} onRead={onReadNotification}/>{canReviewUpgrades&&<button className="secondary-button" onClick={onOpenUpgradeReview}><ShieldCheck size={14}/> Upgrade reviews</button>}<AccountProfilePhoto auth={auth}/><span className="portal-email" title={auth.email}>{auth.email}</span><button className="secondary-button portal-logout" onClick={onSignOut}><LogOut size={15}/> Log out</button></div></header>
     <main className={`stakeholder-portal ${isTenant ? 'tenant-workspace' : ''}`}>
       <section className="panel tenant-profile-card"><div><span className="eyebrow">{roleLabel.toUpperCase()} PORTAL</span><h1>Welcome, {displayPersonName(tenant?.full_name || auth.user_metadata?.full_name || 'Tenant')}</h1><p>Your property details, charges, documents and conversations in one place.</p></div>{isTenant && <div className="welcome-actions"><button className="primary-button" onClick={() => setNewComplaint(true)}><Plus size={16}/> Raise a property concern</button><button className="secondary-button" onClick={onDownloadDocuments} disabled={tenantDocsBusy}><Download size={15}/>{tenantDocsBusy ? 'Preparing documents…' : 'Download documents'}</button></div>}</section>
+      <PortalBottomNavigation items={isTenant && tenant ? [
+        { id: 'account-profile-details', title: 'Profile' }, { id: 'tenant-account', title: 'My tenancy' },
+        { id: 'tenant-payments', title: 'Charges' }, { id: 'staff-private-messages', title: 'Messages' }
+      ] : [{ id: 'account-profile-details', title: 'Profile' }, { id: 'community-account', title: 'My profile' }, { id: 'tenant-complaints', title: 'Complaints' }]}/>
       <PortalSectionNavigation items={isTenant && tenant ? [
         { id: 'account-profile-details', title: 'Profile & verification' },
         { id: 'tenant-account', title: 'My tenancy' }, { id: 'tenant-summary', title: 'Overview' }, { id: 'tenant-payments', title: 'Charges' },
