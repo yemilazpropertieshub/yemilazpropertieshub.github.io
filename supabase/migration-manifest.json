@@ -188,6 +188,10 @@
     {
       "file": "20261215_release_reconciliation_moveout_identity_delivery.sql",
       "sha256": "9505821eb8ac94b9f92076312a33ad7e9747996c23bfcc37675d0dae8c09219e"
+    },
+    {
+      "file": "20261216_roommate_finder.sql",
+      "sha256": "a2c81d4dbb8ff62d79803d61c2a4f73ede2f9edf7e8bfd8fa0fd54d65cb52cc1"
     }
   ]
 }
