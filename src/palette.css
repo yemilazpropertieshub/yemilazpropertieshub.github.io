@@ -105,3 +105,63 @@ body:has(.bottom-navigation) { padding-bottom: calc(var(--bottom-nav-height) + e
 @media(prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
 }
+
+
+/* Yemilaz wordmark and persistent headers */
+.brand-lockup .yemilaz-wordmark { display:flex; flex-direction:column; align-items:flex-start; gap:2px; line-height:1; }
+.brand-lockup .yemilaz-wordmark b {
+  font-family: 'Montserrat', 'Arial Black', 'Segoe UI', sans-serif;
+  font-size: clamp(18px, 1.8vw, 25px); font-weight:900; letter-spacing:.015em;
+  line-height:1; color:var(--logo-main,#142f43);
+}
+.brand-lockup .yemilaz-wordmark small {
+  font-family: 'Montserrat', 'Arial Black', 'Segoe UI', sans-serif;
+  font-size: clamp(9px, .95vw, 13px); font-weight:800; letter-spacing:.19em;
+  line-height:1.1; color:var(--logo-accent,#7553a0);
+}
+.public-footer .yemilaz-wordmark b,.site-footer .yemilaz-wordmark b { color:inherit }
+.public-footer .yemilaz-wordmark small,.site-footer .yemilaz-wordmark small { color:#c5a5ee }
+.public-nav,.portal-header,.login-portal-header,.main-area>.topbar {
+  position:sticky; top:0; z-index:40; background:#fff; isolation:isolate;
+}
+.public-nav,.portal-header,.login-portal-header { box-shadow:0 3px 14px #142f4310 }
+@media(max-width:570px) {
+  .brand-lockup .yemilaz-wordmark b { font-size:19px }
+  .brand-lockup .yemilaz-wordmark small { font-size:9px; letter-spacing:.15em }
+}
+
+
+/* Keep support controls clear of the persistent navigation */
+body:has(.bottom-navigation) .property-help-assistant {
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 14px);
+}
+.property-help-assistant {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+}
+.property-help-assistant .assistant-panel {
+  bottom: calc(100% + 10px);
+  max-height: calc(100dvh - var(--header-offset) - var(--bottom-nav-height) - env(safe-area-inset-bottom) - 92px);
+  min-height: 0;
+}
+.property-help-assistant .assistant-thread { min-height: 0; overflow-y: auto; overscroll-behavior: contain }
+.property-help-assistant .assistant-prompts { flex-shrink: 0 }
+@media(max-width: 600px) {
+  .property-help-assistant { right: max(12px, env(safe-area-inset-right)) }
+  .property-help-assistant .assistant-launcher { min-height: 44px; padding: 5px 8px; }
+  .property-help-assistant .assistant-launcher > span:not(.assistant-launcher-icon) {
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+  }
+  .property-help-assistant .assistant-panel { width: calc(100vw - 24px); }
+}
+
+
+@media(max-width: 600px) {
+  body:has(.bottom-navigation) .property-help-assistant { bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 10px); right: 12px; }
+  body:has(.bottom-navigation) .property-help-assistant:not(.is-open) { display:none; }
+  body:has(.bottom-navigation) .property-help-assistant.is-open .assistant-launcher { display:none; }
+  body:has(.bottom-navigation) .property-help-assistant .assistant-panel { bottom:0; right:0; width:calc(100vw - 24px); }
+}
+
+/* Decorative watermarks must never occupy space during stylesheet loading. */
+.brand-watermark { display:none !important }

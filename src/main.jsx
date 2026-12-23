@@ -88,7 +88,10 @@ function BrandSymbol({ className = '' }) {
 }
 
 function BrandLockup({ name, className = '' }) {
-  return <div className={`brand-lockup ${className}`}><BrandSymbol/><span><b>{brandName(name)}</b><small>PROPERTY MANAGEMENT</small></span></div>;
+  const isYemilaz = /^yemilaz properties$/i.test(brandName(name));
+  return <div className={`brand-lockup ${className}`}><BrandSymbol/>{isYemilaz
+    ? <span className="yemilaz-wordmark"><b>YEMILAZ</b><small>PROPERTIES</small></span>
+    : <span><b>{brandName(name)}</b><small>PROPERTY MANAGEMENT</small></span>}</div>;
 }
 
 function PropertyHelpAssistant() {
@@ -96,6 +99,11 @@ function PropertyHelpAssistant() {
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState([{ from: 'assistant', text: 'Hello! I can help you find your way around Yemilaz Properties. What would you like to know?' }]);
   const threadRef = useRef(null);
+  useEffect(() => {
+    const openHelp = () => setOpen(true);
+    window.addEventListener('yemilaz:open-help', openHelp);
+    return () => window.removeEventListener('yemilaz:open-help', openHelp);
+  }, []);
   useEffect(() => { if (open && threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight; }, [messages, open]);
   const prompts = ['Find a property', 'Create an account', 'Send a complaint', 'Manage my property'];
   function answer(question) {
@@ -130,12 +138,15 @@ function PropertyHelpAssistant() {
 }
 
 function BrandWatermark() {
-  return <div className="brand-watermark" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <BrandSymbol key={index}/>)}</div>;
+  return null;
 }
 
 function BottomNavigation({ items, active, label = 'Quick navigation' }) {
+  const help = { key: 'help', label: 'Help', Icon: CircleHelp, onClick: () => window.dispatchEvent(new Event('yemilaz:open-help')) };
+  const navigationItems = items.map(item => item.label === 'Help' ? help : item);
+  if (!navigationItems.some(item => item.key === 'help') && navigationItems.length < 5) navigationItems.push(help);
   return <nav className="bottom-navigation" aria-label={label}>
-    <div className="bottom-navigation-inner">{items.map(({ label: title, Icon, href, onClick, key }) =>
+    <div className="bottom-navigation-inner">{navigationItems.map(({ label: title, Icon, href, onClick, key }) =>
       href ? <a key={key || title} href={href} aria-current={active === key ? 'page' : undefined}><Icon size={20} aria-hidden="true"/><span>{title}</span></a>
         : <button key={key || title} type="button" onClick={onClick} aria-current={active === key ? 'page' : undefined}><Icon size={20} aria-hidden="true"/><span>{title}</span></button>
     )}</div>
