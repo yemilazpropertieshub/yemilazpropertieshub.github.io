@@ -165,3 +165,28 @@ body:has(.bottom-navigation) .property-help-assistant {
 
 /* Decorative watermarks must never occupy space during stylesheet loading. */
 .brand-watermark { display:none !important }
+
+
+/* Keep the mobile website header in the viewport during scrolling. */
+@media (max-width: 900px) {
+  .public-site {
+    --mobile-header-height: calc(72px + env(safe-area-inset-top, 0px));
+    padding-top: var(--mobile-header-height);
+  }
+  .public-site > .public-nav {
+    position: fixed !important;
+    top: 0; left: 0; right: 0;
+    width: 100%; max-width: none; margin: 0;
+    height: var(--mobile-header-height);
+    padding-top: env(safe-area-inset-top, 0px);
+    z-index: 100;
+    background: #fff;
+    transform: none !important;
+  }
+  .public-site > .public-nav nav.is-open {
+    max-height: calc(100dvh - var(--mobile-header-height) - var(--bottom-nav-height) - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html { scroll-padding-top: calc(82px + env(safe-area-inset-top, 0px)); }
+}
