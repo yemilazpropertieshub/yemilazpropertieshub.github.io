@@ -204,6 +204,14 @@
     {
       "file": "20261219_roommate_moderation.sql",
       "sha256": "7b076503dd7fdfe3682da8145b7b810cba952c82d8065d7e52371c2845ef1ea4"
+    },
+    {
+      "file": "20261220_lead_followups_and_room_notifications.sql",
+      "sha256": "911cde85d8968cf8ac7c138616074e1e5112cd5cfd2c3c192ba748f16ff8a313"
+    },
+    {
+      "file": "20261221_platform_trust_snapshot.sql",
+      "sha256": "7beb79ddd6aa7f8835b996926bd3129a9d8f9018f59f42d8020585aa6f6771b5"
     }
   ]
 }

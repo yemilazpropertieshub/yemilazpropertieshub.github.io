@@ -1,0 +1,23 @@
+.lead-pipeline { margin:18px 0; min-width:0; padding:clamp(14px,2vw,24px); }
+.lead-pipeline .panel-heading { flex-wrap:wrap; }
+.lead-stages,.discovery-items { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr)); gap:8px; margin:12px 0; }
+.lead-stages button,.discovery-items button { display:grid; gap:4px; text-align:left; padding:12px; border:1px solid #ded4e8; border-radius:10px; background:#f8f3fc; color:#142f43; cursor:pointer; }
+.lead-stages button[aria-pressed=true] { border-color:#694993; box-shadow:0 0 0 2px #694993; }
+.lead-stages span { text-transform:capitalize; }
+.lead-row { display:flex; align-items:end; flex-wrap:wrap; gap:10px; padding:12px 0; border-bottom:1px solid #e4dce9; }
+.lead-row > div { flex:1 1 170px; display:grid; gap:4px; }
+.lead-row label,.lead-pipeline > label { display:grid; gap:4px; font-size:12px; }
+.lead-row :is(input,select),.lead-pipeline > label select { min-width:0; max-width:100%; min-height:38px; border:1px solid #ded4e8; border-radius:8px; padding:6px; background:white; color:#142f43; }
+.property-discovery { padding:24px max(18px,calc((100vw - 1144px)/2)); background:#faf7fc; }
+.property-discovery h2 { margin:5px 0 12px; }
+.discovery-items { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); }
+.discovery-items small { color:#526477; }
+@media(max-width:600px){.lead-row label{flex:1 1 125px;min-width:0}.lead-row :is(input,select){width:100%}.lead-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.trust-count { display:grid; gap:4px; padding:12px; border:1px solid #ded4e8; border-radius:10px; background:#f8f3fc; }
+.trust-count b { font-size:22px; }
+.saved-search-updates { margin:12px 0; padding:12px; border:1px solid #ded4e8; border-radius:10px; background:white; }
+.saved-search-updates summary { cursor:pointer; font-weight:650; }
+.saved-search-updates article { display:grid; gap:5px; padding:10px 0; border-top:1px solid #eee5f3; }
+.saved-search-updates article span { color:#526477; }
+.skip-to-content { position:fixed; top:8px; left:8px; z-index:2000; transform:translateY(-160%); background:#142f43; color:white; padding:12px; border-radius:8px; }
+.skip-to-content:focus { transform:none; }
