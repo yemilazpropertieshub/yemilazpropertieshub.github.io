@@ -1,0 +1,62 @@
+/* Website palette: white 45%, ivory 30%, navy 15%, purple 10%. */
+:root {
+  --ink:#142f43;
+  --muted:#526477;
+  --line:#e5dfd1;
+  --paper:#ffffff;
+  --bg:#f7f2e7;
+  --green:#142f43;
+  --green-dark:#0c2234;
+  --logo-main:#142f43;
+  --logo-accent:#7553a0;
+  --brand-accent:#7553a0;
+  --brand-soft:#f1eaf8;
+}
+body,.public-site,.brand-site,.app-shell {
+  background-color:var(--bg);
+}
+.theme-jade,.theme-terracotta {
+  --green:#142f43;
+  --green-dark:#0c2234;
+  --brand-accent:#7553a0;
+  --brand-soft:#f1eaf8;
+  --logo-main:#142f43;
+  --logo-accent:#7553a0;
+}
+.theme-midnight {
+  --green:#142f43;
+  --green-dark:#0c2234;
+  --brand-accent:#7553a0;
+  --brand-soft:#e9eff5;
+  --logo-main:#142f43;
+  --logo-accent:#7553a0;
+}
+.theme-plum {
+  --green:#63458b;
+  --green-dark:#493268;
+  --brand-accent:#63458b;
+  --brand-soft:#f1eaf8;
+  --logo-main:#63458b;
+  --logo-accent:#142f43;
+}
+.brand-symbol { display:block; width:38px; height:38px; flex:none }
+.brand-lockup>.brand-symbol { width:38px; height:38px }
+.brand-watermark>.brand-symbol { width:min(70%,170px); height:auto; justify-self:center; align-self:center }
+.public-nav,.login-portal-header,.portal-header,.sidebar,.topbar { background:#fff; border-color:var(--line) }
+.public-hero { background:linear-gradient(120deg,#fff 0%,#fff 45%,#f7f2e7 100%) }
+.public-site { --brand-accent:#7553a0; --brand-soft:#f1eaf8; background-color:#fff }
+.public-nav .brand-lockup>span>b,.brand-lockup>span>b { color:#142f43 }
+.public-footer .brand-lockup>span>b,.site-footer .brand-lockup>span>b { color:inherit }
+.public-footer .brand-symbol,.site-footer .brand-symbol { --logo-main:#ffffff; --logo-accent:#c5a5ee }
+.public-nav .brand-lockup>span>small,.brand-lockup>span>small { color:#69448e }
+.public-nav nav>a,.public-nav .public-text-button,.public-nav .sign-in { color:#142f43 }
+.public-nav nav>a:hover,.public-nav .public-text-button:hover { color:#63458b }
+.primary-button,.sign-in.primary-button { background:var(--green); color:#fff }
+.primary-button:hover { background:var(--green-dark) }
+.nav-link.selected { background:var(--brand-soft); color:var(--green-dark) }
+.nav-link.selected svg { color:var(--green) }
+.auth-loading-logo { background:#f7f2e7; border-color:var(--line) }
+@media(max-width:570px) {
+  .public-nav .brand-lockup>.brand-symbol { width:43px; height:43px }
+  .brand-watermark>.brand-symbol { width:min(72%,125px) }
+}

@@ -8,6 +8,7 @@ import {
   Trash2, Users, Wallet, X, MapPin, Heart, Bell, Wrench, Download, PenLine, AlertTriangle, Eye, Phone, Mail, Camera,
 } from 'lucide-react';
 import './style.css';
+import './palette.css';
 
 const supabase = import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
   ? createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY)
@@ -80,7 +81,10 @@ function CommunityMemberAvatar({ member }) {
 const isShortLetProperty = (property) => property?.listing_type === 'rent' && (['day', 'week'].includes(property.price_period) || /short.stay|hotel\s*\/\s*guesthouse/i.test(property.property_type || ''));
 
 function BrandSymbol({ className = '' }) {
-  return <img className={className} src="/yemilaz-mark.svg?v=4" alt="" aria-hidden="true" draggable="false"/>;
+  return <svg className={`brand-symbol ${className}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <path fill="var(--logo-main, #142f43)" d="M13 5 49 27 34 38 13 24z M87 5 87 24 52 46 36 35z M53 48 66 40 66 67 53 79z"/>
+    <path fill="var(--logo-accent, #7553a0)" d="M36 38 50 48 50 79 36 68z"/>
+  </svg>;
 }
 
 function BrandLockup({ name, className = '' }) {
@@ -152,7 +156,7 @@ function BrandingFields({ profile, defaultBusinessName = 'Yemilaz Properties' })
   const [template, setTemplate] = useState(profile?.brand_template || 'jade');
   return <><div className="form-section-title">Your website identity</div>
     <label>Business / website name<input required name="business_name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Adeola Homes"/></label>
-    <label>Professional colour template<select name="brand_template" value={template} onChange={(event) => setTemplate(event.target.value)}><option value="jade">Jade &amp; brass</option><option value="midnight">Midnight coast</option><option value="terracotta">Heritage clay</option><option value="plum">Orchid &amp; slate</option></select></label>
+    <label>Professional colour template<select name="brand_template" value={template} onChange={(event) => setTemplate(event.target.value)}><option value="jade">White &amp; ivory</option><option value="midnight">Navy</option><option value="terracotta">Ivory</option><option value="plum">Purple</option></select></label>
     <div className={`brand-preview theme-${template}`}><BrandLockup name={name || 'Your property brand'}/><span>Official Yemilaz Properties brand mark</span></div>
   </>;
 }

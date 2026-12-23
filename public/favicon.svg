@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Yemilaz Properties">
-  <rect width="64" height="64" rx="14" fill="#e8f0ed"/>
-  <circle cx="40" cy="12" r="4" fill="#c9a85f"/>
-  <path d="M10 52h44" fill="none" stroke="#075b51" stroke-width="4" stroke-linecap="round"/>
-  <path d="M14 48V27L36 13v13L24 35v13" fill="none" stroke="#075b51" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m29 48 0-13 11-7 12 8v12" fill="none" stroke="#163844" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Yemilaz Properties">
+  <rect width="100" height="100" rx="18" fill="#ffffff"/>
+  <path fill="#142f43" d="M13 12 49 34 34 45 13 31z M87 12 87 31 52 53 36 42z M53 55 66 47 66 74 53 86z"/>
+  <path fill="#7553a0" d="M36 45 50 55 50 86 36 75z"/>
 </svg>
