@@ -39,3 +39,17 @@
 .rm-close { position:absolute; right:12px; top:12px; background:transparent; border:0; color:#142f43; }
 .roommate-home-callout { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; background:#f1eaf8; }
 .roommate-page :focus-visible { outline:3px solid #9067bd; outline-offset:2px; }
+.rm-photo-strip { display:flex; gap:8px; overflow-x:auto; max-width:100%; }
+.rm-photo-strip img { width:100px; height:76px; object-fit:cover; border-radius:8px; }
+.rm-map-link { display:inline-flex; align-items:center; gap:5px; color:#594081; font-size:13px; }
+.rm-card { min-width:0; overflow-wrap:anywhere; }
+.rm-card-actions { flex-wrap:wrap; }
+@media(max-width:600px) {
+ .rm-main { padding:12px 12px 32px; }
+ .rm-filters,.rm-fields { grid-template-columns:minmax(0,1fr); }
+ .rm-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ .rm-card { padding:10px; gap:7px; }
+ .rm-card button { padding:6px; font-size:12px; }
+ .rm-hero { border-radius:14px; }
+}
+@media(max-width:360px) { .rm-grid { grid-template-columns:minmax(0,1fr); } }
