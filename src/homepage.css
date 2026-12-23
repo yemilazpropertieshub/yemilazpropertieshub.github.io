@@ -181,3 +181,85 @@ html:has(.public-site) {
   .public-site { --public-header-height: calc(72px + env(safe-area-inset-top, 0px)); padding-top: var(--public-header-height); }
   html:has(.public-site) { scroll-padding-top: calc(84px + env(safe-area-inset-top, 0px)); }
 }
+
+/* Geometric Yemilaz lettering */
+.brand-lockup .yemilaz-wordmark { width:clamp(125px, 12vw, 174px); gap:3px; align-items:stretch; }
+.brand-lockup .yemilaz-wordmark b,.brand-lockup .yemilaz-wordmark small { display:block; width:100%; font-size:0; line-height:0; letter-spacing:0; }
+.brand-lockup .yemilaz-wordmark b { color:var(--logo-main,#142f43); }
+.brand-lockup .yemilaz-wordmark small { color:var(--logo-accent,#7553a0); }
+.brand-lockup .yemilaz-wordmark svg { display:block; width:100%; }
+.brand-lockup .yemilaz-wordmark b svg { height:auto; aspect-ratio: 454 / 70; }
+.brand-lockup .yemilaz-wordmark small svg { height:auto; aspect-ratio: 640 / 70; }
+.brand-lockup .yemilaz-wordmark svg { fill:currentColor; }
+.public-footer .yemilaz-wordmark b,.site-footer .yemilaz-wordmark b { color:white; }
+.public-footer .yemilaz-wordmark small,.site-footer .yemilaz-wordmark small { color:#c5a5ee; }
+@media(max-width:570px) { .brand-lockup .yemilaz-wordmark { width:132px; } }
+
+/* Compact homepage and progressive disclosure */
+.public-site .homepage-content > section:not(.public-hero-banner) {
+  padding-block: clamp(22px, 2.8vw, 42px);
+}
+.public-site .homepage-content h2 { font-size: clamp(24px, 2.5vw, 36px); margin: 5px 0 8px; }
+.public-site .homepage-content :is(.public-section-heading,.public-features-heading,.community-spotlight-heading,.support-heading) { margin-bottom: 16px; }
+.public-site .homepage-content .public-hero-banner { padding-top: clamp(24px, 3vw, 46px); padding-bottom: 14px; }
+.public-site .homepage-content .public-hero-banner .public-hero-copy { padding-top: 0; padding-bottom: 14px; }
+.public-site .homepage-content .public-hero-banner h1 { font-size: clamp(43px, 5vw, 72px); margin: 12px 0 10px; }
+.public-site .homepage-content .public-hero-copy > p { font-size: clamp(15px, 1.3vw, 19px); line-height: 1.45; margin-bottom: 15px; }
+.public-site .homepage-content .public-hero-trust { margin-top: 14px; padding-top: 10px; }
+.public-site .homepage-content .hero-category-rail { padding-top: 9px; }
+.public-site .homepage-content .property-grid { gap: 15px; }
+.public-site .homepage-content .home-filter-details { margin: 0 0 8px; }
+.homepage-content :is(.home-filter-details,.home-market-details,.home-feature-category,.home-policy-details) > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: 9px;
+}
+.homepage-content summary::-webkit-details-marker { display: none; }
+.homepage-content :is(.home-filter-details,.home-feature-category,.home-policy-details) > summary {
+  color: #142f43; font-weight: 650; border: 1px solid #e1dacf; background: #fff;
+  border-radius: 10px; padding: 11px 14px;
+}
+.homepage-content :is(.home-filter-details,.home-policy-details) > summary { width: fit-content; }
+.homepage-content summary:focus-visible { outline: 3px solid #9067bd; outline-offset: 3px; }
+.homepage-content details[open] > summary > svg:last-child,
+.homepage-content details[open] > summary .disclosure-action svg { transform: rotate(180deg); }
+.homepage-content .home-filter-details[open] > summary,
+.homepage-content .home-policy-details[open] > summary { margin-bottom: 12px; }
+.homepage-content .listing-view-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 8px 0 14px; }
+.homepage-content .home-listings-more { display: flex; justify-content: center; margin-top: 16px; }
+.homepage-content .roommate-home-callout { background: #f3edf8; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.homepage-content .roommate-home-callout p { margin: 0; color: #526477; }
+.homepage-content .home-room-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.homepage-content .home-market-details > summary { justify-content: space-between; }
+.homepage-content .home-market-details > summary p { color: #526477; margin: 0; }
+.homepage-content .disclosure-action { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; color: #694993; white-space: nowrap; }
+.homepage-content .home-market-details[open] > summary { margin-bottom: 16px; }
+.homepage-content .home-market-details .market-overview-heading { margin-bottom: 8px; }
+.homepage-content .community-spotlight-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(210px,100%),1fr)); gap: 12px; }
+.homepage-content .community-spotlight-card { padding: 14px; }
+.homepage-content .home-feature-categories { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-items: start; }
+.homepage-content .home-feature-category[open] { grid-column: 1 / -1; }
+.homepage-content .home-feature-category > summary { padding: 12px; }
+.homepage-content .home-feature-category > summary > span:nth-child(2) { display: grid; gap: 3px; flex: 1; }
+.homepage-content .home-feature-category small { font-size: 12px; color: #526477; font-weight: 500; }
+.homepage-content .category-summary-icon { display: grid; place-items: center; background: #f1eaf8; color: #694993; width: 36px; height: 36px; border-radius: 9px; }
+.homepage-content .home-feature-category .public-feature-grid { margin-top: 10px; }
+.homepage-content .public-about { gap: 14px 24px; }
+.homepage-content .home-policy-details { margin-bottom: 10px; }
+.homepage-content .support-faq { margin-top: 10px; }
+.public-site { --public-header-height: calc(68px + env(safe-area-inset-top, 0px)); }
+html:has(.public-site) { scroll-padding-top: calc(80px + env(safe-area-inset-top, 0px)); }
+.public-site .public-footer { padding-block: 24px 12px; }
+.public-site .footer-main { gap: 16px 24px; padding-bottom: 16px; }
+@media(max-width: 900px) {
+  .public-site { --public-header-height: calc(64px + env(safe-area-inset-top, 0px)); }
+  html:has(.public-site) { scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px)); }
+}
+@media(max-width: 700px) {
+  .public-site .homepage-content > section:not(.public-hero-banner) { padding-block: 20px; }
+  .public-site .homepage-content .public-hero-banner { padding-top: 22px; }
+  .public-site .homepage-content .public-hero-banner h1 { font-size: clamp(39px, 10vw, 56px); }
+  .homepage-content .roommate-home-callout { flex-direction: column; align-items: flex-start; }
+  .homepage-content .home-feature-categories { grid-template-columns: 1fr; }
+  .homepage-content .home-market-details > summary { align-items: flex-start; flex-direction: column; }
+  .homepage-content .community-spotlight-grid { grid-template-columns: 1fr; }
+  .public-site .public-footer { padding-block: 20px 12px; }
+}

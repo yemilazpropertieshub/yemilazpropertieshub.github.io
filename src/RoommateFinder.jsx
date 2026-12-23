@@ -13,7 +13,7 @@ const rpc = async (client, name, args = {}) => {
 
 export default function RoommateFinder({ client, auth, onSignIn, onBack, isAdmin = false }) {
   const [tab,setTab] = useState('browse');
-  const [kind,setKind] = useState('all');
+  const [kind,setKind] = useState(() => new URLSearchParams(window.location.search).get('kind') === 'seeker' ? 'seeker' : 'all');
   const [query,setQuery] = useState('');
   const [budget,setBudget] = useState('');
   const [posts,setPosts] = useState([]);
@@ -41,6 +41,12 @@ export default function RoommateFinder({ client, auth, onSignIn, onBack, isAdmin
     finally { setLoading(false); }
   },[client,auth,isAdmin]);
   useEffect(() => { load(); },[load]);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!auth || loading || !available || url.searchParams.get('action') !== 'advertise') return;
+    setEditKind('room'); setDraft({ ...blank, ...(mine.find(p => p.kind === 'room') || {}) }); setTab('edit');
+    url.searchParams.delete('action'); window.history.replaceState({}, '', url);
+  }, [auth, loading, available, mine]);
   function edit(k) {
     setEditKind(k); setDraft({ ...blank, ...(mine.find(p => p.kind === k) || {}) });
     setTab('edit'); setFeedback('');
@@ -75,7 +81,7 @@ export default function RoommateFinder({ client, auth, onSignIn, onBack, isAdmin
     return score;
   };
   visible.sort((a,b) => matchScore(b) - matchScore(a));
-  const ownTab = k => { if (!auth) onSignIn(); else edit(k); };
+  const ownTab = k => { if (!auth) { if (k === 'room') { const url = new URL(window.location.href); url.searchParams.set('action', 'advertise'); window.history.replaceState({}, '', url); } onSignIn(); } else edit(k); };
   return <div className="roommate-page">
     <header className="roommate-header"><button className="rm-back" onClick={onBack}><ArrowLeft size={17}/> Website home</button><span>Yemilaz Properties</span></header>
     <main className="rm-main">
