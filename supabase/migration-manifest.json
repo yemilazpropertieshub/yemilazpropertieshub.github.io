@@ -192,6 +192,10 @@
     {
       "file": "20261216_roommate_finder.sql",
       "sha256": "a2c81d4dbb8ff62d79803d61c2a4f73ede2f9edf7e8bfd8fa0fd54d65cb52cc1"
+    },
+    {
+      "file": "20261217_wanted_request_operations.sql",
+      "sha256": "fe05d889bce11136cd976e24225833499bf28e5db3d21f2bcaeb0ce7dcf210ac"
     }
   ]
 }
