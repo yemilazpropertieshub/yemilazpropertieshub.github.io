@@ -389,3 +389,30 @@ html:has(.public-site) { scroll-padding-top: calc(80px + env(safe-area-inset-top
   .home-featured-heading { align-items: start; flex-direction: column; }
   .home-quick-actions :is(a,button) { flex: 1 1 140px; font-size: 13px; }
 }
+
+/* Responsive spacing rhythm */
+.public-site .homepage-content > section:not(.public-hero-banner) {
+  padding-block: clamp(36px, 4.5vw, 64px);
+}
+.public-site .homepage-content :is(.public-section-heading,.public-features-heading,.community-spotlight-heading,.support-heading,.home-featured-heading) {
+  margin-bottom: clamp(18px, 2.2vw, 28px);
+  gap: 12px 24px;
+}
+.public-site .homepage-content h2 { margin: 7px 0 10px; }
+.public-site .homepage-content :is(.property-grid,.community-spotlight-grid,.public-feature-grid,.support-grid) {
+  gap: clamp(14px, 1.6vw, 24px);
+}
+.public-site .homepage-content .public-hero-banner { padding-top: clamp(30px, 3.8vw, 58px); padding-bottom: 20px; }
+.public-site .homepage-content .home-search { margin-bottom: 18px; gap: 12px; padding: 16px; }
+.public-site .homepage-content .public-hero-trust { margin-top: 20px; padding-top: 14px; }
+.public-site .homepage-content .hero-category-rail { padding-top: 14px; }
+.public-site .homepage-content .listing-view-tools { gap: 10px; margin: 12px 0 18px; }
+.public-site .homepage-content .home-feature-categories { gap: 14px; }
+@media(max-width: 700px) {
+  .public-site .homepage-content > section:not(.public-hero-banner) { padding-block: 32px; }
+  .public-site .homepage-content :is(.property-grid,.community-spotlight-grid) { gap: 12px; }
+  .public-site .homepage-content .home-search { padding: 12px; gap: 10px; }
+  .public-site .homepage-content .public-hero-banner { padding-top: 25px; padding-bottom: 16px; }
+  .public-site .homepage-content .public-hero-trust { margin-top: 15px; padding-top: 12px; }
+  .public-site .homepage-content .listing-view-tools { gap: 8px; margin: 10px 0 15px; }
+}
