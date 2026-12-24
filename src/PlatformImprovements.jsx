@@ -1,3 +1,4 @@
+import { sameCity } from './propertyCatalog';
 import React, { useEffect, useState } from 'react';
 import { CalendarDays, FileText, RefreshCw } from 'lucide-react';
 
@@ -74,7 +75,7 @@ export function SavedSearchUpdates({properties,onApply}) {
   const [searches,setSearches]=useState(()=>{try{const x=JSON.parse(localStorage.getItem('yemilaz-saved-searches')||'[]');return Array.isArray(x)?x:[]}catch{return []}});
   const [checked,setChecked]=useState(()=>{try{return JSON.parse(localStorage.getItem('yemilaz-search-checks')||'{}')}catch{return {};}});
   const key=s=>JSON.stringify(s.filters);
-  const match=(p,f)=>(!f.country||p.country===f.country)&&(!f.state||p.state===f.state)&&(!f.city||p.city===f.city)&&(!f.listing_type||p.listing_type===f.listing_type)&&(!f.property_type||p.property_type===f.property_type)&&(!f.min||Number(p.price)>=Number(f.min))&&(!f.max||Number(p.price)<=Number(f.max));
+  const match=(p,f)=>(!f.intended_use||sameCity(p.intended_use,f.intended_use))&&(!f.country||sameCity(p.country || "Nigeria",f.country))&&(!f.state||sameCity(p.state,f.state))&&(!f.city||sameCity(p.city,f.city))&&(!f.listing_type||p.listing_type===f.listing_type)&&(!f.property_type||p.property_type===f.property_type)&&(!f.min||Number(p.price)>=Number(f.min))&&(!f.max||Number(p.price)<=Number(f.max));
   function toggle(s) {
     const next={...checked,[key(s)]:checked[key(s)]?null:new Date().toISOString()};
     setChecked(next);try{localStorage.setItem('yemilaz-search-checks',JSON.stringify(next))}catch{}

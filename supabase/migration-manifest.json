@@ -212,6 +212,14 @@
     {
       "file": "20261221_platform_trust_snapshot.sql",
       "sha256": "7beb79ddd6aa7f8835b996926bd3129a9d8f9018f59f42d8020585aa6f6771b5"
+    },
+    {
+      "file": "20261222_property_journeys.sql",
+      "sha256": "89c0e647b2ab4d06511ecac4cd1a6cb60ef8270528f8a8d6f1572bbd54ac82f4"
+    },
+    {
+      "file": "20261223_short_stay_calendar.sql",
+      "sha256": "3d87b4f72b1519ddebb67dea587219b12b3f2a29be6a6eb0c8ce0975521a2e5e"
     }
   ]
 }

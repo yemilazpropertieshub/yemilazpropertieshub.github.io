@@ -1,0 +1,16 @@
+.journey-panel { display:grid; gap:1rem; margin-block:1rem; }
+.journey-panel > label { max-width:24rem; }
+.journey-card { border:1px solid var(--line,#ded9e5); border-radius:14px; padding:1rem; }
+.journey-card summary { display:flex; align-items:center; justify-content:space-between; gap:.75rem; cursor:pointer; }
+.journey-card summary small { display:block; margin-top:.25rem; }
+.journey-badge { border-radius:20px; padding:.35rem .75rem; background:#eee7f6; color:#533477; font-size:.8rem; }
+.journey-card form { display:grid; gap:1rem; margin-top:1rem; }
+.journey-card fieldset { border:1px solid #ded9e5; border-radius:10px; display:grid; gap:.5rem; }
+.journey-check { display:flex; align-items:center; gap:.6rem; }
+.journey-check input { width:auto; }
+.journey-card .primary-button { justify-self:start; }
+@media(max-width:600px){.journey-card summary{align-items:flex-start;flex-wrap:wrap}.journey-card{padding:.75rem}}
+.decision-tools { display:grid; gap:.5rem; }
+.decision-tools details { padding:.8rem 1rem; border:1px solid #ded9e5; border-radius:12px; }
+.decision-tools summary { cursor:pointer; font-weight:600; }
+.decision-tools details[open] > :not(summary) { margin-top:.65rem; }
