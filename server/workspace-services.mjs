@@ -6,7 +6,13 @@ export function installWorkspaceServices(app,{authenticate,billingServiceRequest
 
  const provider=async(path,options={})=>{
   const r=await fetch('https://api.paystack.co/'+path,{...options,headers:{Authorization:'Bearer '+paystackSecretKey,'Content-Type':'application/json'}});
-  const body=await r.json().catch(()=>({}));if(!r.ok||!body.status){const error=Error('Paystack request failed');error.providerStatus=r.status;throw error;}return body.data;
+  const body=await r.json().catch(()=>({}));if(!r.ok||!body.status){const error=Error('Paystack request failed');error.providerStatus=r.status;
+   const reason=String(body.message||'').toLowerCase();
+   error.category=/permission|unauthori|forbidden|access denied/.test(reason)||[401,403].includes(r.status)?'access':
+    /bank|account number|resolve/.test(reason)?'bank':
+    /business|integration|compliance|verified/.test(reason)?'eligibility':
+    r.status===429?'rate-limit':'unknown';
+   throw error;}return body.data;
  };
  const signedUser=async req=>{const token=req.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];return token&&await authenticate(token);};
  app.get('/api/settlements/banks',async(req,res)=>{
@@ -34,7 +40,14 @@ export function installWorkspaceServices(app,{authenticate,billingServiceRequest
    await billingServiceRequest('rpc/request_settlement_from_server',{method:'POST',body:JSON.stringify({p_owner:user.id,p_code:sub.subaccount_code,p_label:resolved.account_name})});
    res.json({ok:true,account_name:resolved.account_name});
   }catch(error){
-   console.error('Settlement failure:',stage,'provider status:',error.providerStatus||'unavailable');
+   console.error('Settlement failure:',stage,'provider status:',error.providerStatus||'unavailable','category:',error.category||'unknown');
+   if(stage==='subaccount creation'&&error.category){
+    const reasons={access:'Paystack denied subaccount access. Check the server key permissions and integration mode.',
+     bank:'Paystack rejected the settlement bank details. Verify the bank supports subaccounts and check the account details.',
+     eligibility:'Paystack rejected the business or integration details. Check your Paystack business eligibility.',
+     'rate-limit':'Paystack is temporarily rate limiting requests. Try again later.'};
+    if(reasons[error.category])return res.status(502).json({error:reasons[error.category]});
+   }
    const message=stage==='bank verification'?'Bank verification failed. Check the bank and account number. If correct, ask the administrator to check Paystack verification access.':
     stage==='subaccount creation'?'Paystack could not create the subaccount. Ask the administrator to check subaccount permissions and account eligibility.':
     stage==='saving settlement request'?'Paystack created a subaccount, but saving failed. Contact the administrator before retrying to avoid duplicates.':
