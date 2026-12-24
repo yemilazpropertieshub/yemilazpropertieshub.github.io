@@ -1,0 +1,46 @@
+/* Commercial billing workspace */
+.commercial-admin.billing-studio{--bill-ink:#193047;--bill-muted:#536579;--bill-line:#dce2e9;--bill-purple:#684792;gap:24px;max-width:1440px;margin-inline:auto;color:var(--bill-ink)}
+.commercial-admin .billing-hero{display:flex;align-items:center;gap:18px;padding:clamp(20px,3vw,36px);border:1px solid #ded5eb;border-radius:22px;background:linear-gradient(115deg,#f5effb 0%,#fff 72%);box-shadow:0 8px 26px #26334c0a}
+.billing-hero-icon{display:grid;place-items:center;width:54px;height:54px;flex:none;border-radius:16px;background:#e9def5;color:#65458e}
+.billing-hero h1{margin:5px 0;font-size:clamp(25px,3vw,38px);letter-spacing:-.045em}
+.billing-hero p{margin:0;color:var(--bill-muted);font-size:15px;line-height:1.55}
+.billing-refresh{margin-left:auto;flex:none}
+.commercial-admin .billing-status,.commercial-admin .billing-section-heading{border-radius:16px;padding:20px 24px}
+.commercial-admin .billing-section-heading{background:transparent;border:0;padding:0}
+.billing-section-heading h2{font-size:clamp(21px,2.5vw,28px);letter-spacing:-.035em}
+.billing-filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 5px}
+.billing-filters button{white-space:nowrap;border:1px solid var(--bill-line);background:white;color:var(--bill-muted);border-radius:999px;padding:9px 16px;min-height:38px;font-size:13px;font-weight:650}
+.billing-filters button[aria-pressed=true]{background:#263b55;color:white;border-color:#263b55}
+.commercial-admin .commercial-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));align-items:start;gap:18px;margin:0}
+.commercial-admin .panel{margin:0;padding:clamp(18px,2.2vw,26px);border:1px solid var(--bill-line);border-radius:18px;background:#fff;box-shadow:0 5px 18px #26334c08;min-width:0}
+.commercial-admin .commercial-admin-grid .panel{display:grid;gap:15px;align-content:start}
+.billing-card-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--bill-line)}
+.billing-card-head h3,.billing-card-head small{width:100%;margin:0}
+.billing-card-head h3{font-size:21px;letter-spacing:-.035em}
+.billing-card-head small{color:var(--bill-muted);font-size:12px}
+.billing-kind,.billing-state{font-size:11px;font-weight:700;border-radius:999px;padding:5px 10px;background:#efe8f8;color:#604287;text-transform:capitalize}
+.billing-state{background:#eef1f4;color:#536579;margin-left:auto}
+.billing-state.is-enabled{background:#e0f5eb;color:#176747}
+.commercial-admin form label:not(.checkbox-row){display:grid;gap:7px;color:#344a63;font-size:13px;font-weight:650;line-height:1.4;min-width:0}
+.commercial-admin input:not([type=checkbox]),.commercial-admin select,.commercial-admin textarea{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;background:#fbfcfe;color:var(--bill-ink);padding:10px 12px;font-family:inherit;font-size:15px;font-weight:500;line-height:1.4}
+.commercial-admin textarea{resize:vertical}
+.commercial-admin input:focus-visible,.commercial-admin select:focus-visible,.commercial-admin textarea:focus-visible,.commercial-admin button:focus-visible{outline:3px solid #a58acb;outline-offset:2px}
+.commercial-admin .checkbox-row{display:flex;align-items:center;gap:10px;font-size:13px;color:#344a63;line-height:1.4}
+.commercial-admin input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#684792}
+.commercial-admin fieldset{min-width:0;display:grid;gap:10px;border:1px solid var(--bill-line);border-radius:12px;padding:12px}
+.commercial-admin legend{font-size:12px;font-weight:700;color:var(--bill-purple);padding:0 5px}
+.commercial-admin .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:12px}
+.commercial-admin .billing-save{width:100%;justify-content:center;margin-top:4px;min-height:44px}
+.commercial-admin>section.panel>h2{margin:5px 0 10px;letter-spacing:-.03em}
+.commercial-admin>section.panel p{color:var(--bill-muted);line-height:1.55}
+.commercial-admin .commercial-order-row{gap:10px;border-bottom:1px solid var(--bill-line);padding:14px 0}
+@media(max-width:650px){
+ .commercial-admin.billing-studio{gap:16px}
+ .commercial-admin .billing-hero{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:18px;border-radius:16px}
+ .billing-hero-icon{width:42px;height:42px;border-radius:12px}
+ .billing-refresh{grid-column:1/-1;margin:0;justify-content:center;width:100%}
+ .commercial-admin .billing-status{padding:16px;flex-wrap:wrap}
+ .commercial-admin .panel{padding:16px;border-radius:15px}
+ .commercial-admin .form-row{grid-template-columns:1fr}
+}
+
