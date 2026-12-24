@@ -3937,6 +3937,18 @@ function ScrollMotion() {
   return null;
 }
 
-createRoot(document.getElementById('root')).render(<><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><LocalDrafts client={supabase}/><React.Suspense fallback={null}><WorkspaceTools client={supabase}/></React.Suspense><WorkspaceSafety client={supabase}/><SignOutConfirmation/><ViewportLayout/><SelectPicker/></>);
+class StartupBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <main style={{padding:24,fontFamily:'system-ui',color:'#142f43'}}><h1>Unable to load the page</h1><p>Please refresh to try again.</p><button onClick={()=>window.location.reload()}>Try again</button></main>;
+    return this.props.children;
+  }
+}
+function StartupReady() {
+  useEffect(()=>{window.dispatchEvent(new Event('yemilaz:mounted'));},[]);
+  return null;
+}
+createRoot(document.getElementById('root')).render(<StartupBoundary><StartupReady/><><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><LocalDrafts client={supabase}/><React.Suspense fallback={null}><WorkspaceTools client={supabase}/></React.Suspense><WorkspaceSafety client={supabase}/><SignOutConfirmation/><ViewportLayout/><SelectPicker/></></StartupBoundary>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load',()=>navigator.serviceWorker.register('/workspace-sw.js').catch(()=>{}));
