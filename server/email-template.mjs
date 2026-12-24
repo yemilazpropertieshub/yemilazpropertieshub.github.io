@@ -22,6 +22,6 @@ export function brandedEmail({ title, category, name, brand = 'Yemilaz Propertie
   ${highlight ? `<div style="background:#f1eaf8;border-left:3px solid ${accent};padding:14px;margin:0 0 18px;color:#20344f;font-size:14px;line-height:1.6">${esc(highlight)}</div>` : ''}</td></tr>
   ${button}
   <tr><td style="padding:0 28px 24px">${note ? paragraph(note) : ''}<p style="margin:20px 0 0;color:#20344f;font-size:14px;font-weight:bold">${esc(brand)}</p></td></tr>
-  <tr><td style="background:#f1eaf8;padding:14px 28px;color:#63458b;font-size:11px;line-height:1.5">Powered by Yemilaz Properties</td></tr>
+  <tr><td style="background:#f1eaf8;padding:14px 28px;color:#63458b;font-size:11px;line-height:1.5"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:8px;vertical-align:middle"><img src="https://yemilazproperties.com/yemilaz-properties-logo.png" width="32" height="32" alt="Yemilaz Properties" style="display:block;object-fit:contain;border:0"></td><td style="vertical-align:middle">Powered by <strong>Yemilaz Properties</strong></td></tr></table></td></tr>
   </table></td></tr></table></body></html>`;
 }
