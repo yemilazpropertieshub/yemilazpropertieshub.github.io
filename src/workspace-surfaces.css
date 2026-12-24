@@ -177,3 +177,11 @@ html:has(.signout-overlay,.modal-backdrop,.confirm-backdrop,.rm-overlay) .worksp
  .public-site .footer-account{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;gap:10px}
  .public-site .footer-bottom{gap:8px;padding-top:12px}
 }
+
+@media(max-width:650px){
+ .workspace-tool-launchers{display:none!important}
+}
+
+@media(max-width:650px){
+ .bottom-navigation-inner:has(.navigation-quick-tools){grid-template-columns:repeat(5,minmax(0,1fr))}
+}
