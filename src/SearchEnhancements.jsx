@@ -45,9 +45,12 @@ export function FilterChips({filters,onRemove,onClear}) {
   return <div className="filter-chips" aria-label="Active filters">{active.map(([key,value])=><button key={key} onClick={()=>onRemove(key)}>{labels[key]} · {value} <X size={14}/></button>)}<button onClick={onClear}>Clear all</button></div>;
 }
 
-export function EmptySearch({filters,onRemove,onClear,onRequest}) {
+export function EmptySearch({filters,onRemove,onClear,onRequest,properties=[]}) {
   const active=Object.entries(filters).filter(([,v])=>v);
+  const suggestions=active.filter(([key])=>properties.some(p=>listingMatches(p,{...filters,[key]:''})));
+  const labels={country:'country',state:'state',city:'city',area:'location',listing_type:'rent or sale',property_type:'property type',intended_use:'intended use',min:'minimum price',max:'maximum price'};
   return <div className="public-empty"><h3>No matching properties</h3>
+    {suggestions.map(([key])=><button key={key} className="secondary-button" onClick={()=>onRemove(key)}>Remove {labels[key]} to see matches</button>)}
     <p>Remove a filter to widen your search, or request a property.</p>
     <FilterChips filters={filters} onRemove={onRemove} onClear={onClear}/>
     {!active.length && <p>No advertised listings are available in this view.</p>}

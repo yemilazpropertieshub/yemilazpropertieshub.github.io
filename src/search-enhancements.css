@@ -16,3 +16,12 @@
 .search-alert-controls summary { cursor:pointer; }
 .alert-row { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; padding:.5rem 0; }
 .alert-row span { flex:1; }
+
+.listing-loading,.listing-quality-guide { display:flex; gap:.7rem; align-items:center; padding:1rem; border:1px solid #ded8e5; border-radius:14px; background:#faf8fc; color:#344b60; }
+.listing-quality-guide { display:block; }
+.listing-quality-guide p { margin:.35rem 0 0; }
+.listing-loading-spinner { width:18px; height:18px; border:2px solid #d5c8e3; border-top-color:#65418c; border-radius:50%; animation:listing-spin .8s linear infinite; }
+@keyframes listing-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .listing-loading-spinner { animation:none; } }
+
+.photo-placeholder { display:flex; height:100%; min-height:130px; align-items:center; justify-content:center; gap:.5rem; color:#536477; background:#eeeaf1; }
