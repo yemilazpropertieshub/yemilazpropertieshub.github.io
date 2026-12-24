@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Search,LifeBuoy,Settings,ShieldCheck,Grid2X2,ArrowUp,X} from 'lucide-react';
 import {askConfirmation} from './WorkspaceSafety';
 
@@ -10,6 +11,13 @@ const articles=[
 ];
 export function WorkspaceTools({client}){
  const [quickOpen,setQuickOpen]=useState(false);
+ const [navTarget,setNavTarget]=useState(null);
+ useEffect(()=>{
+  const update=()=>setNavTarget(document.querySelector('.bottom-navigation-inner'));
+  const observer=new MutationObserver(update);
+  observer.observe(document.getElementById('root'),{childList:true,subtree:true});
+  update();return()=>observer.disconnect();
+ },[]);
 
  const [searchOpen,setSearchOpen]=useState(false),[query,setQuery]=useState(''),[results,setResults]=useState([]),[loading,setLoading]=useState(false);
  const [tools,setTools]=useState(false),[user,setUser]=useState(null),[prefs,setPrefs]=useState({notification_email:true,notification_in_app:true,categories:['payments','tenancy','messages','system']});
@@ -44,7 +52,7 @@ export function WorkspaceTools({client}){
  async function ticket(e){e.preventDefault();const form=e.currentTarget;const f=new FormData(form);const {data,error}=await client.rpc('create_support_ticket',{p_subject:f.get('subject'),p_description:f.get('description')});setMessage(error?error.message:'Support request submitted.');if(!error){form.reset();const r=await client.from('workspace_support_tickets').select('*').eq('user_id',user.id).order('created_at',{ascending:false});setTickets(r.data||[]);}}
  return <><div className="workspace-tool-launchers">
  <div className="desktop-tool-launchers"><button onClick={()=>setSearchOpen(true)} aria-label="Search workspace"><Search size={18}/></button><button onClick={loadTools} aria-label="Help and preferences"><LifeBuoy size={18}/></button></div>
- <div className="mobile-quick-tools">
+ <div className={"mobile-quick-tools"+(navTarget?" has-navigation":"")}>
  {quickOpen&&<div className="quick-tool-menu" id="quick-tool-menu">
  <button onClick={()=>{setQuickOpen(false);setSearchOpen(true);}}><Search size={18}/> Search workspace</button>
  <button onClick={()=>{setQuickOpen(false);loadTools();}}><LifeBuoy size={18}/> Help &amp; preferences</button>
@@ -52,6 +60,14 @@ export function WorkspaceTools({client}){
  </div>}
  <button className="quick-tool-toggle" aria-expanded={quickOpen} onClick={()=>setQuickOpen(v=>!v)}>{quickOpen?<X size={19}/>:<Grid2X2 size={19}/>} {quickOpen?'Close':'Quick tools'}</button>
  </div></div>
+ {navTarget&&createPortal(<div className="navigation-quick-tools">
+ <button type="button" aria-expanded={quickOpen} onClick={()=>setQuickOpen(v=>!v)}>{quickOpen?<X size={20}/>:<Grid2X2 size={20}/>}<span>Tools</span></button>
+ {quickOpen&&<div className="quick-tool-menu">
+ <button onClick={()=>{setQuickOpen(false);setSearchOpen(true);}}><Search size={18}/> Search workspace</button>
+ <button onClick={()=>{setQuickOpen(false);loadTools();}}><LifeBuoy size={18}/> Help &amp; preferences</button>
+ <button onClick={()=>{setQuickOpen(false);window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}><ArrowUp size={18}/> Back to top</button>
+ </div>}
+ </div>,navTarget)}
  {(searchOpen||tools)&&<div className="signout-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setSearchOpen(false);setTools(false);}}}><section className="signout-dialog workspace-tools-dialog" role="dialog" aria-modal="true" aria-label={searchOpen?'Workspace search':'Help and preferences'}>
  <button className="tools-close" onClick={()=>{setSearchOpen(false);setTools(false);}} aria-label="Close">×</button>
  {searchOpen?<><span className="eyebrow">WORKSPACE SEARCH</span><h2>Search your workspace</h2><input autoFocus placeholder="Search sections or records" value={query} onChange={e=>setQuery(e.target.value)}/><div className="tools-results">{loading&&<p>Searching…</p>}{results.map((r,i)=><button key={i} onClick={()=>{setSearchOpen(false);r.action();}}>{r.label}</button>)}{query.length>=2&&!loading&&!results.length&&<p>No matches found.</p>}</div></>:<>
