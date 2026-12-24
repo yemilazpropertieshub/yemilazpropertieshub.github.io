@@ -1763,7 +1763,7 @@ function App() {
           ]),
           { key: 'menu', label: 'All sections', Icon: Menu, onClick: () => { if (window.matchMedia('(max-width: 900px)').matches) setMenu(open => !open); else document.getElementById('property-navigation')?.focus(); } }
         ]}/>
-        <footer className="site-footer"><BrandLockup name={landlordProfile?.business_name || 'Yemilaz Properties'} className="site-footer-brand"/><span>© {new Date().getFullYear()} {landlordProfile?.business_name || 'Yemilaz Properties'}</span><span>Property management and records by Yemilaz Properties.</span></footer>
+        <footer className="site-footer"><BrandLockup name={showAdministrationOnly ? 'Yemilaz Administration' : landlordProfile?.business_name || 'Yemilaz Properties'} className="site-footer-brand"/><span>© {new Date().getFullYear()} {showAdministrationOnly ? 'Yemilaz Administration' : landlordProfile?.business_name || 'Yemilaz Properties'}</span><span>Property management and records by Yemilaz Properties.</span></footer>
       </main>
     </div>
 

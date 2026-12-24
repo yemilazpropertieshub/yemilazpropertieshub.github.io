@@ -14,3 +14,94 @@
 .decision-tools details { padding:.8rem 1rem; border:1px solid #ded9e5; border-radius:12px; }
 .decision-tools summary { cursor:pointer; font-weight:600; }
 .decision-tools details[open] > :not(summary) { margin-top:.65rem; }
+
+.property-journeys {
+  --journey-ink:#183348;
+  --journey-muted:#526477;
+  --journey-purple:#69488f;
+  --journey-line:#e3dce9;
+  padding:clamp(16px,2.5vw,30px);
+  gap:20px;
+  border:1px solid #e4dfe8;
+  border-radius:20px;
+  background:#fff;
+  color:var(--journey-ink);
+}
+.property-journeys .journey-hero {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:start;
+  gap:14px;
+  padding:clamp(16px,2.5vw,26px);
+  border:1px solid var(--journey-line);
+  border-radius:16px;
+  background:linear-gradient(120deg,#f7f2fb,#fff 72%);
+}
+.journey-hero-icon,.journey-record-icon {
+  display:grid;place-items:center;flex:none;
+  width:46px;height:46px;border-radius:13px;
+  color:var(--journey-purple);background:#eee5f7;
+}
+.property-journeys .journey-hero .eyebrow {color:var(--journey-purple);font-size:10px;letter-spacing:1.5px}
+.property-journeys .journey-hero h2 {font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;margin:6px 0}
+.property-journeys .journey-hero p {font-size:14px;line-height:1.6;color:var(--journey-muted);margin:0;max-width:620px}
+.property-journeys .secondary-button {min-height:40px;border-radius:9px;font-size:13px}
+.journey-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.journey-metrics button {
+  text-align:left;display:grid;gap:7px;padding:14px;
+  border:1px solid #e5e1e8;background:#faf9fb;border-radius:13px;color:var(--journey-ink);
+}
+.journey-metrics button.is-selected {background:#f1e9f8;border-color:#a98ac7}
+.journey-metrics small,.journey-list-heading small,.journey-note {color:var(--journey-muted);font-size:12px}
+.journey-metrics b {font:700 25px Manrope,Arial,sans-serif}
+.journey-controls {display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.property-journeys .journey-controls label,.property-journeys form .form-row label {
+  display:grid;gap:6px;font-size:13px;font-weight:650;color:var(--journey-muted);margin:0;
+}
+.property-journeys .journey-controls select,.property-journeys form .form-row input,.property-journeys form .form-row select,.journey-search {
+  width:100%;min-width:0;min-height:42px;border:1px solid #dcd8df;border-radius:9px;background:#fff;color:var(--journey-ink);padding:8px 11px;font-size:14px;
+}
+.journey-search {display:flex;align-items:center;gap:8px}
+.journey-search svg {flex:none;color:var(--journey-muted)}
+.journey-search input {border:0;outline:0;min-width:0;width:100%;background:transparent;color:inherit}
+.journey-search:focus-within {outline:2px solid #9473b7;outline-offset:2px}
+.journey-list-heading {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8e3ea;padding-bottom:10px}
+.journey-list-heading h3,.journey-empty h3 {margin:0;font-size:19px}
+.journey-list {display:grid;gap:10px}
+.property-journeys .journey-record {padding:15px;border:1px solid #e3dce9;border-radius:13px;background:#fff}
+.property-journeys .journey-record summary {display:flex;align-items:center;gap:12px;flex-wrap:nowrap;list-style:none}
+.journey-record summary::-webkit-details-marker {display:none}
+.journey-record-title {flex:1;min-width:0}
+.journey-record-title b {font-size:16px;overflow-wrap:anywhere}
+.journey-record-title small,.journey-progress small {font-size:12px;color:var(--journey-muted)}
+.journey-record-icon {width:38px;height:38px;border-radius:10px}
+.property-journeys .journey-badge {white-space:normal;background:#f0e8f8;color:#59357d;font-weight:650}
+.journey-record[open] .journey-chevron {transform:rotate(180deg)}
+.journey-progress {display:grid;gap:7px;margin-top:16px;padding-top:14px;border-top:1px solid #eae5ed;font-size:13px;font-weight:650}
+.journey-progress-track {display:flex;gap:4px}
+.journey-progress-track i {height:5px;flex:1;background:#e8e3ed;border-radius:5px}
+.journey-progress-track i.is-complete {background:#7955a1}
+.property-journeys .journey-record fieldset {grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:10px;border-color:#e3dce9}
+.property-journeys .journey-record legend {padding:0 5px;font-size:13px;font-weight:650}
+.property-journeys .journey-check {font-size:13px;color:var(--journey-ink)}
+.journey-form-actions {display:flex;gap:10px;flex-wrap:wrap}
+.journey-empty {display:grid;justify-items:center;text-align:center;gap:8px;padding:30px 15px;background:#faf8fc;border:1px dashed #d7c9e4;border-radius:14px}
+.journey-empty svg {color:var(--journey-purple)}
+.journey-empty p {font-size:14px;color:var(--journey-muted);margin:0}
+.journey-note {border-top:1px solid #eae5ed;padding-top:12px;line-height:1.5}
+.journey-error {color:#923c35;background:#fff1ee;padding:12px;border-radius:8px}
+@media(max-width:700px) {
+  .property-journeys {gap:15px;border-radius:16px}
+  .property-journeys .journey-hero {grid-template-columns:auto minmax(0,1fr);gap:10px}
+  .property-journeys .journey-hero>.secondary-button {grid-column:1 / -1;justify-self:start}
+  .journey-metrics,.journey-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .journey-controls>label:first-child {grid-column:1 / -1}
+  .property-journeys .journey-record summary {flex-wrap:wrap;gap:8px}
+  .journey-record-title {flex-basis:calc(100% - 50px)}
+  .journey-chevron {margin-left:auto}
+  .property-journeys .journey-record fieldset {grid-template-columns:1fr}
+}
+@media(max-width:400px) {
+  .journey-controls {grid-template-columns:1fr}
+  .journey-hero-icon {width:35px;height:35px}
+}

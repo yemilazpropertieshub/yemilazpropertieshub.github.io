@@ -98,3 +98,17 @@
   .action-activity .activity-timeline article { grid-template-columns:28px minmax(0,1fr) auto; gap:8px; }
   .activity-marker { width:28px; height:28px; }
 }
+
+/* Keep the workspace footer lockup on the same light-surface palette as the header. */
+.app-shell .site-footer .site-footer-brand {
+  --logo-main:#142f43;
+  --logo-accent:#7553a0;
+  color:#142f43;
+  gap:10px;
+}
+.app-shell .site-footer .site-footer-brand .yemilaz-wordmark b {color:var(--logo-main)}
+.app-shell .site-footer .site-footer-brand .yemilaz-wordmark small {color:var(--logo-accent)}
+.app-shell .site-footer .site-footer-brand>.brand-symbol {width:38px;height:38px}
+.app-shell .site-footer .site-footer-brand>span>b {color:var(--logo-main)}
+.app-shell .site-footer .site-footer-brand>span>small {color:var(--logo-accent)}
+.app-shell .site-footer {align-items:center;gap:12px 20px;flex-wrap:wrap;padding:18px 0;color:#526477}
