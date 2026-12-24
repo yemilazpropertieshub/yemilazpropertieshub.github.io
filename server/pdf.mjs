@@ -29,10 +29,18 @@ function textAt(x, yTop, value, font = 'F1', size = 10, color = '0.16 0.22 0.25'
 function rect(x, yTop, width, height, color) { return `${color} rg ${x} ${792 - yTop - height} ${width} ${height} re f`; }
 function line(x1, y1, x2, y2, color = '0.87 0.90 0.88', width = 1) { return `${color} RG ${width} w ${x1} ${792-y1} m ${x2} ${792-y2} l S`; }
 
+function pdfColour(value, fallback) {
+  if (!/^#[0-9a-f]{6}$/i.test(value || '')) return fallback;
+  return [1,3,5].map(i => (parseInt(value.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+}
 function renderDocument({ brand = 'Yemilaz Properties', title, subtitle = '', recipient = '', sections = [] }) {
+  const identity = typeof brand === 'object' ? brand : {};
+  const primary = pdfColour(identity.brand_primary, '0.125 0.204 0.310');
+  const accent = pdfColour(identity.brand_accent, '0.459 0.325 0.627');
+  brand = identity.business_name || (typeof brand === 'string' ? brand : 'Yemilaz Properties');
   const pages = []; let ops = []; let y = 148;
-  const startPage = () => { ops = [rect(0, 0, 612, 126, '0.125 0.204 0.310'), rect(0, 122, 612, 4, '0.459 0.325 0.627')];
-    ops.push(textAt(42, 28, ascii(brand).toUpperCase().slice(0, 65), 'F2', 10, '0.84 0.77 0.94'));
+  const startPage = () => { ops = [rect(0, 0, 612, 126, primary), rect(0, 122, 612, 4, accent)];
+    ops.push(textAt(42, 28, ascii(brand).toUpperCase().slice(0, 65), 'F2', 10, '1 1 1'));
     ops.push(textAt(42, 60, title, 'F2', 23, '1 1 1'));
     if (subtitle) ops.push(textAt(42, 83, ascii(subtitle).slice(0, 100), 'F1', 10, '0.87 0.90 0.96'));
     if (recipient) ops.push(textAt(42, 108, `Prepared for ${ascii(recipient).slice(0, 90)}`, 'F1', 9, '0.87 0.90 0.96'));
@@ -42,7 +50,7 @@ function renderDocument({ brand = 'Yemilaz Properties', title, subtitle = '', re
   startPage();
   for (const section of sections) {
     if (section.type === 'section') {
-      ensure(34); ops.push(rect(42, y - 1, 3, 18, '0.459 0.325 0.627'));
+      ensure(34); ops.push(rect(42, y - 1, 3, 18, accent));
       ops.push(textAt(54, y + 12, section.title.toUpperCase(), 'F2', 11, '0.125 0.204 0.310'));
       y += 27; continue;
     }
@@ -119,12 +127,12 @@ function customTemplate(landlord, key, fallback) {
 export function createPdf({ tenant, landlord, property, guarantor, charges = [], recipient, ownerEmail = '' }) {
   const paid = charges.filter((item) => item.status === 'paid').reduce((sum, item) => sum + Number(item.amount || 0), 0);
   const outstanding = charges.filter((item) => item.status === 'unpaid').reduce((sum, item) => sum + Number(item.amount || 0), 0);
-  const brand = landlord.business_name || 'Yemilaz Properties';
+  const brand = landlord;
   return details(brand, 'TENANCY FILE', 'Tenant overview and recorded account snapshot', `${recipient.name || recipient.email || recipient.role} - ${recipient.role}`, [
     ...customTemplate(landlord, 'overview', []),
     { type: 'section', title: 'Parties and contacts' },
     { type: 'table', headers: ['Role', 'Name', 'Email', 'Phone'], widths: [74, 158, 190, 106], rows: [
-      ['Landlord', landlord.full_name || brand, ownerEmail || 'Not recorded', landlord.phone || 'Not recorded'],
+      ['Landlord', landlord.full_name || landlord.business_name || 'Landlord', ownerEmail || 'Not recorded', landlord.phone || 'Not recorded'],
       ['Tenant', tenant.full_name, tenant.email || 'Not recorded', tenant.phone || 'Not recorded'],
       ['Guarantor', guarantor?.full_name || 'Not recorded', guarantor?.email || '', guarantor?.phone || ''],
     ] },
@@ -155,7 +163,7 @@ function rentSchedule(tenant) {
 }
 
 export function createTenantDocumentSet({ tenant, landlord, property, guarantor, charges = [], agent, caretaker, ownerEmail = '' }) {
-  const brand = landlord.business_name || 'Yemilaz Properties'; const tenantName = tenant.full_name || 'Tenant';
+  const brand = landlord; const tenantName = tenant.full_name || 'Tenant';
   const docs = [
     { name: '00-Document-Guide.pdf', data: details(brand, 'TENANCY DOCUMENT PACK', 'Prepared documents and how to use them', tenantName, [
       ...customTemplate(landlord, 'guide', []),
@@ -169,7 +177,7 @@ export function createTenantDocumentSet({ tenant, landlord, property, guarantor,
     { name: '02-Tenancy-Agreement-Draft.pdf', data: details(brand, 'TENANCY AGREEMENT', 'Draft for review and completion by the parties', tenantName, [
       { type: 'callout', text: 'Draft record only. Have a qualified local lawyer review this document and confirm any required disclosures, notices, deposits, and execution formalities before signing.' },
       { type: 'section', title: 'Parties and premises' },
-      { type: 'paragraph', text: `Landlord: ${landlord.full_name || brand} | Business: ${brand} | Contact: ${landlord.phone || 'Not recorded'} | Address: ${landlord.business_address || 'Not recorded'}` },
+      { type: 'paragraph', text: `Landlord: ${landlord.full_name || landlord.business_name || 'Landlord'} | Business: ${landlord.business_name || 'Yemilaz Properties'} | Contact: ${landlord.phone || 'Not recorded'} | Address: ${landlord.business_address || 'Not recorded'}` },
       { type: 'paragraph', text: `Tenant: ${tenantName} | Email: ${tenant.email || 'Not recorded'} | Phone: ${tenant.phone || 'Not recorded'}` },
       { type: 'paragraph', text: `Premises: ${property?.name || 'Not allocated'} | ${address(property)}` },
       { type: 'section', title: 'Term and financial terms' },
@@ -223,7 +231,7 @@ export function createTenantDocumentSet({ tenant, landlord, property, guarantor,
       ...customTemplate(landlord, 'contacts', []),
       { type: 'section', title: 'Premises' }, { type: 'paragraph', text: `${property?.name || 'Not allocated'} | ${address(property)}` },
       { type: 'table', headers: ['Contact role', 'Name', 'Email', 'Telephone'], widths: [100, 142, 180, 106], rows: [
-        ['Landlord', landlord.full_name || brand, ownerEmail || 'Not recorded', landlord.phone || ''],
+        ['Landlord', landlord.full_name || landlord.business_name || 'Landlord', ownerEmail || 'Not recorded', landlord.phone || ''],
         ['Tenant', tenantName, tenant.email || '', tenant.phone || ''],
         ['Guarantor', guarantor?.full_name || 'Not recorded', guarantor?.email || '', guarantor?.phone || ''],
         ['Agent', agent?.full_name || 'Not assigned', agent?.email || '', agent?.phone || ''],
@@ -238,14 +246,14 @@ export function createTenantDocumentSet({ tenant, landlord, property, guarantor,
 }
 
 export function createPaymentReceiptPdf({ charge, tenant, landlord, property }) {
-  const brand = landlord.business_name || 'Yemilaz Properties';
+  const brand = landlord;
   return details(brand, 'PAYMENT RECEIPT', `Receipt reference ${String(charge.id || '').slice(0, 8).toUpperCase()}`, tenant.full_name, [
     ...customTemplate(landlord, 'receipt', []),
     { type: 'section', title: 'Receipt summary' },
     { type: 'table', headers: ['Amount received', 'Payment date', 'Status'], widths: [190, 190, 148], rows: [[money(charge.amount), date(charge.paid_at), String(charge.status || '').toUpperCase()]] },
     { type: 'section', title: 'Parties and premises' },
     { type: 'paragraph', text: `Received from: ${tenant.full_name} | Email: ${tenant.email || 'Not recorded'} | Phone: ${tenant.phone || 'Not recorded'}` },
-    { type: 'paragraph', text: `Received by: ${landlord.full_name || brand} | Contact: ${landlord.phone || 'Not recorded'}` },
+    { type: 'paragraph', text: `Received by: ${landlord.full_name || landlord.business_name || 'Landlord'} | Contact: ${landlord.phone || 'Not recorded'}` },
     { type: 'paragraph', text: `Premises: ${property?.name || 'Not allocated'} | ${address(property)}` },
     { type: 'section', title: 'Transaction details' },
     { type: 'table', headers: ['Description', 'Category', 'Recorded due date', 'Reference'], widths: [194, 100, 118, 116], rows: [[charge.description || 'Payment', charge.category || 'Other', date(charge.due_date), String(charge.id || '').slice(0, 12).toUpperCase()]] },

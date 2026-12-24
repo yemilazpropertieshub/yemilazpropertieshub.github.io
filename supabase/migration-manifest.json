@@ -236,6 +236,14 @@
     {
       "file": "20261227_linked_property_brand.sql",
       "sha256": "e0180bed385ad2a2231a1deffd2aec6ec8274ef936ca19aee68ca88b755f9cde"
+    },
+    {
+      "file": "20261228_brand_centre_domains.sql",
+      "sha256": "0fdc5acb6749eea80817e6c290f240aaebc1a4cb9342e0279bf55c002a026eef"
+    },
+    {
+      "file": "20261229_landlord_reminders.sql",
+      "sha256": "f6361967c85113fcdbad0c9155f9a4ca191317e07d1640d14b0c3554f4e6957e"
     }
   ]
 }

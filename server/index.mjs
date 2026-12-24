@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { resolveTxt } from 'node:dns/promises';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createPdf, createPaymentReceiptPdf, createRecordUpdatePdf, createTenantDocumentSet } from './pdf.mjs';
 import { brandedEmail } from './email-template.mjs';
@@ -17,9 +18,21 @@ const sender = process.env.RESEND_FROM_EMAIL;
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean);
 
 app.use(express.json({ limit: '32kb', verify: (req, _res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
-app.use((req, res, next) => {
+async function isAllowedOrigin(origin) {
+  if (!origin || allowedOrigins.includes(origin)) return true;
+  if (!supabaseUrl || !supabaseServiceRoleKey) return false;
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== 'https:' || url.origin !== origin || url.port) return false;
+    const response = await fetch(`${supabaseUrl}/rest/v1/landlord_domains?hostname=eq.${encodeURIComponent(url.hostname)}&verified_at=not.is.null&select=hostname`, {
+      headers: {apikey:supabaseServiceRoleKey, Authorization:'Bearer '+supabaseServiceRoleKey}
+    });
+    return response.ok && (await response.json()).length === 1;
+  } catch { return false; }
+}
+app.use(async (req, res, next) => {
   const origin = req.headers.origin;
-  if (!origin || allowedOrigins.includes(origin)) {
+  if (await isAllowedOrigin(origin)) {
     if (origin) res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
@@ -30,6 +43,24 @@ app.use((req, res, next) => {
 });
 
 function configReady(action) { return supabaseUrl && supabaseAnonKey && (action === 'download' || (resendApiKey && sender)); }
+
+app.post('/api/verify-landlord-domain', async (req,res)=>{
+  const token=req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const user=token && await authenticate(token);
+  if(!user?.id || !supabaseServiceRoleKey) return res.status(401).json({error:'Authenticated domain service required.'});
+  try {
+    const domain=(await supabaseRequest(`landlord_domains?owner_id=eq.${user.id}&select=hostname,verification_token`,token))?.[0];
+    if(!domain) return res.status(404).json({error:'Save a domain first.'});
+    const records=await resolveTxt('_yemilaz-verification.'+domain.hostname).catch(()=>[]);
+    if(!records.some(parts=>parts.join('')===String(domain.verification_token))) return res.status(409).json({error:'DNS TXT record not found yet.'});
+    const response=await fetch(`${supabaseUrl}/rest/v1/landlord_domains?owner_id=eq.${user.id}&verification_token=eq.${domain.verification_token}`,{
+      method:'PATCH',headers:{apikey:supabaseServiceRoleKey,Authorization:'Bearer '+supabaseServiceRoleKey,'Content-Type':'application/json',Prefer:'return=representation'},
+      body:JSON.stringify({verified_at:new Date().toISOString()})
+    });
+    if(!response.ok || !(await response.json()).length) throw new Error('Verification could not be saved.');
+    return res.json({verified:true});
+  } catch {return res.status(500).json({error:'Could not verify the domain.'});}
+});
 
 function safeName(value) { return String(value || 'record').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 60); }
 function safeFileName(value) { return String(value || 'document.pdf').replace(/[^a-zA-Z0-9_.-]/g, '-').slice(0, 100); }
@@ -284,7 +315,7 @@ app.post('/api/tenant-packets', async (req, res) => {
           body: JSON.stringify({
             from: sender, to: [recipient.email],
             subject: `${landlord.business_name || 'Yemilaz Properties'} | Your tenancy documents for ${tenant.full_name}`,
-            html: brandedEmail({ brand: landlord.business_name || property?.name || 'Property management', title: 'Your tenancy documents', category: 'Tenancy document pack', name: recipient.name,
+            html: brandedEmail({ appearance: landlord, brand: landlord.business_name || property?.name || 'Property management', title: 'Your tenancy documents', category: 'Tenancy document pack', name: recipient.name,
               paragraphs: [`Your individual tenancy documents for ${property?.name || 'your tenancy'} are attached.`],
               highlight: `Prepared for you as ${recipient.role}. Receipt PDFs cover payments recorded as paid.`,
               note: 'Please contact the property manager if any information needs correction.' }),
@@ -331,7 +362,7 @@ app.post('/api/profile-invitations', async (req, res) => {
   const user = await authenticate(accessToken);
   if (!user?.id) return res.status(401).json({ error: 'Your session has expired. Sign in again.' });
   const origin = req.headers.origin;
-  if (!origin || !allowedOrigins.includes(origin)) return res.status(403).json({ error: 'This website is not allowed to send account invitations.' });
+  if (!origin || !await isAllowedOrigin(origin)) return res.status(403).json({ error: 'This website is not allowed to send account invitations.' });
   const role = String(req.body?.role || '').toLowerCase();
   const recordId = String(req.body?.recordId || '');
   if (!['tenant', 'agent', 'caretaker', 'lawyer'].includes(role) || !/^[0-9a-f-]{36}$/i.test(recordId)) {
@@ -350,7 +381,7 @@ app.post('/api/profile-invitations', async (req, res) => {
     joinUrl.searchParams.set('join', role);
     joinUrl.searchParams.set('email', person.email);
     const roleLabel = role === 'tenant' ? 'tenant' : role;
-    const invitationProfile = (await supabaseRequest(`landlord_profiles?user_id=eq.${user.id}&select=business_name`, accessToken))?.[0];
+    const invitationProfile = (await supabaseRequest(`landlord_profiles?user_id=eq.${user.id}&select=business_name,brand_primary,brand_accent,brand_image_url`, accessToken))?.[0];
     const invitationBrand = invitationProfile?.business_name || 'Property management';
     const safeName = String(person.full_name || 'there').replace(/[<>"'&]/g, '');
     const response = await fetch('https://api.resend.com/emails', {
@@ -358,7 +389,7 @@ app.post('/api/profile-invitations', async (req, res) => {
       body: JSON.stringify({
         from: sender, to: [person.email],
         subject: `Your ${roleLabel} profile invitation | ${invitationBrand}`,
-        html: brandedEmail({ brand: invitationBrand, title: `Your ${roleLabel} profile invitation`, category: 'Account invitation', name: safeName,
+        html: brandedEmail({ appearance: invitationProfile, brand: invitationBrand, title: `Your ${roleLabel} profile invitation`, category: 'Account invitation', name: safeName,
           paragraphs: [`Your property manager has invited you to create a ${roleLabel} profile.`],
           action: { label: 'Create your profile', url: joinUrl.toString() },
           note: 'Confirm your email after signing up. If you did not expect this invitation, contact your property manager.' }),
@@ -381,7 +412,7 @@ app.post('/api/tenant-assignment-notifications', async (req, res) => {
   const user = await authenticate(accessToken);
   if (!user?.id) return res.status(401).json({ error: 'Your session has expired. Sign in again.' });
   const origin = req.headers.origin;
-  if (!origin || !allowedOrigins.includes(origin)) return res.status(403).json({ error: 'This website is not allowed to send assignment notifications.' });
+  if (!origin || !await isAllowedOrigin(origin)) return res.status(403).json({ error: 'This website is not allowed to send assignment notifications.' });
   const tenantId = String(req.body?.tenantId || '');
   const previousIds = Array.isArray(req.body?.previousStaffIds) ? req.body.previousStaffIds : [];
   if (!/^[0-9a-f-]{36}$/i.test(tenantId) || previousIds.length > 3 || previousIds.some((id) => !/^[0-9a-f-]{36}$/i.test(String(id)))) {
@@ -392,7 +423,7 @@ app.post('/api/tenant-assignment-notifications', async (req, res) => {
     const tenantRows = await supabaseRequest(`tenants?id=eq.${tenantId}&owner_id=eq.${user.id}&select=id,owner_id,full_name,email,property_id,agent_id,caretaker_id,lawyer_id`, accessToken);
     const tenant = tenantRows?.[0];
     if (!tenant) return res.status(404).json({ error: 'That tenant is not registered in your property account.' });
-    const teamProfile=(await supabaseRequest(`landlord_profiles?user_id=eq.${user.id}&select=business_name`,accessToken))?.[0];
+    const teamProfile=(await supabaseRequest(`landlord_profiles?user_id=eq.${user.id}&select=business_name,brand_primary,brand_accent,brand_image_url`,accessToken))?.[0];
     const teamBrand=teamProfile?.business_name || 'Property management';
 
     const staffIds = [...new Set([...previousIds, tenant.agent_id, tenant.caretaker_id, tenant.lawyer_id].filter(Boolean))];
@@ -423,7 +454,7 @@ app.post('/api/tenant-assignment-notifications', async (req, res) => {
         body: JSON.stringify({
           from: sender, to: [recipient.email],
           subject: `Property team update for ${tenant.full_name || 'your tenancy'} | ${teamBrand}`,
-          html: brandedEmail({ brand:teamBrand, title: 'Property team assignment updated', category: 'Team notification', name: recipient.name,
+          html: brandedEmail({ appearance: teamProfile, brand:teamBrand, title: 'Property team assignment updated', category: 'Team notification', name: recipient.name,
             paragraphs: [`The team connected to ${tenant.full_name || 'the tenancy'} has been updated.`],
             highlight: `Current team: ${roleSummary}`, action: { label: 'Open property portal', url: accountUrl.toString() },
             note: 'Contact the property owner if you have questions.' }),
@@ -466,7 +497,7 @@ app.post('/api/record-document', async (req, res) => {
     if (linkedPropertyId) {
       property = (await supabaseRequest(`properties?id=eq.${linkedPropertyId}&owner_id=eq.${user.id}&select=id,name,address,city,state,country`, accessToken))?.[0] || null;
     }
-    const profile = (await supabaseRequest(`landlord_profiles?user_id=eq.${user.id}&select=full_name,business_name,phone`, accessToken))?.[0] || {};
+    const profile = (await supabaseRequest(`landlord_profiles?user_id=eq.${user.id}&select=full_name,business_name,phone,brand_primary,brand_accent,brand_image_url`, accessToken))?.[0] || {};
     const staffIds = [tenant?.agent_id, tenant?.caretaker_id, tenant?.lawyer_id].filter(Boolean);
     const staff = staffIds.length ? await supabaseRequest(`staff?id=in.(${staffIds.join(',')})&owner_id=eq.${user.id}&select=full_name,email,role`, accessToken) : [];
     const recipientMap = new Map();
@@ -478,7 +509,7 @@ app.post('/api/record-document', async (req, res) => {
     const safeId = safeName(tenant?.full_name || property?.name || 'record');
     const filename = `${safeName(type)}-${safeId}-${new Date().toISOString().slice(0, 10)}.pdf`;
     const pdf = createRecordUpdatePdf({
-      brand: profile.business_name || 'Yemilaz Properties', title, subtitle: summary,
+      brand: profile, title, subtitle: summary,
       recipient: tenant?.full_name || property?.name || profile.full_name || user.email,
       sections: [
         ...(tenant ? [{ type: 'paragraph', text: `Tenant: ${tenant.full_name} | Email: ${tenant.email || 'Not recorded'}` }] : []),
@@ -501,7 +532,7 @@ app.post('/api/record-document', async (req, res) => {
         const response = await fetch('https://api.resend.com/emails', {
           method: 'POST', headers: { Authorization: `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ from: sender, to: [recipient.email], subject: `${profile.business_name || 'Yemilaz Properties'} | ${documentTitle}`,
-            html: brandedEmail({ brand:profile.business_name || property?.name || 'Property management', title, category: 'Property record update', name: recipient.name,
+            html: brandedEmail({ appearance:profile, brand:profile.business_name || property?.name || 'Property management', title, category: 'Property record update', name: recipient.name,
               paragraphs: ['Your PDF copy is attached and is also available in your account’s property documents area.'],
               highlight: summary, note: 'Contact the property manager if any information needs correction.' }),
             text: `Hello ${recipient.name || 'there'},\n\nAttached is your copy of “${title}”.\n\n${summary}\n\nThis PDF is also available in the property documents area of your account. Contact the property manager if anything needs correction.\n\n${profile.business_name || "Property management"}\nPowered by Yemilaz Properties`, attachments: [{ filename, content: pdf.toString('base64') }] }),
