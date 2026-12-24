@@ -39,6 +39,22 @@ export function PlatformHealth({client}) {
   const url=import.meta.env.VITE_DOCUMENT_API_URL;if(!url)throw Error('Document service URL is missing.');
   const {data}=await client.auth.getSession();const response=await fetch(url.replace(/\/$/,'')+'/api/operations/health',{headers:{Authorization:'Bearer '+data.session?.access_token}});if(!response.ok)throw Error('Health check unavailable or access denied.');setResult(await response.json());
  }catch(e){setError(e.message);}finally{setBusy(false);}}
+ useEffect(()=>{
+  let active=true;
+  async function monitor(){
+   if(document.visibilityState!=='visible')return;
+   const url=import.meta.env.VITE_DOCUMENT_API_URL;if(!url||!client)return;
+   try{
+    const {data}=await client.auth.getSession();if(!data.session)return;
+    const r=await fetch(url.replace(/\/$/,'')+'/api/operations/health',{headers:{Authorization:'Bearer '+data.session.access_token}});
+    if(!r.ok)throw Error('Health monitoring is unavailable.');
+    const dataResult=await r.json();
+    if(active){setResult(dataResult);setError(dataResult.database!=='reachable'?'Database connectivity needs attention.':'');}
+   }catch(e){if(active)setError(e.message);}
+  }
+  monitor();const timer=setInterval(monitor,60000);
+  return()=>{active=false;clearInterval(timer);};
+ },[client]);
  const cards=result?[
   {label:'Backend service',value:result.backend,good:result.backend==='online',icon:Server},
   {label:'Database',value:result.database,good:result.database==='reachable',icon:Database},

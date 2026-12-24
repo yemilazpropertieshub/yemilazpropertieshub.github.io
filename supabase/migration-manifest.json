@@ -300,6 +300,10 @@
     {
       "file": "20270112_role_registration_controls.sql",
       "sha256": "ca509bb03dec018405e323220f69c0925636975e54f9cf309740b14ed693d34f"
+    },
+    {
+      "file": "20270113_workspace_preferences_support_drafts.sql",
+      "sha256": "3e0860fdd8c4723c2573745e3d3793f6bb5adb05ecb26aaf3b001f3d736e4f6a"
     }
   ]
 }
