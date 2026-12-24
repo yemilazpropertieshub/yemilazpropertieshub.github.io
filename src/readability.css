@@ -80,3 +80,27 @@ body{font-size:var(--text-body);line-height:1.55}
  .inspection-form{gap:17px}
  .inspection-form .primary-button{width:100%}
 }
+
+/* Footer follows page content; reserve navigation space only on the body. */
+.app-shell > .main-area{
+ display:block;
+ min-height:0;
+}
+.app-shell > .main-area > .site-footer{
+ margin-top:24px;
+ margin-bottom:0;
+ padding:16px 0;
+}
+body:has(.app-shell .bottom-navigation){
+ padding-bottom:calc(var(--visible-bottom-height, var(--bottom-nav-height,62px)) + env(safe-area-inset-bottom,0px));
+}
+@media(max-width:650px){
+ .app-shell > .main-area > .site-footer{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:6px;
+  font-size:13px;
+  line-height:1.45;
+ }
+ .app-shell > .main-area > .site-footer .site-footer-brand{margin-bottom:4px}
+}
