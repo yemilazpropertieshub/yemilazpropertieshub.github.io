@@ -106,3 +106,35 @@ body:has(.app-shell .bottom-navigation){
 }
 
 .feature-loading{min-height:100vh;display:grid;place-items:center;color:#173247;background:#f7f2e7;font:600 16px system-ui,sans-serif}
+
+/* Keep the portal footer compact and clear of persistent navigation. */
+.app-shell > .main-area > .site-footer{
+ border-top:1px solid #e1dce5;
+ align-items:center;
+ color:#526477;
+}
+.app-shell > .main-area > .site-footer .site-footer-brand{
+ max-width:190px;
+}
+.app-shell > .main-area > .site-footer .site-footer-brand .yemilaz-wordmark{
+ width:120px;
+}
+.app-shell > .main-area > .site-footer .site-footer-brand > .brand-symbol{
+ width:32px;height:32px;
+}
+@media(max-width:650px){
+ .app-shell > .main-area > .site-footer{margin-top:16px;padding:12px 0;gap:5px;font-size:12px}
+ .app-shell > .main-area > .site-footer .site-footer-brand{margin-bottom:2px}
+}
+
+.inline-feature-loading{
+ display:flex;align-items:center;gap:10px;padding:12px 16px;
+ border:1px solid #e1dce9;border-radius:12px;background:#f8f6fb;
+ color:#513776;font:600 14px/1.5 system-ui,sans-serif;
+}
+.inline-feature-spinner{
+ width:18px;height:18px;flex:none;border:2px solid #ded4e9;
+ border-top-color:#7553a0;border-radius:50%;animation:inline-feature-spin .8s linear infinite;
+}
+@keyframes inline-feature-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.inline-feature-spinner{animation:none;border-color:#7553a0}}

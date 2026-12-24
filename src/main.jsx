@@ -320,16 +320,9 @@ function ScrollNavigation() {
 }
 
 function PageLoadingScreen() {
-  return <main className="auth-loading-screen" aria-live="polite" aria-busy="true">
-    <div className="auth-loading-card">
-      <div className="auth-loading-logo"><BrandSymbol/></div>
-      <span className="eyebrow">YEMILAZ PROPERTIES</span>
-      <h1>Preparing your property page</h1>
-      <p>We’re loading your property information. This usually takes just a moment.</p>
-      <WorkspaceLoading/><div className="auth-loading-track" aria-hidden="true"><span/></div>
-      <small>This usually takes just a moment.</small>
-    </div>
-  </main>;
+  return <div className="inline-feature-loading" role="status" aria-live="polite">
+    <span className="inline-feature-spinner" aria-hidden="true"/><span>Loading…</span>
+  </div>;
 }
 
 function AuthLoadingScreen({ onContinue }) {
