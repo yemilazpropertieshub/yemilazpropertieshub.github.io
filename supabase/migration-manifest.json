@@ -332,6 +332,10 @@
     {
       "file": "20270120_portal_function_volatility.sql",
       "sha256": "fbab1b3094907be86bbe9c46dbd473d2336a37f19953b435c259d20892515a80"
+    },
+    {
+      "file": "20270121_fix_portal_role_ambiguity.sql",
+      "sha256": "fd5e286cf6d356b07b06912c5b42f7c346e2f9435c1d15cb33b19447311a6fdb"
     }
   ]
 }
