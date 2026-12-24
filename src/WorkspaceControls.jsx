@@ -45,7 +45,7 @@ export function SelectPicker() {
     if(!target)return;
     search.current?.focus();
     function key(event) {
-      if(event.key==='Escape'){event.preventDefault();setTarget(null);target.focus();}
+      if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setTarget(null);target.focus();}
       if(event.key==='Tab' && dialog.current) {
         const items=[...dialog.current.querySelectorAll('button:not(:disabled),input')];
         if(event.shiftKey && document.activeElement===items[0]){event.preventDefault();items.at(-1)?.focus();}
@@ -66,7 +66,7 @@ export function SelectPicker() {
   if(!target)return null;
   const options=[...target.options].filter(o=>o.textContent.toLowerCase().includes(query.toLowerCase().trim()));
   const title=target.labels?.[0]?.textContent?.trim() || target.getAttribute('aria-label') || 'Select an option';
-  return createPortal(<div className="select-picker-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
+  return createPortal(<div className="select-picker-overlay" onPointerDown={e=>{if(e.target===e.currentTarget){e.preventDefault();close();}}}>
     <section ref={dialog} className="select-picker" role="dialog" aria-modal="true" aria-label={title}>
       <header><div><small>SELECTION</small><h2>{title.slice(0,90)}</h2></div><button type="button" aria-label="Close selection" onClick={close}><X size={19}/></button></header>
       <label className="select-picker-search"><Search size={17}/><input ref={search} placeholder="Search options…" value={query} onChange={e=>setQuery(e.target.value)}/></label>

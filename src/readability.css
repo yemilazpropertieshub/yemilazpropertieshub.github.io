@@ -1,0 +1,31 @@
+/* Readable text sizes across public pages and account workspaces. */
+:root{--text-body:1rem;--text-control:.9375rem;--text-label:.875rem}
+html{font-size:100%}
+body{font-size:var(--text-body);line-height:1.55}
+.public-site :is(p,li),.app-shell :is(p,li){font-size:var(--text-body);line-height:1.6}
+.public-site :is(.public-nav nav>a,.public-text-button,.sign-in),
+.app-shell :is(.nav-link,.portal-section-navigation button),
+.bottom-navigation :is(a,button){font-size:var(--text-control)}
+.public-site :is(label,.footer-main nav a,.footer-main nav button,.footer-account button,.footer-bottom button),
+.app-shell :is(label,th,td,.secondary-button,.primary-button),
+.workspace-tools-dialog label{font-size:var(--text-label);line-height:1.45}
+.public-site :is(.primary-button,.secondary-button,.public-hero-actions button),
+.workspace-tools-dialog button{font-size:var(--text-control)}
+.public-site :is(input,select,textarea),.app-shell :is(input,select,textarea),
+.login-form-card :is(input,select,textarea),.workspace-tools-dialog :is(input,textarea){
+ font-size:1rem;
+}
+.public-site .footer-bottom,.public-site .footer-brand-block p,
+.public-site .footer-brand-block p span{font-size:var(--text-label)}
+.public-site .public-nav nav>a,.public-site .public-nav .public-text-button,
+.public-site .public-nav .sign-in{font-size:var(--text-control)}
+.public-site .public-footer .footer-main nav a,
+.public-site .public-footer .footer-main nav button,
+.public-site .public-footer .footer-bottom button{font-size:var(--text-label)}
+.public-site .public-hero-copy>p{font-size:clamp(1rem,1.3vw,1.1875rem)}
+.public-site .public-eyebrow,.app-shell .eyebrow{font-size:.75rem;line-height:1.4}
+@media(max-width:650px){
+ .bottom-navigation :is(a,button){font-size:.75rem}
+ .public-site .public-nav .sign-in{font-size:.875rem}
+ .public-site :is(p,li),.app-shell :is(p,li){font-size:1rem}
+}

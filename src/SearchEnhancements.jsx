@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, X } from 'lucide-react';
 import { cityOptions, nigeriaStates, sameCity, sameState, matchesPropertyType, matchesIntendedUse } from './propertyCatalog';
 import './search-enhancements.css';
@@ -15,6 +15,15 @@ export function listingMatches(p,f) {
 export function SmartLocation({properties,value,onChange}) {
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState('');
+  const container=useRef(null);
+  useEffect(()=>{
+    if(!open)return;
+    function outside(event){
+      if(!container.current?.contains(event.target))setOpen(false);
+    }
+    document.addEventListener('pointerdown',outside,true);
+    return()=>document.removeEventListener('pointerdown',outside,true);
+  },[open]);
   const areas=[...new Set(properties.map(p=>p.address?.split(',')[0]?.trim()).filter(Boolean))];
   const groups=[['States',nigeriaStates],['Cities',cityOptions(properties)],['Listing areas',areas]];
   const q=query.toLowerCase().trim();
@@ -22,7 +31,7 @@ export function SmartLocation({properties,value,onChange}) {
     onChange({state:kind==='States'?name:'',city:kind==='Cities'?name:'',area:kind==='Listing areas'?name:''});
     setQuery('');setOpen(false);
   };
-  return <div className="smart-location" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){if(open && query.trim()!==(value.area||value.city||value.state||''))onChange({state:'',city:'',area:query.trim()});setOpen(false);}}}>
+  return <div ref={container} className="smart-location" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){if(open && query.trim()!==(value.area||value.city||value.state||''))onChange({state:'',city:'',area:query.trim()});setOpen(false);}}}>
     <label>Location<input placeholder="State, city or area" value={open?query:(value.area||value.city||value.state||'')} onFocus={()=>{setQuery(value.area||value.city||value.state||'');setOpen(true);}}
       onChange={e=>{setQuery(e.target.value);setOpen(true);onChange({state:'',city:'',area:e.target.value});}}
       onKeyDown={e=>{if(e.key==='Escape')setOpen(false);if(e.key==='Enter'&&open){e.preventDefault();onChange({state:'',city:'',area:query.trim()});setOpen(false);}}}/>
