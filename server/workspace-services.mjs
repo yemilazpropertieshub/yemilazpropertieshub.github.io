@@ -1,8 +1,68 @@
 import {randomUUID,createHmac,timingSafeEqual} from 'node:crypto';
 import {brandedEmail} from './email-template.mjs';
 
-export function installWorkspaceServices(app,{authenticate,billingServiceRequest,isAllowedOrigin,paystackSecretKey,paystackMode,paystackConfigured,verifyPaystackRequest,resendApiKey,sender,billingFrontendUrl,supabaseUrl,supabaseAnonKey}) {
+export function installWorkspaceServices(app,{authenticate,billingServiceRequest,isAllowedOrigin,paystackSecretKey,paystackMode,paystackConfigured,verifyPaystackRequest,resendApiKey,sender,billingFrontendUrl,supabaseUrl,supabaseAnonKey,createPaymentReceiptPdf}) {
  const testReady=paystackConfigured;
+
+ const provider=async(path,options={})=>{
+  const r=await fetch('https://api.paystack.co/'+path,{...options,headers:{Authorization:'Bearer '+paystackSecretKey,'Content-Type':'application/json'}});
+  const body=await r.json();if(!r.ok||!body.status)throw Error('Paystack request failed');return body.data;
+ };
+ const signedUser=async req=>{const token=req.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];return token&&await authenticate(token);};
+ app.get('/api/settlements/banks',async(req,res)=>{
+  if(!paystackConfigured())return res.sendStatus(503);
+  try{const user=await signedUser(req);if(!user?.id)return res.sendStatus(401);
+   const banks=await provider('bank?country=nigeria&perPage=200');res.json(banks.filter(b=>b.active).map(b=>({name:b.name,code:b.code})));
+  }catch{res.status(502).json({error:'Could not load banks. Check Paystack permissions.'});}
+ });
+ app.post('/api/settlements/subaccount',async(req,res)=>{
+  if(!paystackConfigured()||!req.get('origin')||!await isAllowedOrigin(req.get('origin')))return res.sendStatus(403);
+  try{
+   const user=await signedUser(req);if(!user?.id)return res.sendStatus(401);
+   const profiles=await billingServiceRequest('landlord_profiles?select=user_id,full_name&user_id=eq.'+encodeURIComponent(user.id));
+   if(!profiles?.[0])return res.sendStatus(403);
+   const {bank_code,account_number,consent}=req.body||{};
+   if(consent!==true||!/^\d{10}$/.test(String(account_number))||!/^\d{3,6}$/.test(String(bank_code)))return res.status(400).json({error:'Enter valid Nigerian bank details and confirm consent.'});
+   const resolved=await provider('bank/resolve?account_number='+encodeURIComponent(account_number)+'&bank_code='+encodeURIComponent(bank_code));
+   const sub=await provider('subaccount',{method:'POST',body:JSON.stringify({business_name:profiles[0].full_name||'Landlord',settlement_bank:bank_code,account_number,percentage_charge:0})});
+   if(!sub.subaccount_code)throw Error('Missing subaccount');
+   await billingServiceRequest('rpc/request_settlement_from_server',{method:'POST',body:JSON.stringify({p_owner:user.id,p_code:sub.subaccount_code,p_label:resolved.account_name})});
+   res.json({ok:true,account_name:resolved.account_name});
+  }catch{res.status(502).json({error:'Bank verification or subaccount creation failed. Check Paystack permissions.'});}
+ });
+ app.post('/api/settlements/review',async(req,res)=>{
+  if(!paystackConfigured()||!req.get('origin')||!await isAllowedOrigin(req.get('origin')))return res.sendStatus(403);
+  try{
+   const user=await signedUser(req);if(!user?.id)return res.sendStatus(401);
+   const admins=await billingServiceRequest('platform_admins?select=user_id&user_id=eq.'+encodeURIComponent(user.id));
+   if(!admins?.length)return res.sendStatus(403);
+   const {owner,code,approved,bps}=req.body||{};
+   if(!/^[0-9a-f-]{36}$/i.test(owner||'')||!/^ACCT_[a-zA-Z0-9]+$/.test(code||'')||typeof approved!=='boolean'||!Number.isInteger(bps)||bps<0||bps>10000)return res.sendStatus(400);
+   let label='';
+   if(approved){const sub=await provider('subaccount/'+encodeURIComponent(code));if(sub.subaccount_code!==code||sub.domain!==paystackMode||sub.is_active===false)throw Error('Invalid subaccount');label=String(sub.account_name||sub.business_name||'Verified subaccount');}
+   await billingServiceRequest('rpc/approve_settlement_from_server',{method:'POST',body:JSON.stringify({p_actor:user.id,p_owner:owner,p_code:code,p_approved:approved,p_bps:bps,p_bank_label:label,p_mode:paystackMode})});
+   res.json({ok:true,bank_label:label});
+  }catch{res.status(409).json({error:'Review failed. Check the subaccount and refresh the request.'});}
+ });
+
+ app.get('/api/settlements/receipt/:reference',async(req,res)=>{
+  try{
+   const user=await signedUser(req);if(!user?.id)return res.sendStatus(401);
+   const ref=req.params.reference;if(!/^YMZ_RENT_[a-f0-9]{32}$/.test(ref))return res.sendStatus(400);
+   const rows=await billingServiceRequest('rent_payment_intents?select=*&reference=eq.'+encodeURIComponent(ref)+'&status=eq.paid');
+   const i=rows?.[0];if(!i||(i.owner_id!==user.id&&i.tenant_user_id!==user.id))return res.sendStatus(404);
+   const charges=await billingServiceRequest('service_charges?select=*&id=eq.'+i.charge_id+'&owner_id=eq.'+i.owner_id);
+   const c=charges?.[0];if(!c)return res.sendStatus(404);
+   const [tenants,landlords,properties]=await Promise.all([
+    billingServiceRequest('tenants?select=*&id=eq.'+c.tenant_id+'&owner_id=eq.'+i.owner_id),
+    billingServiceRequest('landlord_profiles?select=*&user_id=eq.'+i.owner_id),
+    c.property_id?billingServiceRequest('properties?select=*&id=eq.'+c.property_id+'&owner_id=eq.'+i.owner_id):Promise.resolve([])
+   ]);
+   if(!tenants?.[0]||!landlords?.[0])return res.sendStatus(404);
+   const pdf=createPaymentReceiptPdf({charge:c,tenant:tenants[0],landlord:landlords[0],property:properties?.[0]});
+   res.set({'Content-Type':'application/pdf','Cache-Control':'no-store','Content-Disposition':'attachment; filename="receipt-'+ref+'.pdf"'});res.send(pdf);
+  }catch{res.sendStatus(500);}
+ });
  app.post('/api/rent/initialize',async(req,res)=>{
   if(!testReady())return res.status(503).json({error:'Rent checkout is not configured for the selected Paystack mode.'});
   if(!req.get('origin')||!await isAllowedOrigin(req.get('origin')))return res.sendStatus(403);
@@ -13,10 +73,10 @@ export function installWorkspaceServices(app,{authenticate,billingServiceRequest
    const charge=String(req.body?.charge_id||'');
    if(!/^[0-9a-f-]{36}$/i.test(charge))return res.sendStatus(400);
    const reference='YMZ_RENT_'+randomUUID().replaceAll('-','');
-   const intent=await billingServiceRequest('rpc/create_rent_payment_intent',{method:'POST',body:JSON.stringify({p_charge:charge,p_reference:reference,p_user:user.id})});
+   const intent=await billingServiceRequest('rpc/create_split_rent_intent',{method:'POST',body:JSON.stringify({p_charge:charge,p_reference:reference,p_user:user.id,p_mode:paystackMode})});
    const row=Array.isArray(intent)?intent[0]:intent;
-   if(!row||!Number.isSafeInteger(Number(row.amount_kobo)))throw Error('Invalid payment intent');
-   const response=await fetch('https://api.paystack.co/transaction/initialize',{method:'POST',headers:{Authorization:'Bearer '+paystackSecretKey,'Content-Type':'application/json'},body:JSON.stringify({email:user.email,amount:Number(row.amount_kobo),currency:'NGN',reference,callback_url:billingFrontendUrl+'/?portal=account',metadata:{rent_reference:reference}})});
+   if(!row?.settlement_code||!Number.isInteger(row.commission_bps)||!Number.isSafeInteger(Number(row.amount_kobo)))throw Error('Invalid payment intent');
+   const response=await fetch('https://api.paystack.co/transaction/initialize',{method:'POST',headers:{Authorization:'Bearer '+paystackSecretKey,'Content-Type':'application/json'},body:JSON.stringify({email:user.email,amount:Number(row.amount_kobo),currency:'NGN',reference,subaccount:row.settlement_code,transaction_charge:Math.round(Number(row.amount_kobo)*row.commission_bps/10000),bearer:'account',callback_url:billingFrontendUrl+'/?portal=account',metadata:{rent_reference:reference}})});
    const data=await response.json();
    if(!response.ok||!data.status||!data.data?.authorization_url)throw Error('Checkout unavailable');
    res.json({authorization_url:data.data.authorization_url});

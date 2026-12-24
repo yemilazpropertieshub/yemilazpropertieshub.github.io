@@ -629,5 +629,5 @@ app.post('/api/billing/paystack-webhook', async(req,res)=>{
     res.sendStatus(200);
   } catch(error){console.error('Paystack webhook reconciliation failed:',error.message);res.sendStatus(500);}
 });
-installWorkspaceServices(app,{authenticate,billingServiceRequest,isAllowedOrigin,paystackSecretKey,paystackMode,paystackConfigured,verifyPaystackRequest,resendApiKey,sender,billingFrontendUrl,supabaseUrl,supabaseAnonKey});
+installWorkspaceServices(app,{authenticate,billingServiceRequest,isAllowedOrigin,paystackSecretKey,paystackMode,paystackConfigured,verifyPaystackRequest,resendApiKey,sender,billingFrontendUrl,supabaseUrl,supabaseAnonKey,createPaymentReceiptPdf});
 app.listen(port, () => console.log(`Yemilaz document service listening on ${port}`));

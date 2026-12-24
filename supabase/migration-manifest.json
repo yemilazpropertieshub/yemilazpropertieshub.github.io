@@ -272,6 +272,10 @@
     {
       "file": "20270105_expenses_and_payment_exceptions.sql",
       "sha256": "f2491a7e1fa3042e6dd6e157e4650320bdf2ba0fea9a69e245568c3c303fb653"
+    },
+    {
+      "file": "20270106_landlord_settlements.sql",
+      "sha256": "20571dfbe74ed4514125090e846dce2a50703a6f11a8a7a5980451a87e5f52fa"
     }
   ]
 }

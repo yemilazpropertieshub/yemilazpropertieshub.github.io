@@ -12,6 +12,10 @@ export function ReminderSettings({client,profile}) {
 
 export function RentCheckout({client,tenant}) {
  const [charges,setCharges]=useState([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const [receipts,setReceipts]=useState([]);
+ useEffect(()=>{client.auth.getUser().then(({data})=>{if(data.user)client.from('rent_payment_intents').select('reference').eq('tenant_user_id',data.user.id).eq('status','paid').not('settlement_code','is',null).then(({data})=>setReceipts(data||[]));});},[client]);
+ async function receipt(ref){try{const base=import.meta.env.VITE_DOCUMENT_API_URL?.replace(/\/$/,'');const {data}=await client.auth.getSession();const r=await fetch(base+'/api/settlements/receipt/'+ref,{headers:{Authorization:'Bearer '+data.session?.access_token}});if(!r.ok)throw Error();const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='receipt-'+ref+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setMessage('Receipt unavailable.');}}
+
  useEffect(()=>{if(!tenant)return;client.from('service_charges').select('id,description,amount,due_date,category,status').eq('tenant_id',tenant.id).eq('status','unpaid').then(({data,error})=>{if(error)setMessage(error.message);else setCharges((data||[]).filter(c=>c.category?.toLowerCase()==='rent'));});},[client,tenant?.id]);
  async function pay(id){
   const url=import.meta.env.VITE_BILLING_API_URL||import.meta.env.VITE_DOCUMENT_API_URL;
@@ -22,7 +26,7 @@ export function RentCheckout({client,tenant}) {
  }
  return <section className="panel upgrade-panel"><h2>Rent checkout</h2><p>Paystack checkout. Payments are recorded after server verification.</p>
  {charges.map(c=><div className="upgrade-record" key={c.id}><b>{c.description}</b><p>₦{Number(c.amount).toLocaleString('en-NG')} · {c.due_date||'No due date'}</p><button className="primary-button" disabled={busy} onClick={()=>pay(c.id)}>Open Paystack checkout</button></div>)}
- {!charges.length&&<p>No eligible unpaid rent shown.</p>}{message&&<p role="status">{message}</p>}</section>;
+ {receipts.map(r=><button key={r.reference} className="secondary-button" onClick={()=>receipt(r.reference)}>Download paid rent receipt</button>)}{!charges.length&&<p>No eligible unpaid rent shown.</p>}{message&&<p role="status">{message}</p>}</section>;
 }
 
 export function PlatformHealth({client}) {
