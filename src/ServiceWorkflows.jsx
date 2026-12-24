@@ -20,8 +20,8 @@ export function RentCheckout({client,tenant}) {
   try{const {data}=await client.auth.getSession();const response=await fetch(url.replace(/\/$/,'')+'/api/rent/initialize',{method:'POST',headers:{Authorization:'Bearer '+data.session?.access_token,'Content-Type':'application/json'},body:JSON.stringify({charge_id:id})});const result=await response.json();if(!response.ok)throw Error(result.error||'Checkout unavailable');window.location.assign(result.authorization_url);}
   catch(error){setMessage(error.message);}finally{setBusy(false);}
  }
- return <section className="panel upgrade-panel"><h2>Rent checkout</h2><p>Paystack test checkout. Payments are recorded after server verification.</p>
- {charges.map(c=><div className="upgrade-record" key={c.id}><b>{c.description}</b><p>₦{Number(c.amount).toLocaleString('en-NG')} · {c.due_date||'No due date'}</p><button className="primary-button" disabled={busy} onClick={()=>pay(c.id)}>Open test checkout</button></div>)}
+ return <section className="panel upgrade-panel"><h2>Rent checkout</h2><p>Paystack checkout. Payments are recorded after server verification.</p>
+ {charges.map(c=><div className="upgrade-record" key={c.id}><b>{c.description}</b><p>₦{Number(c.amount).toLocaleString('en-NG')} · {c.due_date||'No due date'}</p><button className="primary-button" disabled={busy} onClick={()=>pay(c.id)}>Open Paystack checkout</button></div>)}
  {!charges.length&&<p>No eligible unpaid rent shown.</p>}{message&&<p role="status">{message}</p>}</section>;
 }
 

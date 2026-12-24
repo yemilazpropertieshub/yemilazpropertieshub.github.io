@@ -2644,8 +2644,8 @@ function BillingAccountPage({client,auth,role,properties=[]}) {
         });
         const result=await response.json();
         if(response.ok&&result.authorization_url){window.location.assign(result.authorization_url);return;}
-        setMessage(result.error||'Test checkout is not available yet.');
-      } catch {setMessage('Test checkout service is unavailable. Your request remains saved for admin review.');}
+        setMessage(result.error||'Paystack checkout is not available yet.');
+      } catch {setMessage('Paystack checkout service is unavailable. Your request remains saved for admin review.');}
     } else setMessage('Request recorded. Paystack is disabled. An administrator can review the request and payment setup.');
     setBusy(false);await load();
   }

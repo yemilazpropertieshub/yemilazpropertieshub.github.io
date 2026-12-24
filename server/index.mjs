@@ -1,3 +1,4 @@
+import {verifyPaystackWebhook} from './paystack-signature.mjs';
 import 'dotenv/config';
 import express from 'express';
 import { resolveTxt } from 'node:dns/promises';
@@ -14,6 +15,19 @@ const resendApiKey = process.env.RESEND_API_KEY;
 const resendWebhookSecret = process.env.RESEND_WEBHOOK_SECRET;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const paystackSecretKey = process.env.PAYSTACK_SECRET_KEY;
+const paystackMode = process.env.PAYSTACK_MODE === 'live' ? 'live' : 'test';
+const paystackWebhookSecret = process.env.PAYSTACK_WEBHOOK_SECRET;
+const paystackConfigured = () => Boolean(
+ (paystackSecretKey?.startsWith('sk_'+paystackMode+'_') || paystackSecretKey?.startsWith('rk_')) &&
+ (paystackWebhookSecret?.startsWith('whsec_') || paystackSecretKey?.startsWith('sk_'+paystackMode+'_'))
+);
+const verifyPaystackRequest = req => {
+ if(req.get('paystack-signature')) return verifyPaystackWebhook(req.rawBody,req.get('paystack-signature'),paystackWebhookSecret);
+ if(!paystackSecretKey?.startsWith('sk_'+paystackMode+'_')||!req.rawBody)return false;
+ const sig=req.get('x-paystack-signature')||'';
+ if(!/^[0-9a-f]{128}$/.test(sig))return false;
+ return timingSafeEqual(createHmac('sha512',paystackSecretKey).update(req.rawBody).digest(),Buffer.from(sig,'hex'));
+};
 const billingFrontendUrl = process.env.BILLING_FRONTEND_URL || 'https://yemilazproperties.com';
 const sender = process.env.RESEND_FROM_EMAIL;
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean);
@@ -558,10 +572,10 @@ app.post('/api/record-document', async (req, res) => {
   }
 });
 
-// Billing is TEST-only until a reviewed production upgrade explicitly removes this guard.
+// Live payments require an explicit mode and a matching server-side key.
 function billingReady() {
   return Boolean(supabaseUrl && supabaseAnonKey && supabaseServiceRoleKey
-    && paystackSecretKey?.startsWith('sk_test_'));
+    && paystackConfigured());
 }
 async function billingServiceRequest(path, options={}) {
   const response=await fetch(`${supabaseUrl}/rest/v1/${path}`,{
@@ -573,7 +587,7 @@ async function billingServiceRequest(path, options={}) {
   return body?JSON.parse(body):null;
 }
 app.post('/api/billing/initialize', async (req,res)=>{
-  if(!billingReady())return res.status(503).json({error:'Paystack test checkout is not configured. Live payments are disabled.'});
+  if(!billingReady())return res.status(503).json({error:'Paystack checkout is not configured for the selected mode.'});
   try {
     const token=req.headers.authorization?.replace(/^Bearer\s+/i,'');
     const user=token&&await authenticate(token);
@@ -590,19 +604,16 @@ app.post('/api/billing/initialize', async (req,res)=>{
         callback_url:`${billingFrontendUrl}/?portal=account&section=billing`,metadata:{commercial_order_id:order.id}})
     });
     const payload=await response.json();
-    if(!response.ok||!payload.status||!payload.data?.authorization_url) return res.status(502).json({error:'Paystack could not start this test payment.'});
+    if(!response.ok||!payload.status||!payload.data?.authorization_url) return res.status(502).json({error:'Paystack could not start this payment.'});
     await billingServiceRequest(`commercial_orders?id=eq.${encodeURIComponent(order.id)}&user_id=eq.${encodeURIComponent(user.id)}&status=eq.pending`,{
       method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({provider_reference:reference})
     });
     res.json({authorization_url:payload.data.authorization_url,reference});
-  } catch(error) { console.error('Paystack test checkout initialization failed:',error.message);res.status(500).json({error:'Could not initialize the test payment.'}); }
+  } catch(error) { console.error('Paystack checkout initialization failed:',error.message);res.status(500).json({error:'Could not initialize the payment.'}); }
 });
 app.post('/api/billing/paystack-webhook', async(req,res)=>{
   if(!billingReady())return res.sendStatus(503);
-  const signature=req.get('x-paystack-signature')||'';
-  const expected=createHmac('sha512',paystackSecretKey).update(req.rawBody||Buffer.alloc(0)).digest('hex');
-  const supplied=Buffer.from(signature), calculated=Buffer.from(expected);
-  if(supplied.length!==calculated.length||!timingSafeEqual(supplied,calculated))return res.sendStatus(401);
+  if(!verifyPaystackRequest(req))return res.sendStatus(401);
   const event=req.body;
   if(event?.event!=='charge.success')return res.sendStatus(200);
   try {
@@ -611,12 +622,12 @@ app.post('/api/billing/paystack-webhook', async(req,res)=>{
     const verified=await check.json();
     const transaction=verified?.data;
     const orderId=transaction?.metadata?.commercial_order_id;
-    if(!check.ok||!verified.status||transaction.status!=='success'||transaction.currency!=='NGN'||!orderId)return res.sendStatus(400);
+    if(!check.ok||!verified.status||transaction.status!=='success'||transaction.currency!=='NGN'||transaction.domain!==paystackMode||transaction.reference!==reference||!orderId)return res.sendStatus(400);
     const result=await billingServiceRequest('rpc/settle_commercial_order_payment',{
       method:'POST',body:JSON.stringify({p_order:orderId,p_reference:reference,p_amount_kobo:Number(transaction.amount)})
     });
     res.sendStatus(200);
-  } catch(error){console.error('Paystack test webhook reconciliation failed:',error.message);res.sendStatus(500);}
+  } catch(error){console.error('Paystack webhook reconciliation failed:',error.message);res.sendStatus(500);}
 });
-installWorkspaceServices(app,{authenticate,billingServiceRequest,isAllowedOrigin,paystackSecretKey,resendApiKey,sender,billingFrontendUrl,supabaseUrl,supabaseAnonKey});
+installWorkspaceServices(app,{authenticate,billingServiceRequest,isAllowedOrigin,paystackSecretKey,paystackMode,paystackConfigured,verifyPaystackRequest,resendApiKey,sender,billingFrontendUrl,supabaseUrl,supabaseAnonKey});
 app.listen(port, () => console.log(`Yemilaz document service listening on ${port}`));

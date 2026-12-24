@@ -1,10 +1,10 @@
 import {randomUUID,createHmac,timingSafeEqual} from 'node:crypto';
 import {brandedEmail} from './email-template.mjs';
 
-export function installWorkspaceServices(app,{authenticate,billingServiceRequest,isAllowedOrigin,paystackSecretKey,resendApiKey,sender,billingFrontendUrl,supabaseUrl,supabaseAnonKey}) {
- const testReady=()=>paystackSecretKey?.startsWith('sk_test_');
+export function installWorkspaceServices(app,{authenticate,billingServiceRequest,isAllowedOrigin,paystackSecretKey,paystackMode,paystackConfigured,verifyPaystackRequest,resendApiKey,sender,billingFrontendUrl,supabaseUrl,supabaseAnonKey}) {
+ const testReady=paystackConfigured;
  app.post('/api/rent/initialize',async(req,res)=>{
-  if(!testReady())return res.status(503).json({error:'Rent checkout requires Paystack test configuration.'});
+  if(!testReady())return res.status(503).json({error:'Rent checkout is not configured for the selected Paystack mode.'});
   if(!req.get('origin')||!await isAllowedOrigin(req.get('origin')))return res.sendStatus(403);
   try{
    const token=req.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
@@ -24,16 +24,14 @@ export function installWorkspaceServices(app,{authenticate,billingServiceRequest
  });
  app.post('/api/rent/webhook',async(req,res)=>{
   if(!testReady())return res.sendStatus(503);
-  const expected=Buffer.from(createHmac('sha512',paystackSecretKey).update(req.rawBody||Buffer.alloc(0)).digest('hex'));
-  const given=Buffer.from(req.get('x-paystack-signature')||'');
-  if(expected.length!==given.length||!timingSafeEqual(expected,given))return res.sendStatus(401);
+  if(!verifyPaystackRequest(req))return res.sendStatus(401);
   if(req.body?.event!=='charge.success')return res.sendStatus(200);
   const ref=String(req.body?.data?.reference||'');
   if(!/^YMZ_RENT_[a-f0-9]{32}$/.test(ref))return res.sendStatus(400);
   try{
    const response=await fetch('https://api.paystack.co/transaction/verify/'+encodeURIComponent(ref),{headers:{Authorization:'Bearer '+paystackSecretKey}});
    const payload=await response.json(), t=payload.data;
-   if(!response.ok||!payload.status||t?.status!=='success'||t.currency!=='NGN'||t.domain!=='test'||t.reference!==ref)return res.sendStatus(400);
+   if(!response.ok||!payload.status||t?.status!=='success'||t.currency!=='NGN'||t.domain!==paystackMode||t.reference!==ref)return res.sendStatus(400);
    await billingServiceRequest('rpc/settle_rent_payment',{method:'POST',body:JSON.stringify({p_reference:ref,p_amount:t.amount})});
    res.sendStatus(200);
   }catch{res.sendStatus(500);}
@@ -84,7 +82,7 @@ export function installWorkspaceServices(app,{authenticate,billingServiceRequest
    if(!response.ok||await response.json()!==true)return res.sendStatus(403);
    const access=await billingServiceRequest('account_access_events?created_at=gte.'+encodeURIComponent(new Date(Date.now()-86400000).toISOString())+'&select=user_id');
    const failed=await billingServiceRequest('scheduled_reminder_jobs?status=eq.failed&select=id');
-   res.json({backend:'online',database:'reachable',emailConfigured:!!(resendApiKey&&sender),paystackMode:testReady()?'test':'disabled',verifiedSessionsLast24h:access?.length||0,failedReminderJobs:failed?.length||0,checkedAt:new Date().toISOString()});
+   res.json({backend:'online',database:'reachable',emailConfigured:!!(resendApiKey&&sender),paystackMode:testReady()?paystackMode:'disabled',verifiedSessionsLast24h:access?.length||0,failedReminderJobs:failed?.length||0,checkedAt:new Date().toISOString()});
   }catch{res.status(503).json({error:'Health check unavailable.'});}
  });
 }
