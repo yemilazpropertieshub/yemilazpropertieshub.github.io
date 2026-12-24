@@ -111,11 +111,17 @@ function renderDocument({ brand = 'Yemilaz Properties', title, subtitle = '', re
 function address(property) { return [property?.address, property?.city, property?.state, property?.country].filter(Boolean).join(', ') || 'Not recorded'; }
 function details(brand, title, subtitle, recipient, blocks) { return renderDocument({ brand, title, subtitle, recipient, sections: blocks }); }
 
+function customTemplate(landlord, key, fallback) {
+  const custom = String(landlord?.document_templates?.[key] || '').trim();
+  return custom ? custom.split(/\n+/).filter((line) => line.trim()).map((text) => ({ type: 'paragraph', text })) : fallback;
+}
+
 export function createPdf({ tenant, landlord, property, guarantor, charges = [], recipient, ownerEmail = '' }) {
   const paid = charges.filter((item) => item.status === 'paid').reduce((sum, item) => sum + Number(item.amount || 0), 0);
   const outstanding = charges.filter((item) => item.status === 'unpaid').reduce((sum, item) => sum + Number(item.amount || 0), 0);
   const brand = landlord.business_name || 'Yemilaz Properties';
   return details(brand, 'TENANCY FILE', 'Tenant overview and recorded account snapshot', `${recipient.name || recipient.email || recipient.role} - ${recipient.role}`, [
+    ...customTemplate(landlord, 'overview', []),
     { type: 'section', title: 'Parties and contacts' },
     { type: 'table', headers: ['Role', 'Name', 'Email', 'Phone'], widths: [74, 158, 190, 106], rows: [
       ['Landlord', landlord.full_name || brand, ownerEmail || 'Not recorded', landlord.phone || 'Not recorded'],
@@ -152,6 +158,7 @@ export function createTenantDocumentSet({ tenant, landlord, property, guarantor,
   const brand = landlord.business_name || 'Yemilaz Properties'; const tenantName = tenant.full_name || 'Tenant';
   const docs = [
     { name: '00-Document-Guide.pdf', data: details(brand, 'TENANCY DOCUMENT PACK', 'Prepared documents and how to use them', tenantName, [
+      ...customTemplate(landlord, 'guide', []),
       { type: 'paragraph', text: `Prepared for ${tenantName} | Premises: ${property?.name || 'Not allocated'} | Generated ${date(cleanDate())}` },
       { type: 'section', title: 'Documents in this pack' },
       ...['Tenancy overview and account snapshot','Tenancy agreement draft for local legal review','Property rules and acknowledgement','Rent schedule calculated from lease dates','Payment ledger from recorded charges','Property handover and condition checklist','Contacts and property details','Individual payment receipts for charges marked paid'].map((text) => ({ type: 'bullet', text })),
@@ -168,11 +175,12 @@ export function createTenantDocumentSet({ tenant, landlord, property, guarantor,
       { type: 'section', title: 'Term and financial terms' },
       { type: 'table', headers: ['Lease start', 'Lease end', 'Rent / frequency', 'Deposit agreed'], widths: [120, 120, 145, 143], rows: [[date(tenant.lease_start), date(tenant.lease_end), `${money(tenant.rent_amount)} / ${tenant.rent_frequency || 'period'}`, money(tenant.deposit_amount)]] },
       { type: 'section', title: 'Additional agreement terms' },
-      ...wrap(landlord.agreement_terms || 'Payment obligations, deposits, permitted use, repairs, access, renewal, notices and handover must be completed in the signed agreement and follow applicable law. This is a general draft for local legal review; it does not authorize eviction, lockout, utility disconnection or seizure of belongings without legally required process.', 96).map((text) => ({ type: 'paragraph', text })),
+      ...customTemplate(landlord, 'agreement', [{ type: 'paragraph', text: landlord.agreement_terms || 'Payment obligations, deposits, permitted use, repairs, access, renewal, notices and handover must be completed in the signed agreement and follow applicable law.' }]),
       { type: 'section', title: 'Execution' }, { type: 'signatures' },
     ]) },
     { name: '03-Property-Rules.pdf', data: details(brand, 'PROPERTY RULES', 'Practical standards for the responsible use and care of the premises', tenantName, [
       { type: 'paragraph', text: `Premises: ${property?.name || 'Not allocated'} | ${address(property)}` },
+      ...customTemplate(landlord, 'rules', [
       { type: 'callout', text: 'These property rules are intended to support safe, respectful and well-maintained use of the premises. They apply alongside the signed agreement and applicable law. If a rule conflicts with either, the signed agreement and applicable law take precedence.' },
       { type: 'section', title: 'Use and care of the premises' },
       { type: 'bullet', text: 'Use the property only for the purpose, activities and occupancy permitted by the signed agreement and applicable planning, licensing and safety requirements. Obtain written approval before making a material change of use.' },
@@ -186,21 +194,25 @@ export function createTenantDocumentSet({ tenant, landlord, property, guarantor,
       { type: 'bullet', text: 'Provide access for agreed inspections, repairs and emergencies in accordance with the notice, consent and access requirements in the signed agreement and applicable law.' },
       { type: 'section', title: 'Property-specific rules' },
       ...String(landlord.house_rules || '').split(/\n+/).filter(Boolean).map((text) => ({ type: 'bullet', text: text.replace(/^[-*•\d. ]+/, '') })),
+      ]),
       { type: 'section', title: 'Acknowledgement' },
       { type: 'paragraph', text: 'By signing, each party confirms receipt of these property rules and an opportunity to review them. This acknowledgement records receipt; it does not replace the signed agreement or create terms that are prohibited by applicable law.' },
       { type: 'signatures', labels: ['Landlord / authorized representative', 'Tenant'] },
     ]) },
     { name: '04-Rent-Schedule.pdf', data: details(brand, 'RENT SCHEDULE', 'Scheduled instalments based on the recorded lease term', tenantName, [
+      ...customTemplate(landlord, 'schedule', []),
       { type: 'paragraph', text: `Property: ${property?.name || 'Not allocated'} | Lease: ${date(tenant.lease_start)} to ${date(tenant.lease_end)} | Frequency: ${tenant.rent_frequency || 'Not recorded'}` },
       { type: 'table', headers: ['Instalment', 'Scheduled date', 'Amount', 'Basis'], widths: [74, 112, 126, 216], rows: rentSchedule(tenant) },
       { type: 'callout', text: 'Dates are calculated from the recorded lease start date and frequency. Confirm the actual due-day, prorations, grace periods, and any agreed adjustments with the signed agreement.' },
     ]) },
     { name: '05-Payment-Ledger.pdf', data: details(brand, 'PAYMENT LEDGER', 'Charges and payments recorded for this tenant', tenantName, [
+      ...customTemplate(landlord, 'ledger', []),
       { type: 'paragraph', text: `Premises: ${property?.name || 'Not allocated'} | Generated ${date(cleanDate())}` },
       { type: 'table', headers: ['Description', 'Type', 'Status', 'Due', 'Paid', 'Amount'], widths: [142, 70, 64, 76, 76, 100], rows: charges.length ? charges.map((item) => [item.description, item.category, item.status, date(item.due_date), date(item.paid_at), money(item.amount)]) : [['No entries recorded', '', '', '', '', '']] },
       { type: 'callout', text: 'Only charges recorded in this system are shown. A status of paid reflects the manager’s entry and is not independent confirmation of bank settlement.' },
     ]) },
     { name: '06-Property-Handover-Checklist.pdf', data: details(brand, 'PROPERTY HANDOVER', 'Move-in condition and key handover record', tenantName, [
+      ...customTemplate(landlord, 'handover', []),
       { type: 'paragraph', text: `Premises: ${property?.name || 'Not allocated'} | Address: ${address(property)} | Inspection date: __________________` },
       { type: 'section', title: 'Condition checklist' },
       { type: 'table', headers: ['Area / item', 'Condition', 'Notes / meter reading'], widths: [174, 120, 234], rows: ['Entrance and locks','Living areas','Kitchen and appliances','Bedrooms','Bathrooms and plumbing','Windows and glazing','Electrical fittings','Walls, floors and ceilings','Water / utility meters','Keys, remotes and access cards','Other items'].map((item) => [item, '________________', '________________________________']) },
@@ -208,6 +220,7 @@ export function createTenantDocumentSet({ tenant, landlord, property, guarantor,
       { type: 'signatures', labels: ['Landlord / representative', 'Tenant'] },
     ]) },
     { name: '07-Contacts-and-Property-Details.pdf', data: details(brand, 'CONTACTS & PROPERTY', 'Key tenancy contacts and reference details', tenantName, [
+      ...customTemplate(landlord, 'contacts', []),
       { type: 'section', title: 'Premises' }, { type: 'paragraph', text: `${property?.name || 'Not allocated'} | ${address(property)}` },
       { type: 'table', headers: ['Contact role', 'Name', 'Email', 'Telephone'], widths: [100, 142, 180, 106], rows: [
         ['Landlord', landlord.full_name || brand, ownerEmail || 'Not recorded', landlord.phone || ''],
@@ -227,6 +240,7 @@ export function createTenantDocumentSet({ tenant, landlord, property, guarantor,
 export function createPaymentReceiptPdf({ charge, tenant, landlord, property }) {
   const brand = landlord.business_name || 'Yemilaz Properties';
   return details(brand, 'PAYMENT RECEIPT', `Receipt reference ${String(charge.id || '').slice(0, 8).toUpperCase()}`, tenant.full_name, [
+    ...customTemplate(landlord, 'receipt', []),
     { type: 'section', title: 'Receipt summary' },
     { type: 'table', headers: ['Amount received', 'Payment date', 'Status'], widths: [190, 190, 148], rows: [[money(charge.amount), date(charge.paid_at), String(charge.status || '').toUpperCase()]] },
     { type: 'section', title: 'Parties and premises' },

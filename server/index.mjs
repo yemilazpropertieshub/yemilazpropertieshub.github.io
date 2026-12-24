@@ -217,11 +217,12 @@ app.post('/api/tenant-packets', async (req, res) => {
     const landlord = profileRows?.[0];
     const guarantor = guarantors?.[0];
     if (!tenant || !landlord) return res.status(404).json({ error: 'Tenant or landlord profile not found in this account.' });
-    const [properties, charges, agentRows, caretakerRows] = await Promise.all([
+    const [properties, charges, agentRows, caretakerRows, lawyerRows] = await Promise.all([
       tenant.property_id ? supabaseRequest(`properties?id=eq.${tenant.property_id}&owner_id=eq.${ownerId}&select=*`, accessToken) : [],
       supabaseRequest(`service_charges?tenant_id=eq.${tenant.id}&owner_id=eq.${ownerId}&select=id,property_id,description,category,amount,status,due_date,paid_at&order=created_at.asc`, accessToken),
       tenant.agent_id ? supabaseRequest(`staff?id=eq.${tenant.agent_id}&owner_id=eq.${ownerId}&select=full_name,email,phone,role`, accessToken) : [],
       tenant.caretaker_id ? supabaseRequest(`staff?id=eq.${tenant.caretaker_id}&owner_id=eq.${ownerId}&select=full_name,email,phone,role`, accessToken) : [],
+      tenant.lawyer_id ? supabaseRequest(`staff?id=eq.${tenant.lawyer_id}&owner_id=eq.${ownerId}&select=full_name,email,phone,role`, accessToken) : [],
     ]);
     const property = properties?.[0] || null;
     const agent = agentRows?.[0] || null;
@@ -231,7 +232,7 @@ app.post('/api/tenant-packets', async (req, res) => {
       { role: 'landlord', name: landlord.full_name || landlord.business_name, email: action === 'tenant-download' ? landlord.contact_email : user.email },
       { role: 'tenant', name: tenant.full_name, email: tenant.email },
       { role: 'guarantor', name: guarantor?.full_name, email: guarantor?.email },
-      { role: 'lawyer', name: landlord.lawyer_name, email: landlord.lawyer_email },
+      { role: 'lawyer', name: lawyerRows?.[0]?.full_name || landlord.lawyer_name, email: lawyerRows?.[0]?.email || landlord.lawyer_email },
       { role: 'agent', name: agent?.full_name, email: agent?.email },
       { role: 'caretaker', name: caretaker?.full_name, email: caretaker?.email },
     ].filter((recipient) => recipient.role === 'landlord' || recipient.role === 'tenant' || (recipient.role === 'guarantor' && guarantor) || (recipient.role === 'lawyer' && (landlord.lawyer_name || landlord.lawyer_email)) || (recipient.role === 'agent' && agent) || (recipient.role === 'caretaker' && caretaker));
