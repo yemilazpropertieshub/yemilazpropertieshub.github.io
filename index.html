@@ -1,7 +1,7 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><link rel="stylesheet" href="/src/site-styles.css" id="site-styles" onload="document.documentElement.classList.add('styles-ready')" onerror="document.documentElement.classList.add('styles-failed')"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><style>.brand-watermark{display:none!important}.brand-lockup>.brand-symbol{width:42px;height:42px;flex:none}</style><link rel="manifest" href="/manifest.webmanifest"/><meta name="theme-color" content="#142f43"/><meta name="description" content="Discover homes, shops, offices, warehouses, land and farms for rent or sale with Yemilaz Properties."/><meta property="og:type" content="website"/><meta property="og:site_name" content="Yemilaz Properties"/><meta property="og:title" content="Yemilaz Properties | Space to live, work and grow"/><meta property="og:description" content="Discover homes, commercial spaces, land and farms for rent or sale."/><meta property="og:image" content="/nigerian-estate-hero.png"/><meta name="twitter:card" content="summary_large_image"/><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=6"/><link rel="shortcut icon" href="/favicon.svg?v=6"/><link rel="apple-touch-icon" href="/yemilaz-properties-logo.png?v=4"/><title>Yemilaz Properties | Space to live, work and grow</title><style>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><link rel="stylesheet" href="/src/site-styles.css" id="site-styles" onload="document.documentElement.classList.add('styles-ready')" onerror="document.documentElement.classList.add('styles-failed')"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><style>.brand-watermark{display:none!important}.brand-lockup>.brand-symbol{width:42px;height:42px;flex:none}</style><link rel="manifest" href="/manifest.webmanifest"/><meta name="theme-color" content="#142f43"/><meta name="description" content="Discover homes, shops, offices, warehouses, land and farms for rent or sale with Yemilaz Properties."/><meta property="og:type" content="website"/><meta property="og:site_name" content="Yemilaz Properties"/><meta property="og:title" content="Yemilaz Properties | Space to live, work and grow"/><meta property="og:description" content="Discover homes, commercial spaces, land and farms for rent or sale."/><meta property="og:image" content="/nigerian-estate-hero.png"/><meta name="twitter:card" content="summary_large_image"/><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=6"/><link rel="shortcut icon" href="/favicon.svg?v=6"/><link rel="apple-touch-icon" href="/yemilaz-properties-logo.png?v=4"/><title>Yemilaz Properties | Space to live, work and grow</title><style>
 html{background:#f5f6fa;color:#172f45;font-family:Arial,sans-serif}
 html.styles-failed:before{content:"Page styles could not load. Please refresh or check your connection.";display:block;background:#fff0d7;color:#674512;padding:12px 16px;font:600 14px/1.5 Arial,sans-serif}
-</style></head><body><div id="startup-status" role="status" style="min-height:100vh;display:grid;place-content:center;text-align:center;padding:24px;font:16px/1.5 Arial,sans-serif;color:#142f43;background:#f7f2e7;box-sizing:border-box">
+</style></head><body><div id="startup-status" role="status" style="position:fixed;inset:0;z-index:99999;min-height:100vh;display:grid;place-content:center;text-align:center;padding:24px;font:16px/1.5 Arial,sans-serif;color:#142f43;background:#f7f2e7;box-sizing:border-box">
 <strong style="font-size:22px">Yemilaz Properties</strong>
 <p id="startup-message">Loading your property workspace…</p>
 <button id="startup-retry" type="button" hidden style="padding:12px 20px;border:0;border-radius:10px;background:#142f43;color:white;font:600 16px Arial,sans-serif">Try again</button>
@@ -10,11 +10,14 @@ html.styles-failed:before{content:"Page styles could not load. Please refresh or
 (function(){
  var status=document.getElementById('startup-status'),message=document.getElementById('startup-message'),retry=document.getElementById('startup-retry');
  function failed(){if(!status.isConnected)return;message.textContent='The page is taking longer than expected. Check your connection and try again.';retry.hidden=false;}
- retry.onclick=function(){location.reload();};
+ retry.onclick=function(){
+   var url=new URL(location.href);url.searchParams.set('_retry',Date.now());location.replace(url.toString());
+ };
  var timer=setTimeout(failed,12000);
  window.addEventListener('error',failed,true);
  window.addEventListener('unhandledrejection',failed);
+ window.addEventListener('yemilaz:startup-failed',failed);
  window.addEventListener('yemilaz:mounted',function(){clearTimeout(timer);status.remove();},{once:true});
 })();
 </script>
-<div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<div id="root"></div><script type="module" src="/src/bootstrap.js"></script></body></html>

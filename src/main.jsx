@@ -3940,6 +3940,7 @@ function ScrollMotion() {
 class StartupBoundary extends React.Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { window.dispatchEvent(new Event('yemilaz:mounted')); }
   render() {
     if (this.state.failed) return <main style={{padding:24,fontFamily:'system-ui',color:'#142f43'}}><h1>Unable to load the page</h1><p>Please refresh to try again.</p><button onClick={()=>window.location.reload()}>Try again</button></main>;
     return this.props.children;
