@@ -283,7 +283,11 @@
     },
     {
       "file": "20270108_offline_payment_reports.sql",
-      "sha256": "28532492100c2072a07be53e27d340c79b2e4c1f9d26b233891f160d6c2cacb1"
+      "sha256": "94175c3226532bf43e33e260b5d53534341bea8a8513a1e7958e396d2ee35b1d"
+    },
+    {
+      "file": "20270109_plan_features.sql",
+      "sha256": "6f385ed06e1d7aaa5317151f1cfa86dc3ce9e615a1bb2d2002c06575ba4e3fed"
     }
   ]
 }
