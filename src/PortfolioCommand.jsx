@@ -17,7 +17,7 @@ export default function PortfolioCommand({properties,tenants,payments,onNavigate
     if(!client || !userId) return;
     let active=true;
     Promise.all([
-      client.from('maintenance_requests').select('status,priority').eq('owner_id',userId),
+      client.from('maintenance_requests').select('status,priority,actual_cost').eq('owner_id',userId),
       client.rpc('my_property_journeys')
     ]).then(([maintenance,journeys])=>{
       if(active) setOperations({maintenance:maintenance.error?null:maintenance.data||[],journeys:journeys.error?null:journeys.data||[]});
@@ -54,7 +54,7 @@ export default function PortfolioCommand({properties,tenants,payments,onNavigate
     </div>
     <div className="portfolio-priorities panel"><span className="eyebrow">OPERATIONAL PRIORITIES</span><h2>Upcoming work</h2>
       <div className="portfolio-priority-grid">
-        {[['Outstanding charges',money(outstanding),'Payments & charges'],['Leases ending in 30 days',expiring.length,'Renewal timeline'],['Open maintenance',openMaintenance?.length ?? 'Unavailable','Maintenance'],['Journey follow-ups due',dueJourneys?.length ?? 'Unavailable','Property journeys']].map(([label,value,target])=><button key={target} onClick={()=>onNavigate(target)}><span>{label}</span><b>{value}</b><ArrowUpRight size={15}/></button>)}
+        {[['Recorded maintenance costs',operations?.maintenance ? money(operations.maintenance.reduce((sum,r)=>sum+Number(r.actual_cost||0),0)) : 'Unavailable','Maintenance'],['Outstanding charges',money(outstanding),'Payments & charges'],['Leases ending in 30 days',expiring.length,'Renewal timeline'],['Open maintenance',openMaintenance?.length ?? 'Unavailable','Maintenance'],['Journey follow-ups due',dueJourneys?.length ?? 'Unavailable','Property journeys']].map(([label,value,target])=><button key={target} onClick={()=>onNavigate(target)}><span>{label}</span><b>{value}</b><ArrowUpRight size={15}/></button>)}
       </div>
     </div>
   </section>;

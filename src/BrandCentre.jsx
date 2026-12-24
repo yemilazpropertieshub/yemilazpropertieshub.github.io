@@ -11,7 +11,7 @@ export function BrandAppearance({name,primary,accent,image,onChange}) {
     <div className="brand-live-preview" style={{'--preview-primary':primary,'--preview-accent':accent}}>
       <small><Palette size={14}/> Live brand preview</small>
       <div className="preview-tabs" role="group" aria-label="Preview format">{['Portal','Email','PDF'].map(item=><button key={item} type="button" aria-pressed={preview===item} onClick={()=>setPreview(item)}>{item}</button>)}</div>
-      <div>{image.startsWith('https://') && <img src={image} alt="Business logo preview"/>}<strong>{name || 'Your property business'}</strong></div>
+      <div className={`preview-identity preview-${preview.toLowerCase()}`}>{image.startsWith('https://') && <img src={image} alt="Business logo preview"/>}<strong>{name || 'Your property business'}</strong></div>
       <p>{preview==='Portal'?'Property management portal':preview==='Email'?'Subject · Your tenancy documents':'Tenancy agreement · Document preview'}</p><small><img src="/yemilaz-mark.svg" alt=""/> Powered by Yemilaz Properties</small>
     </div>
   </div>;

@@ -244,6 +244,18 @@
     {
       "file": "20261229_landlord_reminders.sql",
       "sha256": "f6361967c85113fcdbad0c9155f9a4ca191317e07d1640d14b0c3554f4e6957e"
+    },
+    {
+      "file": "20261230_document_versions.sql",
+      "sha256": "41ce848ac32fefb8139587e97e9eb47aa0d694838ea1239032319bf51beca896"
+    },
+    {
+      "file": "20261231_signature_versions.sql",
+      "sha256": "64a4fa69db0d874f0aa942c30b478e3aa44157142b49f4ad86297cb39e767cd0"
+    },
+    {
+      "file": "20270101_workspace_followups.sql",
+      "sha256": "c31f08478841179f41e01f35983d70d541a3e1f496b9575cd8bab4fbc6d5fe49"
     }
   ]
 }
