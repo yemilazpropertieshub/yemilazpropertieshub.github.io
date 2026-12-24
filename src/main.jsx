@@ -1,32 +1,32 @@
 import {PropertyActivity} from './PropertyActivity';
 import {LocalDrafts} from './LocalDrafts';
 const WorkspaceToolsChunk=React.lazy(()=>import('./WorkspaceTools').then(m=>({default:m.WorkspaceTools})));
-function WorkspaceTools(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><WorkspaceToolsChunk {...props}/></React.Suspense>;}
+function WorkspaceTools(props){return <React.Suspense fallback={<PageLoadingScreen/>}><WorkspaceToolsChunk {...props}/></React.Suspense>;}
 import {WorkspaceSafety,SecurityCentre,WorkspaceLoading,askConfirmation} from './WorkspaceSafety';
 const SettlementCentreChunk=React.lazy(()=>import('./SettlementCentre').then(m=>({default:m.SettlementCentre})));
-function SettlementCentre(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><SettlementCentreChunk {...props}/></React.Suspense>;}
+function SettlementCentre(props){return <React.Suspense fallback={<PageLoadingScreen/>}><SettlementCentreChunk {...props}/></React.Suspense>;}
 const OfflinePaymentReviewChunk=React.lazy(()=>import('./SettlementCentre').then(m=>({default:m.OfflinePaymentReview})));
-function OfflinePaymentReview(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><OfflinePaymentReviewChunk {...props}/></React.Suspense>;}
+function OfflinePaymentReview(props){return <React.Suspense fallback={<PageLoadingScreen/>}><OfflinePaymentReviewChunk {...props}/></React.Suspense>;}
 const FinancialStatementsChunk=React.lazy(()=>import('./FinancialReports').then(m=>({default:m.FinancialStatements})));
-function FinancialStatements(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><FinancialStatementsChunk {...props}/></React.Suspense>;}
+function FinancialStatements(props){return <React.Suspense fallback={<PageLoadingScreen/>}><FinancialStatementsChunk {...props}/></React.Suspense>;}
 const InspectionReportPrintChunk=React.lazy(()=>import('./FinancialReports').then(m=>({default:m.InspectionReportPrint})));
-function InspectionReportPrint(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><InspectionReportPrintChunk {...props}/></React.Suspense>;}
+function InspectionReportPrint(props){return <React.Suspense fallback={<PageLoadingScreen/>}><InspectionReportPrintChunk {...props}/></React.Suspense>;}
 const PaymentExceptionReviewChunk=React.lazy(()=>import('./FinancialReports').then(m=>({default:m.PaymentExceptionReview})));
-function PaymentExceptionReview(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><PaymentExceptionReviewChunk {...props}/></React.Suspense>;}
+function PaymentExceptionReview(props){return <React.Suspense fallback={<PageLoadingScreen/>}><PaymentExceptionReviewChunk {...props}/></React.Suspense>;}
 const ReminderSettingsChunk=React.lazy(()=>import('./ServiceWorkflows').then(m=>({default:m.ReminderSettings})));
-function ReminderSettings(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><ReminderSettingsChunk {...props}/></React.Suspense>;}
+function ReminderSettings(props){return <React.Suspense fallback={<PageLoadingScreen/>}><ReminderSettingsChunk {...props}/></React.Suspense>;}
 const RentCheckoutChunk=React.lazy(()=>import('./ServiceWorkflows').then(m=>({default:m.RentCheckout})));
-function RentCheckout(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><RentCheckoutChunk {...props}/></React.Suspense>;}
+function RentCheckout(props){return <React.Suspense fallback={<PageLoadingScreen/>}><RentCheckoutChunk {...props}/></React.Suspense>;}
 const PlatformHealthChunk=React.lazy(()=>import('./ServiceWorkflows').then(m=>({default:m.PlatformHealth})));
-function PlatformHealth(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><PlatformHealthChunk {...props}/></React.Suspense>;}
+function PlatformHealth(props){return <React.Suspense fallback={<PageLoadingScreen/>}><PlatformHealthChunk {...props}/></React.Suspense>;}
 const InstallWorkspaceChunk=React.lazy(()=>import('./ServiceWorkflows').then(m=>({default:m.InstallWorkspace})));
-function InstallWorkspace(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><InstallWorkspaceChunk {...props}/></React.Suspense>;}
+function InstallWorkspace(props){return <React.Suspense fallback={<PageLoadingScreen/>}><InstallWorkspaceChunk {...props}/></React.Suspense>;}
 const DocumentVersionsChunk=React.lazy(()=>import('./WorkspaceUpgrades').then(m=>({default:m.DocumentVersions})));
-function DocumentVersions(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><DocumentVersionsChunk {...props}/></React.Suspense>;}
+function DocumentVersions(props){return <React.Suspense fallback={<PageLoadingScreen/>}><DocumentVersionsChunk {...props}/></React.Suspense>;}
 const TenantOnboardingChunk=React.lazy(()=>import('./WorkspaceUpgrades').then(m=>({default:m.TenantOnboarding})));
-function TenantOnboarding(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><TenantOnboardingChunk {...props}/></React.Suspense>;}
+function TenantOnboarding(props){return <React.Suspense fallback={<PageLoadingScreen/>}><TenantOnboardingChunk {...props}/></React.Suspense>;}
 const DeliverySummaryChunk=React.lazy(()=>import('./WorkspaceUpgrades').then(m=>({default:m.DeliverySummary})));
-function DeliverySummary(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><DeliverySummaryChunk {...props}/></React.Suspense>;}
+function DeliverySummary(props){return <React.Suspense fallback={<PageLoadingScreen/>}><DeliverySummaryChunk {...props}/></React.Suspense>;}
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
@@ -38,32 +38,32 @@ import {
 } from 'lucide-react';
 import ViewportLayout from './ViewportLayout';
 const WantedRequestInboxChunk=React.lazy(()=>import('./WantedRequestInbox'));
-function WantedRequestInbox(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><WantedRequestInboxChunk {...props}/></React.Suspense>;}
+function WantedRequestInbox(props){return <React.Suspense fallback={<PageLoadingScreen/>}><WantedRequestInboxChunk {...props}/></React.Suspense>;}
 import { LeadPipeline, PropertyDiscovery, rememberProperty, TrustSnapshot, SavedSearchUpdates } from './PlatformImprovements';
 const RoommateFinderChunk=React.lazy(()=>import('./RoommateFinder'));
-function RoommateFinder(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><RoommateFinderChunk {...props}/></React.Suspense>;}
+function RoommateFinder(props){return <React.Suspense fallback={<PageLoadingScreen/>}><RoommateFinderChunk {...props}/></React.Suspense>;}
 const PropertyJourneysChunk=React.lazy(()=>import('./PropertyJourneys').then(m=>({default:m.default})));
-function PropertyJourneys(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><PropertyJourneysChunk {...props}/></React.Suspense>;}
+function PropertyJourneys(props){return <React.Suspense fallback={<PageLoadingScreen/>}><PropertyJourneysChunk {...props}/></React.Suspense>;}
 const LeaseTimelineChunk=React.lazy(()=>import('./PropertyJourneys').then(m=>({default:m.LeaseTimeline})));
-function LeaseTimeline(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><LeaseTimelineChunk {...props}/></React.Suspense>;}
+function LeaseTimeline(props){return <React.Suspense fallback={<PageLoadingScreen/>}><LeaseTimelineChunk {...props}/></React.Suspense>;}
 const ShortStayCalendarChunk=React.lazy(()=>import('./PropertyJourneys').then(m=>({default:m.ShortStayCalendar})));
-function ShortStayCalendar(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><ShortStayCalendarChunk {...props}/></React.Suspense>;}
+function ShortStayCalendar(props){return <React.Suspense fallback={<PageLoadingScreen/>}><ShortStayCalendarChunk {...props}/></React.Suspense>;}
 const ViewingRescheduleChunk=React.lazy(()=>import('./PropertyJourneys').then(m=>({default:m.ViewingReschedule})));
-function ViewingReschedule(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><ViewingRescheduleChunk {...props}/></React.Suspense>;}
+function ViewingReschedule(props){return <React.Suspense fallback={<PageLoadingScreen/>}><ViewingRescheduleChunk {...props}/></React.Suspense>;}
 const PortfolioCommandChunk=React.lazy(()=>import('./PortfolioCommand'));
-function PortfolioCommand(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><PortfolioCommandChunk {...props}/></React.Suspense>;}
+function PortfolioCommand(props){return <React.Suspense fallback={<PageLoadingScreen/>}><PortfolioCommandChunk {...props}/></React.Suspense>;}
 const BrandAppearanceChunk=React.lazy(()=>import('./BrandCentre').then(m=>({default:m.BrandAppearance})));
-function BrandAppearance(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><BrandAppearanceChunk {...props}/></React.Suspense>;}
+function BrandAppearance(props){return <React.Suspense fallback={<PageLoadingScreen/>}><BrandAppearanceChunk {...props}/></React.Suspense>;}
 const DomainCentreChunk=React.lazy(()=>import('./BrandCentre').then(m=>({default:m.DomainCentre})));
-function DomainCentre(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><DomainCentreChunk {...props}/></React.Suspense>;}
+function DomainCentre(props){return <React.Suspense fallback={<PageLoadingScreen/>}><DomainCentreChunk {...props}/></React.Suspense>;}
 import { NavigationSearch, RecordSearch, SelectPicker } from './WorkspaceControls';
 import { SmartLocation, FilterChips, EmptySearch, listingMatches, priceLabel, SearchAlertButton, ListingInformation } from './SearchEnhancements';
 const PropertyDecisionToolsChunk=React.lazy(()=>import('./PropertyDecisionTools').then(m=>({default:m.default})));
-function PropertyDecisionTools(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><PropertyDecisionToolsChunk {...props}/></React.Suspense>;}
+function PropertyDecisionTools(props){return <React.Suspense fallback={<PageLoadingScreen/>}><PropertyDecisionToolsChunk {...props}/></React.Suspense>;}
 const IntendedUseFilterChunk=React.lazy(()=>import('./PropertyDecisionTools').then(m=>({default:m.IntendedUseFilter})));
-function IntendedUseFilter(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><IntendedUseFilterChunk {...props}/></React.Suspense>;}
+function IntendedUseFilter(props){return <React.Suspense fallback={<PageLoadingScreen/>}><IntendedUseFilterChunk {...props}/></React.Suspense>;}
 const StayAvailabilityChunk=React.lazy(()=>import('./PropertyDecisionTools').then(m=>({default:m.StayAvailability})));
-function StayAvailability(props){return <React.Suspense fallback={<div className="feature-loading" role="status">Loading…</div>}><StayAvailabilityChunk {...props}/></React.Suspense>;}
+function StayAvailability(props){return <React.Suspense fallback={<PageLoadingScreen/>}><StayAvailabilityChunk {...props}/></React.Suspense>;}
 import { cityOptions, intendedUses, nigeriaStates, propertyTypeGroups, propertyTypeOptions, sameCity, sameState, matchesPropertyType, matchesIntendedUse } from './propertyCatalog';
 
 const supabase = import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -317,6 +317,19 @@ function ScrollNavigation() {
   },[]);
   if(!visible) return null;
   return <button type="button" className="scroll-to-top" aria-label="Scroll to top of this page" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}><ArrowDown size={18} style={{transform:'rotate(180deg)'}}/> <span>Back to top</span></button>;
+}
+
+function PageLoadingScreen() {
+  return <main className="auth-loading-screen" aria-live="polite" aria-busy="true">
+    <div className="auth-loading-card">
+      <div className="auth-loading-logo"><BrandSymbol/></div>
+      <span className="eyebrow">YEMILAZ PROPERTIES</span>
+      <h1>Preparing your property page</h1>
+      <p>We’re loading your property information. This usually takes just a moment.</p>
+      <WorkspaceLoading/><div className="auth-loading-track" aria-hidden="true"><span/></div>
+      <small>This usually takes just a moment.</small>
+    </div>
+  </main>;
 }
 
 function AuthLoadingScreen({ onContinue }) {
@@ -4006,6 +4019,6 @@ function StartupReady() {
   useEffect(()=>{window.dispatchEvent(new Event('yemilaz:mounted'));},[]);
   return null;
 }
-createRoot(document.getElementById('root')).render(<StartupBoundary><StartupReady/><React.Suspense fallback={<div className="feature-loading" role="status">Loading your account…</div>}><><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><LocalDrafts client={supabase}/><React.Suspense fallback={null}><WorkspaceTools client={supabase}/></React.Suspense><WorkspaceSafety client={supabase}/><SignOutConfirmation/><ViewportLayout/><SelectPicker/></></React.Suspense></StartupBoundary>);
+createRoot(document.getElementById('root')).render(<StartupBoundary><StartupReady/><React.Suspense fallback={<PageLoadingScreen/>}><><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><LocalDrafts client={supabase}/><React.Suspense fallback={null}><WorkspaceTools client={supabase}/></React.Suspense><WorkspaceSafety client={supabase}/><SignOutConfirmation/><ViewportLayout/><SelectPicker/></></React.Suspense></StartupBoundary>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load',()=>navigator.serviceWorker.register('/workspace-sw.js').catch(()=>{}));

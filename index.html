@@ -1,11 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"/><link rel="stylesheet" href="/src/site-styles.css" id="site-styles" onload="document.documentElement.classList.add('styles-ready')" onerror="document.documentElement.classList.add('styles-failed')"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><style>.brand-watermark{display:none!important}.brand-lockup>.brand-symbol{width:42px;height:42px;flex:none}</style><link rel="manifest" href="/manifest.webmanifest"/><meta name="theme-color" content="#142f43"/><meta name="description" content="Discover homes, shops, offices, warehouses, land and farms for rent or sale with Yemilaz Properties."/><meta property="og:type" content="website"/><meta property="og:site_name" content="Yemilaz Properties"/><meta property="og:title" content="Yemilaz Properties | Space to live, work and grow"/><meta property="og:description" content="Discover homes, commercial spaces, land and farms for rent or sale."/><meta property="og:image" content="/nigerian-estate-hero.png"/><meta name="twitter:card" content="summary_large_image"/><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=6"/><link rel="shortcut icon" href="/favicon.svg?v=6"/><link rel="apple-touch-icon" href="/yemilaz-properties-logo.png?v=4"/><title>Yemilaz Properties | Space to live, work and grow</title><style>
 html{background:#f5f6fa;color:#172f45;font-family:Arial,sans-serif}
 html.styles-failed:before{content:"Page styles could not load. Please refresh or check your connection.";display:block;background:#fff0d7;color:#674512;padding:12px 16px;font:600 14px/1.5 Arial,sans-serif}
-</style></head><body><div id="startup-status" role="status" style="position:fixed;inset:0;z-index:99999;min-height:100vh;display:grid;place-content:center;text-align:center;padding:24px;font:16px/1.5 Arial,sans-serif;color:#142f43;background:#f7f2e7;box-sizing:border-box">
-<strong style="font-size:22px">Yemilaz Properties</strong>
-<p id="startup-message">Loading your property workspace…</p>
-<button id="startup-retry" type="button" hidden style="padding:12px 20px;border:0;border-radius:10px;background:#142f43;color:white;font:600 16px Arial,sans-serif">Try again</button>
-</div>
+</style></head><body><style>
+#startup-status{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;box-sizing:border-box;overflow:auto;background:radial-gradient(ellipse at 20% 15%,#eeedea 0,transparent 38%),radial-gradient(ellipse at 90% 85%,#eceae6 0,transparent 35%),#f8f7f6;color:#1d2933;font:16px/1.5 Arial,sans-serif;text-align:center}
+#startup-status *{box-sizing:border-box}
+#startup-status .startup-card{width:min(100%,470px);padding:42px 38px;border:1px solid #e8e7e4;border-radius:20px;background:#ffffffed;box-shadow:0 24px 80px #18273b12}
+#startup-status .startup-logo{width:82px;height:82px;margin:0 auto 20px;padding:8px;border:1px solid #ebeae7;border-radius:24px;background:#f5f4f3}
+#startup-status .startup-brand{font-size:12px;font-weight:700;color:#694b92;letter-spacing:2px}
+#startup-status h1{font-size:clamp(22px,5vw,29px);line-height:1.2;letter-spacing:-.8px;margin:12px 0 10px}
+#startup-status p{max-width:360px;margin:0 auto;color:#4570ac;font-size:14px;line-height:1.65}
+#startup-status .startup-track{height:5px;overflow:hidden;margin:27px 0 12px;border-radius:8px;background:#eeedea}
+#startup-status .startup-track span{display:block;width:40%;height:100%;border-radius:8px;background:linear-gradient(90deg,#243a59,#8c6fb5);animation:startup-progress 1.5s ease-in-out infinite}
+#startup-status small{color:#5b84be}
+#startup-retry{margin:18px auto 0;padding:12px 20px;border:0;border-radius:10px;background:#142f43;color:white;font:600 16px Arial,sans-serif}
+@keyframes startup-progress{from{transform:translateX(-110%)}to{transform:translateX(360%)}}
+@media(max-width:570px){#startup-status .startup-card{padding:32px 22px;border-radius:16px}}
+@media(prefers-reduced-motion:reduce){#startup-status .startup-track span{animation:none}}
+</style>
+<div id="startup-status" role="status" aria-live="polite"><div class="startup-card">
+<div class="startup-logo"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><path fill="#142f43" d="M13 5 49 27 34 38 13 24z M87 5 87 24 52 46 36 35z M53 48 66 40 66 67 53 79z"/><path fill="#7553a0" d="M36 38 50 48 50 79 36 68z"/></svg></div>
+<div class="startup-brand">YEMILAZ PROPERTIES</div>
+<h1>Preparing your property page</h1>
+<p id="startup-message">We’re loading your property information. This usually takes just a moment.</p>
+<div class="startup-track" aria-hidden="true"><span></span></div>
+<small>This usually takes just a moment.</small><br/>
+<button id="startup-retry" type="button" hidden>Try again</button>
+</div></div>
 <script>
 (function(){
  var status=document.getElementById('startup-status'),message=document.getElementById('startup-message'),retry=document.getElementById('startup-retry');
