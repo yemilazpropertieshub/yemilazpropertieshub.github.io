@@ -1,5 +1,5 @@
 -- Private, read-only account review for platform administrators.
-create function public.admin_account_review(p_user_id uuid) returns jsonb
+create or replace function public.admin_account_review(p_user_id uuid) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 declare result jsonb; standing jsonb; plan jsonb;
 begin
@@ -24,7 +24,7 @@ revoke all on function public.admin_account_review(uuid) from public,anon;
 grant execute on function public.admin_account_review(uuid) to authenticated;
 
 -- Include newly registered accounts even when no property contact record exists.
-create function public.admin_registered_accounts() returns table(
+create or replace function public.admin_registered_accounts() returns table(
  user_id uuid, email text, full_name text, roles text[], created_at timestamptz
 ) language plpgsql stable security definer set search_path='' as $$
 begin

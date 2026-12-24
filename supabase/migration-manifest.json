@@ -307,7 +307,11 @@
     },
     {
       "file": "20270114_admin_account_review.sql",
-      "sha256": "57b45a48c0668789871437025823b6828d21cb6a5cd54c0ece3b00c377399c69"
+      "sha256": "90d9829e30f3de564b6447c47815b114f29481b3866d399d4d8ccba154ff978a"
+    },
+    {
+      "file": "20270115_account_review_activity.sql",
+      "sha256": "c3d522c34b38e50ce629846d09212b8df34d9fc536efe150630c60f92591ae4b"
     }
   ]
 }
