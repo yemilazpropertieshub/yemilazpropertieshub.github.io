@@ -220,6 +220,10 @@
     {
       "file": "20261223_short_stay_calendar.sql",
       "sha256": "3d87b4f72b1519ddebb67dea587219b12b3f2a29be6a6eb0c8ce0975521a2e5e"
+    },
+    {
+      "file": "20261224_property_search_alerts.sql",
+      "sha256": "31527d298e85c3339b1442b7bfb84fd5633dd96ced34f3d1ce91b618b54bfd29"
     }
   ]
 }
