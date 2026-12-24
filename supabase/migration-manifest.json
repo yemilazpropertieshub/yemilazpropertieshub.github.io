@@ -328,6 +328,10 @@
     {
       "file": "20270119_sync_roles_before_quote.sql",
       "sha256": "06a697896fab9cb483887c05bdcd3be767bc7396a21a08a4b97e8b400d2a37e4"
+    },
+    {
+      "file": "20270120_portal_function_volatility.sql",
+      "sha256": "fbab1b3094907be86bbe9c46dbd473d2336a37f19953b435c259d20892515a80"
     }
   ]
 }
