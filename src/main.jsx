@@ -16,11 +16,11 @@ import {
   Trash2, Users, Wallet, X, MapPin, Heart, Bell, Wrench, Download, PenLine, AlertTriangle, Eye, Phone, Mail, Camera,
 } from 'lucide-react';
 import ViewportLayout from './ViewportLayout';
-import WantedRequestInbox from './WantedRequestInbox';
+const WantedRequestInbox=React.lazy(()=>import('./WantedRequestInbox'));
 import { LeadPipeline, PropertyDiscovery, rememberProperty, TrustSnapshot, SavedSearchUpdates } from './PlatformImprovements';
-import RoommateFinder from './RoommateFinder';
+const RoommateFinder=React.lazy(()=>import('./RoommateFinder'));
 import PropertyJourneys, { LeaseTimeline, ShortStayCalendar, ViewingReschedule } from './PropertyJourneys';
-import PortfolioCommand from './PortfolioCommand';
+const PortfolioCommand=React.lazy(()=>import('./PortfolioCommand'));
 import { BrandAppearance, DomainCentre } from './BrandCentre';
 import { NavigationSearch, RecordSearch, SelectPicker } from './WorkspaceControls';
 import { SmartLocation, FilterChips, EmptySearch, listingMatches, priceLabel, SearchAlertButton, ListingInformation } from './SearchEnhancements';
@@ -593,16 +593,17 @@ function App() {
       const joinRole = new URLSearchParams(window.location.search).get('join');
       if (!user && ['tenant', 'agent', 'caretaker', 'lawyer'].includes(joinRole)) setAuthModal(true);
       if (user) {
-        const { data: activeAccount } = await supabase.rpc('is_platform_account_active');
-        if (activeAccount === false) { await supabase.auth.signOut(); setAuth(null); setToast('This account is suspended. Contact Yemilaz Properties support.'); return; }
-        const { data: admin } = await supabase.rpc('is_platform_admin');
-        const { data: reviewer } = await supabase.rpc('is_platform_account_reviewer');
-        const { data: permissions } = await supabase.rpc('get_my_platform_permissions');
-        if (active) { setIsPlatformAdmin(admin === true); setIsPlatformReviewer(reviewer === true); setPlatformPermissions(permissions || []); setAdminChecked(true); }
-        const [{ data: profile }, { data: portals }] = await Promise.all([
+        const [{ data: activeAccount }, { data: admin }, { data: reviewer }, { data: permissions }, { data: profile }, { data: portals }] = await Promise.all([
+          supabase.rpc('is_platform_account_active'),
+          supabase.rpc('is_platform_admin'),
+          supabase.rpc('is_platform_account_reviewer'),
+          supabase.rpc('get_my_platform_permissions'),
           supabase.from('stakeholder_profiles').select('user_id,role,staff_id').eq('user_id', user.id).maybeSingle(),
           supabase.rpc('get_my_portal_options'),
         ]);
+        if (!active) return;
+        if (activeAccount === false) { await supabase.auth.signOut(); setAuth(null); setToast('This account is suspended. Contact Yemilaz Properties support.'); return; }
+        setIsPlatformAdmin(admin === true); setIsPlatformReviewer(reviewer === true); setPlatformPermissions(permissions || []); setAdminChecked(true);
         if (active) {
           const options = portals?.length ? portals : [{ role: profile?.role || user.user_metadata?.account_role || 'landlord', staff_id: profile?.staff_id || null }];
           setAccountPortals(options);
@@ -3966,6 +3967,6 @@ function StartupReady() {
   useEffect(()=>{window.dispatchEvent(new Event('yemilaz:mounted'));},[]);
   return null;
 }
-createRoot(document.getElementById('root')).render(<StartupBoundary><StartupReady/><><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><LocalDrafts client={supabase}/><React.Suspense fallback={null}><WorkspaceTools client={supabase}/></React.Suspense><WorkspaceSafety client={supabase}/><SignOutConfirmation/><ViewportLayout/><SelectPicker/></></StartupBoundary>);
+createRoot(document.getElementById('root')).render(<StartupBoundary><StartupReady/><React.Suspense fallback={<div className="feature-loading" role="status">Loading workspace…</div>}><><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><LocalDrafts client={supabase}/><React.Suspense fallback={null}><WorkspaceTools client={supabase}/></React.Suspense><WorkspaceSafety client={supabase}/><SignOutConfirmation/><ViewportLayout/><SelectPicker/></></React.Suspense></StartupBoundary>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load',()=>navigator.serviceWorker.register('/workspace-sw.js').catch(()=>{}));
