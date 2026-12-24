@@ -288,6 +288,10 @@
     {
       "file": "20270109_plan_features.sql",
       "sha256": "6f385ed06e1d7aaa5317151f1cfa86dc3ce9e615a1bb2d2002c06575ba4e3fed"
+    },
+    {
+      "file": "20270110_landlord_plan_access.sql",
+      "sha256": "cc781ab6cda081187a59196c72530c99b45a85e8c214003f5cd1936da667a64f"
     }
   ]
 }

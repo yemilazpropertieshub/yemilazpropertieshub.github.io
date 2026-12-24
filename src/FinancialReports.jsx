@@ -2,6 +2,8 @@ import React,{useEffect,useState} from 'react';
 
 const money=n=>'₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2});
 export function FinancialStatements({payments,client,ownerId,properties=[]}) {
+ const [advanced,setAdvanced]=useState(false);
+ useEffect(()=>{let active=true;if(client&&ownerId)client.rpc('my_landlord_plan').then(({data})=>{if(active)setAdvanced((data?.entitlements||[]).includes('advanced_reports'));});return()=>{active=false;};},[client,ownerId]);
  const [month,setMonth]=useState(new Date().toISOString().slice(0,7));
  const [expenses,setExpenses]=useState([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{let active=true;if(!client||!ownerId)return;
@@ -24,7 +26,7 @@ export function FinancialStatements({payments,client,ownerId,properties=[]}) {
  <div className="upgrade-record"><p>Recorded expenses · {costs.length}</p><strong>{money(spent)}</strong></div>
  <div className="upgrade-record"><p>Net recorded cash flow</p><strong>{money(total-spent)}</strong></div>
  <p>Based on recorded paid charges and expenses. Enter maintenance costs here when paid to include them.</p>
- <button className="secondary-button" onClick={download}>Download CSV</button>
+ {advanced?<button className="secondary-button" onClick={download}>Download CSV</button>:<p>CSV export is available on plans with advanced reports.</p>}
  {ownerId&&<form onSubmit={add}><h3>Record an expense</h3>
  <label>Description<input name="description" required minLength={2} maxLength={300}/></label>
  <label>Property<select name="property_id"><option value="">Portfolio-wide</option>{properties.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
