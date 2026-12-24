@@ -138,3 +138,10 @@ body:has(.app-shell .bottom-navigation){
 }
 @keyframes inline-feature-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.inline-feature-spinner{animation:none;border-color:#7553a0}}
+
+.admin-account-review{display:grid;gap:14px;padding:clamp(16px,3vw,28px);margin:16px 0}
+.account-review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.account-review-grid>div{display:grid;gap:4px;padding:12px;border:1px solid #e1dce8;border-radius:12px;background:#f8f6fb;overflow-wrap:anywhere}
+.account-review-grid small,.account-review-grid span{color:#526477;font-size:13px}
+.account-review-roles{display:flex;flex-wrap:wrap;gap:8px}
+.admin-account-review h3,.admin-account-review p{margin:0}

@@ -304,6 +304,10 @@
     {
       "file": "20270113_workspace_preferences_support_drafts.sql",
       "sha256": "3e0860fdd8c4723c2573745e3d3793f6bb5adb05ecb26aaf3b001f3d736e4f6a"
+    },
+    {
+      "file": "20270114_admin_account_review.sql",
+      "sha256": "57b45a48c0668789871437025823b6828d21cb6a5cd54c0ece3b00c377399c69"
     }
   ]
 }
