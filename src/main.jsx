@@ -3320,7 +3320,13 @@ function WorkspaceActionCentre({ items = [], destinations = [], notices = [], re
     {!online && <p className="workspace-connection" role="status">You’re offline. Reconnect before submitting changes.</p>}
     <div className="action-centre-grid">
       <div className="action-priorities"><h3>Next actions</h3>{items.length ? items.map(({title,description,target,urgent})=><button key={title} className={urgent?'priority-urgent':''} onClick={()=>onNavigate(target)}><span><b>{title}</b><small>{description}</small></span><ArrowRight size={16}/></button>) : <p>No immediate actions are recorded. Search your workspace below to get started.</p>}</div>
-      <div className="action-activity"><h3>Recent activity</h3>{activity.length ? activity.map(n=><article key={n.id}><b>{n.title}</b><small>{n.created_at ? new Date(n.created_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'}) : 'Date unavailable'} · {n.read_at?'Read':'Unread'}</small></article>) : <p>Account notifications will appear here as activity happens.</p>}
+      <div className="action-activity"><div className="activity-heading"><span className="activity-heading-icon"><Clock3 size={19}/></span><div><span className="eyebrow">ACCOUNT TIMELINE</span><h3>Recent activity</h3></div></div>
+        {activity.length ? <div className="activity-timeline">{activity.map(n=><article key={n.id} className={n.read_at ? 'activity-read' : 'activity-unread'}>
+          <span className="activity-marker" aria-hidden="true"><Bell size={14}/></span>
+          <div><b>{n.title}</b><small>{n.created_at ? new Date(n.created_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'}) : 'Date unavailable'}</small></div>
+          <span className="activity-status">{n.read_at?'Read':'Unread'}</span>
+        </article>)}</div> : <p className="activity-empty">Account notifications will appear here as activity happens.</p>}
+        <button type="button" className="activity-inbox-link" onClick={()=>onNavigate('Notifications')}>Open notifications <ArrowRight size={15}/></button>
         <details><summary>Activity display preferences</summary><label><input type="checkbox" checked={preferences.showRead !== false} onChange={e=>{const next={...preferences,showRead:e.target.checked};setPreferences(next);try{localStorage.setItem('yemilaz-alert-preferences',JSON.stringify(next));}catch{}}}/> Include read notifications</label><small>Saved on this device.</small></details>
       </div>
     </div>
