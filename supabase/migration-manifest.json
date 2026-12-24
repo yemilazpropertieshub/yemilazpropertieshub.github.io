@@ -320,6 +320,10 @@
     {
       "file": "20270117_subscription_quotes.sql",
       "sha256": "c23d77d497d51220cf3619790c82e3d0402b28c0ecdf6414ccb05e492656bb85"
+    },
+    {
+      "file": "20270118_landlord_profile_permissions.sql",
+      "sha256": "14ee5584be8305ab3126e2f3147e0b428c1a7fc138e30d2c727257dcafff6516"
     }
   ]
 }

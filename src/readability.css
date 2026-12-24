@@ -158,3 +158,23 @@ body:has(.app-shell .bottom-navigation){
 .plan-comparison-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
 .plan-comparison-grid article,.subscription-usage>div{border:1px solid #ded5e9;border-radius:12px;padding:14px;background:#faf8fc;display:grid;gap:6px}
 .subscription-usage{display:grid;gap:12px}.subscription-usage progress{width:100%;accent-color:#7553a0}
+
+.settlement-centre,.settlement-centre *{box-sizing:border-box}
+.settlement-centre{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.settlement-centre form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:end}
+.settlement-centre form label{display:flex;flex-direction:column;gap:7px;min-width:0;margin:0;font-weight:600}
+.settlement-centre form input:not([type=checkbox]),.settlement-centre form select{width:100%;min-width:0;max-width:100%;min-height:46px;padding:10px 12px;font:inherit;border:1px solid #c9d2dd;border-radius:10px;background:#fff;color:#173247}
+.settlement-centre form .checkbox-row,.settlement-centre form button{grid-column:1/-1}
+.settlement-centre .checkbox-row{display:flex;flex-direction:row;align-items:flex-start;gap:10px;line-height:1.5;white-space:normal}
+.settlement-centre .checkbox-row input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:#694b96}
+.settlement-centre [role=status]{padding:12px 15px;border:1px solid #ded4e9;border-radius:10px;background:#f6f2fa;color:#453263}
+.settlement-centre .upgrade-record{min-width:0;margin-top:18px;padding:16px;border:1px solid #ddd9e6;border-radius:12px}
+.profile-form,.profile-form .form-row,.profile-form label{min-width:0}
+.profile-form input,.profile-form textarea,.profile-form select{max-width:100%;box-sizing:border-box}
+.profile-form textarea{line-height:1.5;resize:vertical}
+@media(max-width:700px){
+ .settlement-centre form,.profile-form .form-row{grid-template-columns:minmax(0,1fr)}
+ .settlement-centre form button,.profile-form .profile-actions button{width:100%;min-height:46px}
+ .settlement-centre .upgrade-record{padding:13px}
+ .profile-form textarea{min-height:110px}
+}

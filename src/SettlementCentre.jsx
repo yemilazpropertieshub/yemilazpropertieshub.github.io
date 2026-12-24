@@ -6,18 +6,18 @@ export function SettlementCentre({client,userId,admin=false}){
  const base=import.meta.env.VITE_DOCUMENT_API_URL?.replace(/\/$/,'');
  async function api(path,body){if(!base)throw Error('Service URL is missing.');const {data}=await client.auth.getSession();
  const r=await fetch(base+'/api/settlements/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+data.session?.access_token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error('Settlement service request failed. Check configuration and permissions.');return r.json();}
+ const result=await r.json().catch(()=>({}));if(!r.ok)throw Error(result.error||'Settlement service is unavailable. Please try again later.');return result;}
  async function load(){const q=client.from('landlord_settlement_accounts').select('*');const p=client.from('rent_payment_intents').select('reference,amount_kobo,status,paid_at,settlement_code,commission_bps,owner_id').not('settlement_code','is',null).order('paid_at',{ascending:false}).limit(100);
  const [a,b]=await Promise.all([admin?q:q.eq('owner_id',userId),admin?p:p.eq('owner_id',userId)]);
  if(a.error||b.error){setMessage('Settlement records unavailable. Apply the latest migration.');return;}setAccounts(a.data||[]);setPayments(b.data||[]);}
- useEffect(()=>{load();if(!admin)api('banks').then(setBanks).catch(()=>setMessage('Bank list unavailable.'));},[userId,admin]);
+ useEffect(()=>{load();if(!admin)api('banks').then(setBanks).catch(e=>setMessage(e.message));},[userId,admin]);
  async function receipt(ref){try{const {data}=await client.auth.getSession();const r=await fetch(base+'/api/settlements/receipt/'+encodeURIComponent(ref),{headers:{Authorization:'Bearer '+data.session?.access_token}});if(!r.ok)throw Error();const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='receipt-'+ref+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setMessage('Receipt could not be downloaded.');}}
  async function toggle(enabled){setBusy(true);setMessage('');const {error}=await client.rpc('set_online_rent_preference',{p_enabled:enabled});setBusy(false);if(error){setMessage(error.message);return;}setMessage('Payment preference saved.');await load();}
  async function register(e){e.preventDefault();const form=e.currentTarget,f=new FormData(form);if(!await askConfirmation({title:'Submit settlement bank details?',message:'These details will be sent to Paystack for verification and administrator review. Check the account number and bank carefully.',confirmLabel:'Submit details'}))return;setBusy(true);setMessage('');
  try{const r=await api('subaccount',{bank_code:f.get('bank'),account_number:f.get('number'),consent:f.get('consent')==='on'});setMessage('Submitted account '+r.account_name+' for admin review.');form.reset();await load();}catch(e){setMessage(e.message);}finally{setBusy(false);}}
  async function review(e,a){e.preventDefault();const f=new FormData(e.currentTarget);if(!await askConfirmation({title:'Confirm settlement review?',message:'Check the bank ownership and agreed commission before saving this decision.',confirmLabel:'Save review'}))return;setBusy(true);setMessage('');
  try{await api('review',{owner:a.owner_id,code:a.subaccount_code,approved:f.get('decision')==='approve',bps:Math.round(Number(f.get('percent'))*100)});setMessage('Review saved.');await load();}catch(e){setMessage(e.message);}finally{setBusy(false);}}
- return <section className="panel upgrade-panel"><span className="eyebrow">PAYMENT OPERATIONS</span><h2>{admin?'Settlement approvals':'Rent settlements'}</h2>
+ return <section className="panel upgrade-panel settlement-centre"><span className="eyebrow">PAYMENT OPERATIONS</span><h2>{admin?'Settlement approvals':'Rent settlements'}</h2>
  <p>{admin?'Verify the bank account belongs to the landlord and confirm the agreed commission before approving.':'Register your Nigerian settlement bank account for review. Bank details are sent to Paystack for verification.'}</p>
  {message&&<p role="status">{message}</p>}
  {!admin&&<form onSubmit={register}><label>Bank<select required name="bank"><option value="">Choose bank</option>{banks.map(b=><option key={b.code} value={b.code}>{b.name}</option>)}</select></label>
