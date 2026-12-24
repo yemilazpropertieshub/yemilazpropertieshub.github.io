@@ -1224,3 +1224,11 @@ body,.public-site{background:#f7f6f5;color:#102b35}
 .reconciliation-page .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:850px){.reconciliation-page .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.document-library-tools,.reconciliation-filters{grid-template-columns:minmax(0,1fr)}}
+
+.commercial-billing-page { width:min(1100px,calc(100% - 32px)); margin:32px auto 120px; }
+.commercial-product-grid,.commercial-admin-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px; margin:18px 0; }
+.commercial-product-grid .panel,.commercial-admin-grid .panel { display:grid; gap:12px; align-content:start; padding:20px; }
+.commercial-order-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid #e7e2eb; }
+.commercial-admin .panel { margin:18px 0; padding:20px; }
+
+.sponsored-tag { position:absolute; left:10px; top:10px; z-index:2; padding:5px 9px; border-radius:999px; background:#624188; color:#fff; font-size:11px; font-weight:700; }

@@ -10,6 +10,8 @@ const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
 const resendApiKey = process.env.RESEND_API_KEY;
 const resendWebhookSecret = process.env.RESEND_WEBHOOK_SECRET;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const paystackSecretKey = process.env.PAYSTACK_SECRET_KEY;
+const billingFrontendUrl = process.env.BILLING_FRONTEND_URL || 'https://yemilazproperties.com';
 const sender = process.env.RESEND_FROM_EMAIL;
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean);
 
@@ -496,4 +498,64 @@ app.post('/api/record-document', async (req, res) => {
   }
 });
 
+// Billing is TEST-only until a reviewed production upgrade explicitly removes this guard.
+function billingReady() {
+  return Boolean(supabaseUrl && supabaseAnonKey && supabaseServiceRoleKey
+    && paystackSecretKey?.startsWith('sk_test_'));
+}
+async function billingServiceRequest(path, options={}) {
+  const response=await fetch(`${supabaseUrl}/rest/v1/${path}`,{
+    ...options,headers:{apikey:supabaseServiceRoleKey,Authorization:`Bearer ${supabaseServiceRoleKey}`,
+      'Content-Type':'application/json',...(options.headers||{})}
+  });
+  const body=await response.text();
+  if(!response.ok)throw new Error(`Billing database request failed (${response.status})`);
+  return body?JSON.parse(body):null;
+}
+app.post('/api/billing/initialize', async (req,res)=>{
+  if(!billingReady())return res.status(503).json({error:'Paystack test checkout is not configured. Live payments are disabled.'});
+  try {
+    const token=req.headers.authorization?.replace(/^Bearer\s+/i,'');
+    const user=token&&await authenticate(token);
+    const orderId=String(req.body?.order_id||'');
+    if(!user||!orderId)return res.status(401).json({error:'Sign in and choose a valid billing request.'});
+    const rows=await supabaseRequest(`commercial_orders?select=id,user_id,amount_kobo,status,provider_reference&id=eq.${encodeURIComponent(orderId)}&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,token);
+    const order=rows?.[0];
+    if(!order||order.status!=='pending'||order.provider_reference)return res.status(409).json({error:'This payment request is unavailable or already initialized.'});
+    if(!Number.isSafeInteger(Number(order.amount_kobo))||Number(order.amount_kobo)<=0)return res.status(400).json({error:'The billing amount is invalid.'});
+    const reference=`YMZ_${order.id.replaceAll('-','')}_${crypto.randomUUID().replaceAll('-','').slice(0,12)}`;
+    const response=await fetch('https://api.paystack.co/transaction/initialize',{
+      method:'POST',headers:{Authorization:`Bearer ${paystackSecretKey}`,'Content-Type':'application/json'},
+      body:JSON.stringify({email:user.email,amount:Number(order.amount_kobo),currency:'NGN',reference,
+        callback_url:`${billingFrontendUrl}/?portal=account&section=billing`,metadata:{commercial_order_id:order.id}})
+    });
+    const payload=await response.json();
+    if(!response.ok||!payload.status||!payload.data?.authorization_url) return res.status(502).json({error:'Paystack could not start this test payment.'});
+    await billingServiceRequest(`commercial_orders?id=eq.${encodeURIComponent(order.id)}&user_id=eq.${encodeURIComponent(user.id)}&status=eq.pending`,{
+      method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({provider_reference:reference})
+    });
+    res.json({authorization_url:payload.data.authorization_url,reference});
+  } catch(error) { console.error('Paystack test checkout initialization failed:',error.message);res.status(500).json({error:'Could not initialize the test payment.'}); }
+});
+app.post('/api/billing/paystack-webhook', async(req,res)=>{
+  if(!billingReady())return res.sendStatus(503);
+  const signature=req.get('x-paystack-signature')||'';
+  const expected=createHmac('sha512',paystackSecretKey).update(req.rawBody||Buffer.alloc(0)).digest('hex');
+  const supplied=Buffer.from(signature), calculated=Buffer.from(expected);
+  if(supplied.length!==calculated.length||!timingSafeEqual(supplied,calculated))return res.sendStatus(401);
+  const event=req.body;
+  if(event?.event!=='charge.success')return res.sendStatus(200);
+  try {
+    const reference=String(event.data?.reference||'');
+    const check=await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,{headers:{Authorization:`Bearer ${paystackSecretKey}`}});
+    const verified=await check.json();
+    const transaction=verified?.data;
+    const orderId=transaction?.metadata?.commercial_order_id;
+    if(!check.ok||!verified.status||transaction.status!=='success'||transaction.currency!=='NGN'||!orderId)return res.sendStatus(400);
+    const result=await billingServiceRequest('rpc/settle_commercial_order_payment',{
+      method:'POST',body:JSON.stringify({p_order:orderId,p_reference:reference,p_amount_kobo:Number(transaction.amount)})
+    });
+    res.sendStatus(200);
+  } catch(error){console.error('Paystack test webhook reconciliation failed:',error.message);res.sendStatus(500);}
+});
 app.listen(port, () => console.log(`Yemilaz document service listening on ${port}`));

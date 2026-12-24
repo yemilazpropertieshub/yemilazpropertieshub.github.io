@@ -224,6 +224,10 @@
     {
       "file": "20261224_property_search_alerts.sql",
       "sha256": "31527d298e85c3339b1442b7bfb84fd5633dd96ced34f3d1ce91b618b54bfd29"
+    },
+    {
+      "file": "20261225_commercial_billing.sql",
+      "sha256": "5123a43f17f3c7a6b660f94ae9cd03a76500a65ae331d9dba05e9f64a995468f"
     }
   ]
 }
