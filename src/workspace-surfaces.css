@@ -101,3 +101,7 @@
 .scroll-to-top:focus-visible{outline:3px solid #8465ac;outline-offset:3px}
 html:has(.modal-backdrop,.confirm-backdrop,.rm-overlay) .scroll-to-top{display:none}
 @media(max-width:650px){.scroll-to-top{right:12px;padding:10px}.scroll-to-top span{display:none}}
+.workspace-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:38px;padding:0 11px;border:1px solid #d9d3e5;border-radius:10px;background:#fff;color:#49366b;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.workspace-back:hover{background:#f1eaf8}
+.workspace-back:focus-visible{outline:3px solid #8465ac;outline-offset:2px}
+@media(max-width:650px){.workspace-back{min-height:36px;padding:0 9px}}
