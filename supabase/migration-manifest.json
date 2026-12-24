@@ -268,6 +268,10 @@
     {
       "file": "20270104_plan_catalog_and_reminder_checks.sql",
       "sha256": "2afe6500d2b021c39f0cc65004bcb016b568cf72ed5694300b3145de7b88b72b"
+    },
+    {
+      "file": "20270105_expenses_and_payment_exceptions.sql",
+      "sha256": "f2491a7e1fa3042e6dd6e157e4650320bdf2ba0fea9a69e245568c3c303fb653"
     }
   ]
 }
