@@ -3,6 +3,7 @@ import express from 'express';
 import { resolveTxt } from 'node:dns/promises';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createPdf, createPaymentReceiptPdf, createRecordUpdatePdf, createTenantDocumentSet } from './pdf.mjs';
+import { installWorkspaceServices } from './workspace-services.mjs';
 import { brandedEmail } from './email-template.mjs';
 
 const app = express();
@@ -30,6 +31,14 @@ async function isAllowedOrigin(origin) {
     return response.ok && (await response.json()).length === 1;
   } catch { return false; }
 }
+// Paystack permits one webhook URL per environment.
+app.use((req,res,next)=>{
+  if(req.method==='POST' && req.path==='/api/paystack/webhook'){
+    const reference=String(req.body?.data?.reference||'');
+    req.url=reference.startsWith('YMZ_RENT_')?'/api/rent/webhook':'/api/billing/paystack-webhook';
+  }
+  next();
+});
 app.use(async (req, res, next) => {
   const origin = req.headers.origin;
   if (await isAllowedOrigin(origin)) {
@@ -609,4 +618,5 @@ app.post('/api/billing/paystack-webhook', async(req,res)=>{
     res.sendStatus(200);
   } catch(error){console.error('Paystack test webhook reconciliation failed:',error.message);res.sendStatus(500);}
 });
+installWorkspaceServices(app,{authenticate,billingServiceRequest,isAllowedOrigin,paystackSecretKey,resendApiKey,sender,billingFrontendUrl,supabaseUrl,supabaseAnonKey});
 app.listen(port, () => console.log(`Yemilaz document service listening on ${port}`));

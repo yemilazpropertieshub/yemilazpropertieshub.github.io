@@ -256,6 +256,18 @@
     {
       "file": "20270101_workspace_followups.sql",
       "sha256": "c31f08478841179f41e01f35983d70d541a3e1f496b9575cd8bab4fbc6d5fe49"
+    },
+    {
+      "file": "20270102_rent_and_scheduled_reminders.sql",
+      "sha256": "102e4492dbe79064e530cae28d8795df458215a983a1af9fa32c908ad6103ee5"
+    },
+    {
+      "file": "20270103_account_access_events.sql",
+      "sha256": "5ca5131e05293aa5f781e6a05b2b643d1ae933793110da1612eb0d5afacb02a7"
+    },
+    {
+      "file": "20270104_plan_catalog_and_reminder_checks.sql",
+      "sha256": "2afe6500d2b021c39f0cc65004bcb016b568cf72ed5694300b3145de7b88b72b"
     }
   ]
 }
