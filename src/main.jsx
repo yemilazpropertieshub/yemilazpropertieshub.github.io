@@ -2370,6 +2370,8 @@ function PlatformContactDirectory({ client, onSetStatus }) {
 }
 
 function PlatformAccessPage({ client }) {
+  const [registrationOpen,setRegistrationOpen]=useState(null);
+  const [switchBusy,setSwitchBusy]=useState(false);
   const [hours, setHours] = useState('24');
   const [invites, setInvites] = useState([]);
   const [newCode, setNewCode] = useState('');
@@ -2381,7 +2383,16 @@ function PlatformAccessPage({ client }) {
     if (error) setMessage('Could not load access-code history. Check that the invitation security update was applied.');
     else setInvites(data || []);
   }
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { refresh(); client.rpc('landlord_registration_open').then(({data,error})=>{if(!error)setRegistrationOpen(data);}); }, []);
+  async function changeRegistration(){
+    const next=!registrationOpen;
+    if(!next && !window.confirm('Pause new landlord registrations? Existing landlord accounts will remain active.')) return;
+    setSwitchBusy(true);
+    const {error}=await client.rpc('admin_set_landlord_registration',{p_enabled:next});
+    setSwitchBusy(false);
+    if(error){setMessage('Could not update registration. Apply the latest migration and verify administrator access.');return;}
+    setRegistrationOpen(next);setNewCode('');setMessage(next?'Landlord registration enabled.':'New landlord registration paused.');
+  }
   async function generate(event) {
     event.preventDefault(); setBusy(true); setMessage(''); setNewCode('');
     const { data, error } = await client.rpc('generate_landlord_invite', { p_valid_hours: Number(hours) });
@@ -2399,7 +2410,7 @@ function PlatformAccessPage({ client }) {
     setMessage(error ? 'We could not revoke that code.' : 'Unused access code revoked.');
     refresh();
   }
-  return <section className="management"><div className="welcome-row"><div><div className="eyebrow">YEMILAZ PROPERTIES ADMINISTRATION</div><h1>Landlord access</h1><p>Create expiring, single-use codes for approved landlords. Only platform administrators can see this page.</p></div></div><div className="panel invite-panel"><h2>Generate a landlord code</h2><p>Each code works for one landlord registration, expires automatically, and can be revoked before use.</p><form className="invite-create" onSubmit={generate}><label>Code expiry<select value={hours} onChange={(event) => setHours(event.target.value)}><option value="1">1 hour</option><option value="24">24 hours</option><option value="72">3 days</option><option value="168">7 days</option></select></label><button className="primary-button" disabled={busy}>Generate secure code</button></form>{newCode && <div className="invite-code-result"><div><small>ONE-TIME LANDLORD CODE</small><code>{newCode}</code></div><button className="secondary-button" onClick={() => navigator.clipboard?.writeText(newCode).then(() => setMessage('Access code copied.'))}>Copy code</button></div>}{message && <p className="setup-note">{message}</p>}</div><div className="panel invite-history"><div className="panel-heading"><div><span className="eyebrow">ACCESS CONTROL</span><h2>Invitation history</h2></div><button className="secondary-button" onClick={refresh}>Refresh</button></div><div className="table-wrap"><table><thead><tr><th>CODE</th><th>STATUS</th><th>EXPIRES</th><th>USED</th><th/></tr></thead><tbody>{pageInvites.map((invite) => <tr key={invite.invite_id}><td><code>{invite.code_hint}</code></td><td><span className={`invite-status ${invite.status}`}>{invite.status}</span></td><td>{new Date(invite.expires_at).toLocaleString()}</td><td>{invite.redeemed_at ? new Date(invite.redeemed_at).toLocaleString() : '—'}</td><td>{invite.status === 'active' && <button className="danger-button" disabled={busy} onClick={() => revoke(invite.invite_id)}>Revoke</button>}</td></tr>)}</tbody></table>{!invites.length && <div className="empty-state">No landlord invitation codes yet.</div>}</div>{invitePagination}</div></section>;
+  return <section className="management"><div className="welcome-row"><div><div className="eyebrow">YEMILAZ PROPERTIES ADMINISTRATION</div><h1>Landlord access</h1><p>Create expiring, single-use codes for approved landlords. Only platform administrators can see this page.</p></div></div><div className="panel invite-panel registration-control"><div className="panel-heading"><div><span className="eyebrow">REGISTRATION CONTROL</span><h2>New landlord registration</h2></div><span className={'invite-status '+(registrationOpen?'active':'revoked')}>{registrationOpen===null?'Checking':registrationOpen?'Enabled':'Paused'}</span></div><p>Pause new landlord signups and code redemption at any time. Existing landlord accounts remain active. Unexpired codes can be used after registration resumes.</p><button type="button" className="secondary-button" disabled={registrationOpen===null||switchBusy} onClick={changeRegistration}>{registrationOpen?'Pause registration':'Enable registration'}</button>{message&&<p role="status">{message}</p>}</div><div className="panel invite-panel"><h2>Generate a landlord code</h2><p>Each code works for one landlord registration, expires automatically, and can be revoked before use.</p><form className="invite-create" onSubmit={generate}><label>Code expiry<select value={hours} onChange={(event) => setHours(event.target.value)}><option value="1">1 hour</option><option value="24">24 hours</option><option value="72">3 days</option><option value="168">7 days</option></select></label><button className="primary-button" disabled={busy||registrationOpen!==true}>Generate secure code</button></form>{newCode && <div className="invite-code-result"><div><small>ONE-TIME LANDLORD CODE</small><code>{newCode}</code></div><button className="secondary-button" onClick={() => navigator.clipboard?.writeText(newCode).then(() => setMessage('Access code copied.'))}>Copy code</button></div>}{message && <p className="setup-note">{message}</p>}</div><div className="panel invite-history"><div className="panel-heading"><div><span className="eyebrow">ACCESS CONTROL</span><h2>Invitation history</h2></div><button className="secondary-button" onClick={refresh}>Refresh</button></div><div className="table-wrap"><table><thead><tr><th>CODE</th><th>STATUS</th><th>EXPIRES</th><th>USED</th><th/></tr></thead><tbody>{pageInvites.map((invite) => <tr key={invite.invite_id}><td><code>{invite.code_hint}</code></td><td><span className={`invite-status ${invite.status}`}>{invite.status}</span></td><td>{new Date(invite.expires_at).toLocaleString()}</td><td>{invite.redeemed_at ? new Date(invite.redeemed_at).toLocaleString() : '—'}</td><td>{invite.status === 'active' && <button className="danger-button" disabled={busy} onClick={() => revoke(invite.invite_id)}>Revoke</button>}</td></tr>)}</tbody></table>{!invites.length && <div className="empty-state">No landlord invitation codes yet.</div>}</div>{invitePagination}</div></section>;
 }
 
 const PLATFORM_WORK_PERMISSIONS = [
