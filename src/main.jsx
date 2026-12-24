@@ -11,20 +11,9 @@ import {
   Menu, MoreHorizontal, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles,
   Trash2, Users, Wallet, X, MapPin, Heart, Bell, Wrench, Download, PenLine, AlertTriangle, Eye, Phone, Mail, Camera,
 } from 'lucide-react';
-import './style.css';
-import './palette.css';
-import './homepage.css';
-import './scroll-motion.css';
-import './workspace-overview.css';
-import './viewport-layout.css';
-import './mobile-fit.css';
-import './workspace-polish.css';
-import './commercial-billing.css';
-import './workspace-surfaces.css';
 import ViewportLayout from './ViewportLayout';
 import WantedRequestInbox from './WantedRequestInbox';
 import { LeadPipeline, PropertyDiscovery, rememberProperty, TrustSnapshot, SavedSearchUpdates } from './PlatformImprovements';
-import './platform-improvements.css';
 import RoommateFinder from './RoommateFinder';
 import PropertyJourneys, { LeaseTimeline, ShortStayCalendar, ViewingReschedule } from './PropertyJourneys';
 import PortfolioCommand from './PortfolioCommand';
