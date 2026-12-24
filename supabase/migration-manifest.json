@@ -324,6 +324,10 @@
     {
       "file": "20270118_landlord_profile_permissions.sql",
       "sha256": "14ee5584be8305ab3126e2f3147e0b428c1a7fc138e30d2c727257dcafff6516"
+    },
+    {
+      "file": "20270119_sync_roles_before_quote.sql",
+      "sha256": "06a697896fab9cb483887c05bdcd3be767bc7396a21a08a4b97e8b400d2a37e4"
     }
   ]
 }

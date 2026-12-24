@@ -6,7 +6,7 @@ export function installWorkspaceServices(app,{authenticate,billingServiceRequest
 
  const provider=async(path,options={})=>{
   const r=await fetch('https://api.paystack.co/'+path,{...options,headers:{Authorization:'Bearer '+paystackSecretKey,'Content-Type':'application/json'}});
-  const body=await r.json();if(!r.ok||!body.status)throw Error('Paystack request failed');return body.data;
+  const body=await r.json().catch(()=>({}));if(!r.ok||!body.status){const error=Error('Paystack request failed');error.providerStatus=r.status;throw error;}return body.data;
  };
  const signedUser=async req=>{const token=req.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];return token&&await authenticate(token);};
  app.get('/api/settlements/banks',async(req,res)=>{
@@ -17,18 +17,30 @@ export function installWorkspaceServices(app,{authenticate,billingServiceRequest
  });
  app.post('/api/settlements/subaccount',async(req,res)=>{
   if(!paystackConfigured()||!req.get('origin')||!await isAllowedOrigin(req.get('origin')))return res.sendStatus(403);
+  let stage='authorization';
   try{
    const user=await signedUser(req);if(!user?.id)return res.sendStatus(401);
    const profiles=await billingServiceRequest('landlord_profiles?select=user_id,full_name&user_id=eq.'+encodeURIComponent(user.id));
    if(!profiles?.[0])return res.sendStatus(403);
    const {bank_code,account_number,consent}=req.body||{};
    if(consent!==true||!/^\d{10}$/.test(String(account_number))||!/^\d{3,6}$/.test(String(bank_code)))return res.status(400).json({error:'Enter valid Nigerian bank details and confirm consent.'});
+   stage='bank verification';
    const resolved=await provider('bank/resolve?account_number='+encodeURIComponent(account_number)+'&bank_code='+encodeURIComponent(bank_code));
+   if(!resolved?.account_name)throw Error('Missing resolved account name');
+   stage='subaccount creation';
    const sub=await provider('subaccount',{method:'POST',body:JSON.stringify({business_name:profiles[0].full_name||'Landlord',settlement_bank:bank_code,account_number,percentage_charge:0})});
    if(!sub.subaccount_code)throw Error('Missing subaccount');
+   stage='saving settlement request';
    await billingServiceRequest('rpc/request_settlement_from_server',{method:'POST',body:JSON.stringify({p_owner:user.id,p_code:sub.subaccount_code,p_label:resolved.account_name})});
    res.json({ok:true,account_name:resolved.account_name});
-  }catch{res.status(502).json({error:'Bank verification or subaccount creation failed. Check Paystack permissions.'});}
+  }catch(error){
+   console.error('Settlement failure:',stage,'provider status:',error.providerStatus||'unavailable');
+   const message=stage==='bank verification'?'Bank verification failed. Check the bank and account number. If correct, ask the administrator to check Paystack verification access.':
+    stage==='subaccount creation'?'Paystack could not create the subaccount. Ask the administrator to check subaccount permissions and account eligibility.':
+    stage==='saving settlement request'?'Paystack created a subaccount, but saving failed. Contact the administrator before retrying to avoid duplicates.':
+    'Settlement authorization failed. Contact the administrator.';
+   res.status(502).json({error:message});
+  }
  });
  app.post('/api/settlements/review',async(req,res)=>{
   if(!paystackConfigured()||!req.get('origin')||!await isAllowedOrigin(req.get('origin')))return res.sendStatus(403);
