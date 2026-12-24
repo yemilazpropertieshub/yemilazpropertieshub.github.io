@@ -196,3 +196,14 @@ body:has(.app-shell .bottom-navigation){
 .nav-group-content.is-collapsed{grid-template-rows:0fr;opacity:0}
 .nav-group-inner{min-height:0;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.nav-group-content,.nav-group-chevron{transition:none}}
+
+.nav-controls{display:flex;gap:8px;padding:6px 10px}
+.nav-controls button,.nav-pin{border:1px solid #ded6e8;background:#faf8fd;color:#60477e;border-radius:8px;cursor:pointer}
+.nav-controls button{padding:6px 10px;font-size:12px}
+.nav-link-row{display:flex;align-items:center;min-width:0}
+.nav-link-row>.nav-link{flex:1;min-width:0}
+.nav-pin{border:0;background:transparent;font-size:20px;width:36px;min-height:40px;flex:none}
+.nav-pin[aria-pressed=true]{color:#704a9a}
+.nav-shortcuts{padding:8px 0;border-bottom:1px solid #e5dfeb}
+.nav-link mark{background:#e9dcfa;color:#49316b;border-radius:3px}
+@media(max-width:800px){.nav-pin{min-height:44px;width:40px}.nav-link-row .nav-link{min-height:44px}}
