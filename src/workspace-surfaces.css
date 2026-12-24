@@ -105,3 +105,14 @@ html:has(.modal-backdrop,.confirm-backdrop,.rm-overlay) .scroll-to-top{display:n
 .workspace-back:hover{background:#f1eaf8}
 .workspace-back:focus-visible{outline:3px solid #8465ac;outline-offset:2px}
 @media(max-width:650px){.workspace-back{min-height:36px;padding:0 9px}}
+.signout-overlay{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:18px;background:#17263a80;backdrop-filter:blur(3px)}
+.signout-dialog{box-sizing:border-box;width:min(100%,440px);max-height:90dvh;overflow:auto;background:#fff;color:#193047;border:1px solid #e1d9ec;border-radius:22px;padding:clamp(22px,5vw,32px);box-shadow:0 24px 70px #13243b40}
+.signout-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#f0eaf8;color:#684792;margin-bottom:18px}
+.signout-dialog h2{font-size:25px;letter-spacing:-.04em;line-height:1.2;margin:7px 0 10px;color:#193047}
+.signout-dialog p{font:400 15px/1.6 system-ui,sans-serif;color:#526477;margin:0 0 20px}
+.signout-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.signout-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid #d7dce5;border-radius:10px;background:#fff;color:#304963;font:650 14px/1.2 system-ui,sans-serif;cursor:pointer}
+.signout-actions button:last-child{background:#243a59;color:white;border-color:#243a59}
+.signout-actions button:focus-visible{outline:3px solid #8465ac;outline-offset:3px}
+.signout-dialog .signout-error{color:#a33b30}
+@media(max-width:480px){.signout-actions{display:grid;grid-template-columns:1fr}.signout-dialog{border-radius:18px}}

@@ -215,10 +215,53 @@ function PortalBottomNavigation({ items }) {
   }))}/>;
 }
 
-async function confirmSignOut() {
-  if (!window.confirm('Are you sure you want to log out? Unsaved changes may be lost.')) return;
-  const {error}=await supabase.auth.signOut();
-  if(error) window.alert('Could not log out. Please try again.');
+function confirmSignOut() {
+  window.dispatchEvent(new CustomEvent('request-sign-out'));
+}
+
+function SignOutConfirmation() {
+  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const dialog=useRef(null),previousFocus=useRef(null);
+  useEffect(()=>{
+    const request=()=>{previousFocus.current=document.activeElement;setError('');setOpen(true);};
+    window.addEventListener('request-sign-out',request);
+    return()=>window.removeEventListener('request-sign-out',request);
+  },[]);
+  useEffect(()=>{
+    if(!open)return;
+    const el=dialog.current;
+    el?.querySelector('button')?.focus();
+    const oldOverflow=document.documentElement.style.overflow;
+    document.documentElement.style.overflow='hidden';
+    function key(event){
+      if(event.key==='Escape'&&!busy){setOpen(false);return;}
+      if(event.key==='Tab'&&el){
+        const buttons=[...el.querySelectorAll('button:not(:disabled)')];
+        if(!buttons.length)return;
+        if(event.shiftKey&&document.activeElement===buttons[0]){event.preventDefault();buttons.at(-1).focus();}
+        else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();buttons[0].focus();}
+      }
+    }
+    document.addEventListener('keydown',key);
+    return()=>{document.removeEventListener('keydown',key);document.documentElement.style.overflow=oldOverflow;previousFocus.current?.focus?.();};
+  },[open,busy]);
+  async function signOut(){
+    setBusy(true);setError('');
+    try{const result=await supabase.auth.signOut();if(result.error)throw result.error;setOpen(false);}
+    catch{setError('Could not log out. Please try again.');}
+    finally{setBusy(false);}
+  }
+  if(!open)return null;
+  return <div className="signout-overlay" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setOpen(false);}}>
+    <section ref={dialog} className="signout-dialog" role="dialog" aria-modal="true" aria-labelledby="signout-title" aria-describedby="signout-description">
+      <div className="signout-icon"><LogOut size={23}/></div>
+      <span className="eyebrow">ACCOUNT SESSION</span>
+      <h2 id="signout-title">Log out of your account?</h2>
+      <p id="signout-description">You can sign in again at any time. Please save any changes you want to keep before logging out.</p>
+      {error&&<p className="signout-error" role="alert">{error}</p>}
+      <div className="signout-actions"><button type="button" disabled={busy} onClick={()=>setOpen(false)}>Stay signed in</button><button type="button" disabled={busy} onClick={signOut}><LogOut size={16}/>{busy?'Logging out…':'Log out'}</button></div>
+    </section>
+  </div>;
 }
 
 function ScrollNavigation() {
@@ -1733,7 +1776,7 @@ function App() {
   if (roommateView && authChecking) return <AuthLoadingScreen onContinue={() => setAuthChecking(false)}/>;
   if (roommateView) return <RoommateFinder client={supabase} auth={auth} isAdmin={isPlatformAdmin} onBack={() => window.location.assign(window.location.pathname)} onSignIn={() => window.location.assign(window.location.pathname + '?portal=account&returnTo=roommates' + (new URLSearchParams(window.location.search).get('action') === 'advertise' ? '&action=advertise' : ''))}/>;
   if (authChecking && (portal === 'account' || portal === 'admin' || portal === 'review')) return <AuthLoadingScreen onContinue={() => setAuthChecking(false)}/>;
-  if(mfaChallenge)return <MfaVerificationGate onVerify={async code=>{const {error}=await supabase.auth.mfa.verify({...mfaChallenge,code});if(error)return error.message;setMfaChallenge(null);return '';}} onSignOut={()=>supabase.auth.signOut()}/>;
+  if(mfaChallenge)return <MfaVerificationGate onVerify={async code=>{const {error}=await supabase.auth.mfa.verify({...mfaChallenge,code});if(error)return error.message;setMfaChallenge(null);return '';}} onSignOut={confirmSignOut}/>;
   if (portal === 'admin' && auth && (!adminChecked || (!isPlatformAdmin && !platformPermissions.length && !isPlatformReviewer))) return <AdminAccessScreen checking={!adminChecked} onSignOut={confirmSignOut}/>;
   if (portal === 'review' && auth && (!adminChecked || !isPlatformReviewer)) return <AdminAccessScreen checking={!adminChecked} onSignOut={confirmSignOut}/>;
 
@@ -3876,6 +3919,6 @@ function ScrollMotion() {
   return null;
 }
 
-createRoot(document.getElementById('root')).render(<><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><ScrollNavigation/><ScrollMotion/><ViewportLayout/><SelectPicker/></>);
+createRoot(document.getElementById('root')).render(<><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><SignOutConfirmation/><ScrollNavigation/><ScrollMotion/><ViewportLayout/><SelectPicker/></>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load',()=>navigator.serviceWorker.register('/workspace-sw.js').catch(()=>{}));
