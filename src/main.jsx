@@ -2898,14 +2898,14 @@ function BillingAccountPage({client,auth,role,properties=[]}) {
     setBusy(true);setMessage('');
     const {data,error}=await client.rpc('quote_my_subscription',{p_code:code,p_annual:annual});
     setBusy(false);
-    if(error){setMessage(error.message);return;}
+    if(error){setMessage(error.message==='Landlord profile required'?'A landlord or property developer role is required. Request that role from your account settings before upgrading.':error.message);return;}
     setQuote({code,annual,amount:data});
   }
   async function submitOrder(code,propertyId=null,annual=false){
     setQuote(null);setBusy(true);setMessage('');
     const {data,error}=annual?await client.rpc('request_landlord_annual_plan',{p_code:code}):await client.rpc('request_commercial_order',{p_code:code,p_property:propertyId,p_agreement:null});
-    if(error){setBusy(false);setMessage(error.message);return;}
-    const billingUrl=import.meta.env.VITE_BILLING_API_URL;
+    if(error){setBusy(false);setMessage(error.message==='Landlord profile required'?'A landlord or property developer role is required. Request that role from your account settings before upgrading.':error.message);return;}
+    const billingUrl=import.meta.env.VITE_BILLING_API_URL||import.meta.env.VITE_DOCUMENT_API_URL;
     if(billingUrl){
       try {
         const {data:{session}}=await client.auth.getSession();
@@ -2917,7 +2917,7 @@ function BillingAccountPage({client,auth,role,properties=[]}) {
         if(response.ok&&result.authorization_url){window.location.assign(result.authorization_url);return;}
         setMessage(result.error||'Paystack checkout is not available yet.');
       } catch {setMessage('Paystack checkout service is unavailable. Your request remains saved for admin review.');}
-    } else setMessage('Request recorded. Paystack is disabled. An administrator can review the request and payment setup.');
+    } else setMessage('Checkout is not configured. Ask the administrator to connect the payment service. Your request remains saved.');
     setBusy(false);await load();
   }
   const canAgent=role==='agent', canLandlord=['landlord','property_developer'].includes(role);
