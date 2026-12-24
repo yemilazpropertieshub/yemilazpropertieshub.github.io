@@ -312,6 +312,14 @@
     {
       "file": "20270115_account_review_activity.sql",
       "sha256": "c3d522c34b38e50ce629846d09212b8df34d9fc536efe150630c60f92591ae4b"
+    },
+    {
+      "file": "20270116_subscription_renewals.sql",
+      "sha256": "86bfcb3037f2f0e62289dea5ccd19d8b97a0adb7132a6d0982e411d7c722e3e5"
+    },
+    {
+      "file": "20270117_subscription_quotes.sql",
+      "sha256": "c23d77d497d51220cf3619790c82e3d0402b28c0ecdf6414ccb05e492656bb85"
     }
   ]
 }

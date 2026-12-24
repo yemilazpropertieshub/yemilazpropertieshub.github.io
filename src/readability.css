@@ -154,3 +154,7 @@ body:has(.app-shell .bottom-navigation){
 .current-plan-banner div span{font-size:13px;color:#526477}
 .current-plan-banner button{display:flex;align-items:center;gap:8px}
 @media(max-width:600px){.current-plan-banner{flex-wrap:wrap;padding:12px}.current-plan-banner button{width:100%;justify-content:center}}
+
+.plan-comparison-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.plan-comparison-grid article,.subscription-usage>div{border:1px solid #ded5e9;border-radius:12px;padding:14px;background:#faf8fc;display:grid;gap:6px}
+.subscription-usage{display:grid;gap:12px}.subscription-usage progress{width:100%;accent-color:#7553a0}

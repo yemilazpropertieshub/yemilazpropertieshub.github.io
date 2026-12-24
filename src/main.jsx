@@ -2856,8 +2856,33 @@ function CurrentPlanBanner({client,role}) {
  </section>;
 }
 
+function SubscriptionUsage({client,role,plan}) {
+ const [usage,setUsage]=useState(null);
+ useEffect(()=>{if(!client||!['landlord','property_developer'].includes(role))return;let active=true;
+  client.auth.getUser().then(async ({data})=>{if(!data.user)return;const id=data.user.id;
+   const counts=await Promise.all(['properties','tenants','staff'].map(table=>client.from(table).select('id',{count:'exact',head:true}).eq('owner_id',id)));
+   if(active)setUsage(counts.every(c=>!c.error)?counts.map(c=>c.count):false);
+  });return()=>{active=false;};
+ },[client,role]);
+ if(!['landlord','property_developer'].includes(role))return null;
+ return <section className="panel subscription-usage"><h2>Plan usage</h2>
+  {usage===false?<p>Usage unavailable.</p>:!usage?<p>Loading usage…</p>:['Properties','Tenants','Staff'].map((name,i)=>{
+   const limit=plan?.[['property_limit','tenant_limit','staff_limit'][i]];
+   return <div key={name}><b>{name}</b><span>{usage[i]} / {limit??'Unlimited'}</span>{limit!=null&&<><progress max={Math.max(1,limit)} value={usage[i]}/>{usage[i]>=limit*0.8&&<small>{usage[i]>=limit?'Limit reached. Review available upgrades.':'Approaching your plan limit.'}</small>}</>}</div>;
+  })}</section>;
+}
+function printPlanReceipt(order,product,email) {
+ const receipt=document.createElement('iframe');receipt.title='Payment receipt';receipt.style.cssText='position:fixed;width:0;height:0;border:0';
+ document.body.appendChild(receipt);const doc=receipt.contentDocument;
+ const title=doc.createElement('h1');title.textContent='Yemilaz Properties · Payment receipt';doc.body.appendChild(title);
+ for(const value of ['Receipt: '+order.id,'Account: '+email,'Plan: '+(product?.label||order.product_code),'Amount: ₦'+(order.amount_kobo/100).toLocaleString('en-NG'),'Paid: '+(order.paid_at?new Date(order.paid_at).toLocaleDateString('en-NG'):'Recorded'),'Reference: '+(order.provider_reference||'Manual confirmation')]){
+  const p=doc.createElement('p');p.textContent=value;doc.body.appendChild(p);
+ }
+ receipt.contentWindow.focus();receipt.contentWindow.print();setTimeout(()=>receipt.remove(),60000);
+}
+
 function BillingAccountPage({client,auth,role,properties=[]}) {
-  const [products,setProducts]=useState([]),[orders,setOrders]=useState([]),[entitlements,setEntitlements]=useState([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const [products,setProducts]=useState([]),[orders,setOrders]=useState([]),[entitlements,setEntitlements]=useState([]),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[currentPlan,setCurrentPlan]=useState(null),[quote,setQuote]=useState(null);
   async function load(){
     const [p,o,e]=await Promise.all([
       client.from('commercial_products').select('*').eq('enabled',true),
@@ -2867,9 +2892,17 @@ function BillingAccountPage({client,auth,role,properties=[]}) {
     if(p.error||o.error||e.error){setMessage('Billing is being prepared. Ask an administrator to apply the billing setup.');return;}
     setProducts(p.data||[]);setOrders(o.data||[]);setEntitlements(e.data||[]);
   }
-  useEffect(()=>{load();},[client,auth.id]);
+  useEffect(()=>{load();if(['landlord','property_developer'].includes(role))client.rpc('my_landlord_plan').then(({data})=>setCurrentPlan(data));},[client,auth.id,role]);
   async function request(code,propertyId=null,annual=false){
+    if(propertyId) return submitOrder(code,propertyId,annual);
     setBusy(true);setMessage('');
+    const {data,error}=await client.rpc('quote_my_subscription',{p_code:code,p_annual:annual});
+    setBusy(false);
+    if(error){setMessage(error.message);return;}
+    setQuote({code,annual,amount:data});
+  }
+  async function submitOrder(code,propertyId=null,annual=false){
+    setQuote(null);setBusy(true);setMessage('');
     const {data,error}=annual?await client.rpc('request_landlord_annual_plan',{p_code:code}):await client.rpc('request_commercial_order',{p_code:code,p_property:propertyId,p_agreement:null});
     if(error){setBusy(false);setMessage(error.message);return;}
     const billingUrl=import.meta.env.VITE_BILLING_API_URL;
@@ -2893,10 +2926,13 @@ function BillingAccountPage({client,auth,role,properties=[]}) {
     <span className="eyebrow">YEMILAZ PROPERTIES</span><h1>Plans &amp; billing</h1>
     <p>Review available plans and your billing history. Checkout availability depends on the configured payment environment.</p>
     {message&&<p role="status">{message}</p>}
-    {entitlements.length>0&&<section className="panel"><h2>Active plans</h2>{entitlements.map(e=><p key={e.product_code}>{products.find(p=>p.code===e.product_code)?.label||e.product_code} · active until {e.expires_at?new Date(e.expires_at).toLocaleDateString():'review renewal date'}</p>)}</section>}
-    <div className="commercial-product-grid">{products.filter(p=>p.kind==='subscription').filter(p=>p.code==='agent_premium'?canAgent:['landlord_pro','landlord_free','landlord_enterprise'].includes(p.code)?canLandlord:true).map(p=><article className="panel" key={p.code}><h2>{p.label}</h2><strong>{p.amount_kobo===0?'Free':currency(p.amount_kobo/100)+' / month'}</strong><ul className="plan-features">{(p.plan_features||[]).map((feature,i)=><li key={i}>{feature}</li>)}</ul>{p.amount_kobo>0&&<button disabled={busy} className="primary-button" onClick={()=>request(p.code)}>Request this plan</button>}{p.annual_amount_kobo>0&&['landlord_pro','landlord_enterprise'].includes(p.code)&&<button className="secondary-button" disabled={busy} onClick={()=>request(p.code,null,true)}>Annual · {currency(p.annual_amount_kobo/100)}</button>}</article>)}</div>
+    {quote&&<section className="panel" aria-label="Confirm subscription"><h2>Confirm subscription</h2><p>{products.find(p=>p.code===quote.code)?.label} · {currency(quote.amount/100)} / {quote.annual?'year':'month'}</p><p>Payment is required before your plan is activated.</p><button className="primary-button" disabled={busy} onClick={()=>submitOrder(quote.code,null,quote.annual)}>Continue to checkout</button> <button className="secondary-button" onClick={()=>setQuote(null)}>Cancel</button></section>}
+    <SubscriptionUsage client={client} role={role} plan={currentPlan}/>
+    <section className="panel plan-comparison"><h2>Compare plans</h2><div className="plan-comparison-grid">{products.filter(p=>p.kind==='subscription'&&((canLandlord&&p.code.startsWith('landlord_'))||(canAgent&&p.code.startsWith('agent_')))).map(p=><article key={p.code}><h3>{p.label}</h3><strong>{p.amount_kobo?currency(p.amount_kobo/100)+' / month':'Free'}</strong><p>{(p.plan_features||[]).join(' · ')||'Features not listed'}</p>{p.code!=='agent_premium'&&<small>Properties {p.property_limit??'Unlimited'} · Tenants {p.tenant_limit??'Unlimited'} · Staff {p.staff_limit??'Unlimited'}</small>}</article>)}</div></section>
+    {entitlements.length>0&&<section className="panel"><h2>Active plans</h2>{entitlements.map(e=><p key={e.product_code}>{products.find(p=>p.code===e.product_code)?.label||e.product_code} · active until {e.expires_at?new Date(e.expires_at).toLocaleDateString():'review renewal date'} {e.expires_at&&' · '+Math.max(0,Math.ceil((new Date(e.expires_at)-Date.now())/86400000))+' days remaining'}</p>)}</section>}
+    <div className="commercial-product-grid">{products.filter(p=>p.kind==='subscription').filter(p=>p.code==='agent_premium'?canAgent:['landlord_pro','landlord_free','landlord_enterprise'].includes(p.code)?canLandlord:true).map(p=><article className="panel" key={p.code}><h2>{p.label}</h2><strong>{p.amount_kobo===0?'Free':currency(p.amount_kobo/100)+' / month'}</strong><ul className="plan-features">{(p.plan_features||[]).map((feature,i)=><li key={i}>{feature}</li>)}</ul>{p.amount_kobo>0&&<button disabled={busy} className="primary-button" onClick={()=>request(p.code)}>{entitlements.some(e=>e.product_code===p.code)?'Renew plan':'Upgrade / subscribe'}</button>}{p.annual_amount_kobo>0&&['landlord_pro','landlord_enterprise'].includes(p.code)&&<button className="secondary-button" disabled={busy} onClick={()=>request(p.code,null,true)}>Annual · {currency(p.annual_amount_kobo/100)}</button>}</article>)}</div>
     {canLandlord&&properties.filter(p=>p.status==='available'&&p.is_advertised).length>0&&<section className="panel"><h2>Promote a property</h2>{properties.filter(p=>p.status==='available'&&p.is_advertised).map(p=><div key={p.id} className="commercial-order-row"><span>{p.name}</span>{products.filter(x=>x.kind==='promotion').map(x=><button disabled={busy} className="secondary-button" key={x.code} onClick={()=>request(x.code,p.id)}>{x.label} · {currency(x.amount_kobo/100)}</button>)}</div>)}</section>}
-    <section className="panel"><h2>Orders and requests</h2>{orders.length?orders.map(o=><div className="commercial-order-row" key={o.id}><span>{products.find(p=>p.code===o.product_code)?.label||o.product_code} · {currency(o.amount_kobo/100)} · {o.status}</span><small>{new Date(o.created_at).toLocaleDateString()}</small></div>):<p>No billing activity yet.</p>}</section>
+    <section className="panel"><h2>Orders and requests</h2>{orders.length?orders.map(o=><div className="commercial-order-row" key={o.id}><span>{products.find(p=>p.code===o.product_code)?.label||o.product_code} · {currency(o.amount_kobo/100)} · {o.status}</span><small>{new Date(o.created_at).toLocaleDateString()}</small>{o.status==='paid'&&<button className="secondary-button" onClick={()=>printPlanReceipt(o,products.find(p=>p.code===o.product_code),auth.email)}>Print receipt</button>}</div>):<p>No billing activity yet.</p>}</section>
     <p>Subscriptions and promotions activate only after payment is verified. No card or bank details are collected here.</p>
   </main><PropertyHelpAssistant/></div>;
 }
