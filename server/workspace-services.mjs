@@ -43,16 +43,20 @@ export function installWorkspaceServices(app,{authenticate,billingServiceRequest
   const supplied=Buffer.from(req.get('authorization')||''), expected=Buffer.from('Bearer '+(secret||''));
   if(!secret||secret.length<32||supplied.length!==expected.length||!timingSafeEqual(supplied,expected))return res.sendStatus(401);
   if(!resendApiKey||!sender)return res.status(503).json({error:'Email service is not configured.'});
+  let stage='enqueue';
   try{
    await billingServiceRequest('rpc/enqueue_workspace_reminders',{method:'POST',body:'{}'});
+   stage='claim';
    const jobs=await billingServiceRequest('rpc/claim_workspace_reminders',{method:'POST',body:'{}'});
    let sent=0,failed=0;
    for(const job of jobs||[]){
+    stage='eligibility';
     const eligible=await billingServiceRequest('rpc/reminder_still_eligible',{method:'POST',body:JSON.stringify({p_job:job.id})});
     if(!eligible){
      await billingServiceRequest('scheduled_reminder_jobs?id=eq.'+job.id,{method:'PATCH',body:JSON.stringify({status:'failed',attempts:3,updated_at:new Date().toISOString()})});
      continue;
     }
+    stage='profile lookup';
     const profiles=await billingServiceRequest('landlord_profiles?user_id=eq.'+job.owner_id+'&select=business_name,brand_primary,brand_accent,brand_image_url');
     const appearance=profiles?.[0]||{};
     let ok=false;
@@ -60,11 +64,16 @@ export function installWorkspaceServices(app,{authenticate,billingServiceRequest
      const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+resendApiKey,'Content-Type':'application/json','Idempotency-Key':'reminder-'+job.id},body:JSON.stringify({from:sender,to:[job.recipient],subject:job.subject,html:brandedEmail({title:job.subject,category:'Property reminder',brand:appearance.business_name||'Property management',appearance,paragraphs:[job.body]}),text:job.body})});
      ok=response.ok;
     }catch{}
+    stage='update delivery';
     await billingServiceRequest('scheduled_reminder_jobs?id=eq.'+job.id,{method:'PATCH',body:JSON.stringify({status:ok?'sent':'failed',updated_at:new Date().toISOString()})});
     if(ok)sent++;else failed++;
    }
    res.json({sent,failed});
-  }catch{res.status(500).json({error:'Reminder processing failed.'});}
+  }catch(error){
+   const detail=/^Billing database request failed \([0-9]{3}\)$/.test(error?.message||'')?error.message:'Unexpected processing error';
+   console.error('Reminder worker failed:',stage,detail);
+   res.status(500).json({error:'Reminder processing failed.',stage});
+  }
  });
  app.get('/api/operations/health',async(req,res)=>{
   const token=req.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
