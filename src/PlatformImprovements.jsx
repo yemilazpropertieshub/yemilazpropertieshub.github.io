@@ -71,7 +71,7 @@ export function TrustSnapshot({client}) {
     {error&&<p role="status">{error}</p>}<div className="lead-stages">{metrics.map(m=><div className="trust-count" key={m.metric}><span>{m.metric}</span><b>{m.total}</b></div>)}</div>
   </section>;
 }
-export function SavedSearchUpdates({properties,onApply}) {
+export function SavedSearchUpdates({properties,onApply,onChange}) {
   const [searches,setSearches]=useState(()=>{try{const x=JSON.parse(localStorage.getItem('yemilaz-saved-searches')||'[]');return Array.isArray(x)?x:[]}catch{return []}});
   const [checked,setChecked]=useState(()=>{try{return JSON.parse(localStorage.getItem('yemilaz-search-checks')||'{}')}catch{return {};}});
   const key=s=>JSON.stringify(s.filters);
@@ -81,7 +81,7 @@ export function SavedSearchUpdates({properties,onApply}) {
     setChecked(next);try{localStorage.setItem('yemilaz-search-checks',JSON.stringify(next))}catch{}
   }
   function remove(s) {
-    const next=searches.filter(x=>key(x)!==key(s));setSearches(next);
+    const next=searches.filter(x=>x.savedAt!==s.savedAt || key(x)!==key(s));setSearches(next);onChange?.(next);
     try{localStorage.setItem('yemilaz-saved-searches',JSON.stringify(next))}catch{}
   }
   if(!searches.length)return null;
@@ -90,7 +90,7 @@ export function SavedSearchUpdates({properties,onApply}) {
     {searches.map(s=>{
       const since=checked[key(s)];
       const count=since?properties.filter(p=>match(p,s.filters)&&p.created_at&&new Date(p.created_at)>new Date(since)).length:0;
-      return <article key={key(s)}><b>{s.name}</b><span>{since?count+' new matches since enabled':'Updates off'}</span>
+      return <article key={s.savedAt || key(s)}><b>{s.name}</b><span>{since?count+' new matches since enabled':'Updates off'}</span>
         <div className="rm-actions"><button className="secondary-button" onClick={()=>onApply(s.filters)}>Open search</button>
         <button className="secondary-button" aria-pressed={!!since} onClick={()=>toggle(s)}>{since?'Turn off updates':'Enable updates'}</button>
         <button className="secondary-button" onClick={()=>remove(s)}>Remove</button></div></article>;
