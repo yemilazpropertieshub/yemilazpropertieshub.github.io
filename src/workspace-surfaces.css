@@ -1,0 +1,92 @@
+/* Shared visual system for workspace and participant pages */
+:root {
+  --surface-ink:#172f45;
+  --surface-muted:#526579;
+  --surface-line:#e0e4eb;
+  --surface-accent:#694996;
+  --surface-tint:#f0eaf8;
+  --surface-bg:#f5f6fa;
+}
+.app-shell .main-area,.tenant-workspace-shell,.community-portal-shell,.staff-portal-shell {
+  background:linear-gradient(155deg,#faf9fd 0%,#f3f5f9 45%,#f8f7f5 100%);
+  color:var(--surface-ink);
+}
+.app-shell .sidebar {
+  background:#fff;border-right:1px solid var(--surface-line);
+  box-shadow:4px 0 24px #20344f08;
+}
+.sidebar .nav-label {color:#637286;font-size:11px;letter-spacing:.1em;font-weight:750}
+.sidebar .nav-link {border-radius:11px;min-height:42px;color:#405b76;gap:11px;transition:background .15s,color .15s}
+.sidebar .nav-link:hover {background:#f5f2fa;color:var(--surface-ink)}
+.sidebar .nav-link.selected {background:var(--surface-tint);color:#463265;font-weight:700;box-shadow:inset 3px 0 #7957a4}
+.sidebar .nav-link.selected svg {color:#694996}
+.sidebar .sidebar-bottom {border-top:1px solid var(--surface-line)}
+.main-area > .topbar,.portal-header {background:#fffffff5;border-color:var(--surface-line)}
+.main-area .welcome-row,.portal-content .welcome-row {
+  background:linear-gradient(120deg,#fff 35%,#f1eaf8 100%);
+  border:1px solid #e2d9ee;border-radius:20px;
+}
+.main-area .welcome-row h1,.portal-content h1 {color:var(--surface-ink);letter-spacing:-.04em}
+.main-area .welcome-row p,.portal-content .welcome-row p {color:var(--surface-muted);font-size:15px}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) :is(.panel,.metric-card,.management-panel,.operations-card,.workspace-snapshot,.workspace-action-centre) {
+  border:1px solid var(--surface-line);border-radius:16px;background-color:#fff;
+  box-shadow:0 5px 18px #243a5909;
+}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) :is(h2,h3) {
+  color:var(--surface-ink);letter-spacing:-.025em;
+}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) :is(form label,.form-row label):not(.checkbox-row) {
+  min-width:0;
+}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea) {
+  box-sizing:border-box;min-width:0;border:1px solid #cbd4df;border-radius:9px;
+  background:#fff;color:var(--surface-ink);font-size:15px;min-height:40px;
+}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) :is(input,select,textarea):focus-visible {
+  outline:2px solid #8465ac;outline-offset:2px;
+}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) :is(.primary-button,.secondary-button) {
+  border-radius:10px;min-height:42px;font-weight:650;
+}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) .secondary-button {
+  border:1px solid #d7dce5;background:#fff;color:#304963;
+}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) .secondary-button:hover {background:#f3eff9}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) table th {background:#f4f1f8;color:#4d396d}
+:is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) table td {border-color:#e6e9ef}
+.table-wrap {border-radius:12px}
+@media(max-width:760px) {
+  .sidebar.open {width:min(340px,88vw);background:#fff}
+  .sidebar .nav-link {min-height:45px}
+  .main-area > .topbar {background:#fff;box-shadow:0 4px 18px #20344f0a}
+  .main-area .welcome-row {padding:19px;min-height:0;border-radius:16px}
+  :is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) :is(.panel,.management-panel,.operations-card) {border-radius:13px;min-width:0}
+  :is(.main-area,.portal-content,.tenant-workspace,.stakeholder-portal,.staff-portal,.community-page-main) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea) {font-size:16px;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .sidebar .nav-link {transition:none}
+}
+/* Public browsing surfaces share the same typography and spacing. */
+.public-site .public-hero {background:linear-gradient(120deg,#fff 28%,#f3edf9 100%)}
+.public-site :is(.property-card,.support-grid article,.listing-filters) {
+  border:1px solid var(--surface-line);border-radius:16px;
+  box-shadow:0 5px 18px #20344f0a;
+}
+.public-site :is(h1,h2,h3) {letter-spacing:-.035em;color:var(--surface-ink)}
+.public-site .property-card {overflow:hidden;background:#fff}
+.public-site .property-card .property-info {padding:16px}
+.public-site :is(.listing-filters,.public-support) {background:#faf9fd}
+.public-site .public-nav {background:#fff;border-bottom:1px solid var(--surface-line)}
+/* Keep workspace header actions within the screen on narrow devices. */
+@media(max-width:760px) {
+  .app-shell .main-area > .topbar {
+    height:auto;min-height:56px;display:flex;flex-wrap:wrap;
+    align-items:center;gap:8px;padding:8px 12px;
+  }
+  .app-shell .main-area > .topbar .top-actions {
+    flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;
+  }
+  .app-shell .main-area > .topbar .top-actions > * {max-width:100%}
+  .app-shell .main-area > .topbar .top-divider {display:none}
+  .app-shell .main-area .panel:hover {transform:none}
+}
