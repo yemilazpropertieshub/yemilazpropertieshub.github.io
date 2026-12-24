@@ -116,3 +116,15 @@ html:has(.modal-backdrop,.confirm-backdrop,.rm-overlay) .scroll-to-top{display:n
 .signout-actions button:focus-visible{outline:3px solid #8465ac;outline-offset:3px}
 .signout-dialog .signout-error{color:#a33b30}
 @media(max-width:480px){.signout-actions{display:grid;grid-template-columns:1fr}.signout-dialog{border-radius:18px}}
+.workspace-notice{position:fixed;right:16px;bottom:calc(16px + var(--visible-bottom-height,0px));z-index:2200;max-width:min(380px,90vw);display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid #c7dece;border-radius:12px;background:#f0faf3;color:#23563a;box-shadow:0 8px 24px #20344f20;font:600 14px/1.4 system-ui,sans-serif}
+.workspace-notice button{border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer}
+.security-centre{display:grid;gap:10px}
+.security-centre button{justify-self:start}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #8465ac;outline-offset:2px}
+.workspace-loading{display:grid;gap:12px;padding:20px;border:1px solid #e0e4eb;border-radius:16px;background:#fff}
+.workspace-loading div{height:16px;border-radius:8px;background:linear-gradient(90deg,#f0edf5,#e1d8ed,#f0edf5);background-size:200% 100%;animation:workspace-pulse 1.5s ease infinite}
+.workspace-loading div:nth-child(1){width:42%;height:24px}
+.workspace-loading div:nth-child(3){width:72%}
+.workspace-loading span{color:#526477;font-size:13px}
+@keyframes workspace-pulse{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.workspace-loading div{animation:none}}
