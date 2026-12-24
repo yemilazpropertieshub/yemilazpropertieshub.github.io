@@ -3937,6 +3937,6 @@ function ScrollMotion() {
   return null;
 }
 
-createRoot(document.getElementById('root')).render(<><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><LocalDrafts client={supabase}/><React.Suspense fallback={null}><WorkspaceTools client={supabase}/></React.Suspense><WorkspaceSafety client={supabase}/><SignOutConfirmation/><ScrollNavigation/><ScrollMotion/><ViewportLayout/><SelectPicker/></>);
+createRoot(document.getElementById('root')).render(<><a className="skip-to-content" href="#main-content" onClick={e=>{const main=document.querySelector('main');if(main){e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start'});}}}>Skip to content</a><App/><LocalDrafts client={supabase}/><React.Suspense fallback={null}><WorkspaceTools client={supabase}/></React.Suspense><WorkspaceSafety client={supabase}/><SignOutConfirmation/><ViewportLayout/><SelectPicker/></>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load',()=>navigator.serviceWorker.register('/workspace-sw.js').catch(()=>{}));

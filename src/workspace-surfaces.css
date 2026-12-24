@@ -144,3 +144,16 @@ button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible
 .property-activity small{color:#526477}
 img:not([loading]):not(.brand-symbol):not(.account-photo){content-visibility:auto}
 @media(pointer:coarse){.workspace-tool-launchers button,.workspace-back,.tools-close{min-width:44px;min-height:44px}}
+
+.desktop-tool-launchers{display:flex;gap:6px}
+.mobile-quick-tools{display:none}
+@media(max-width:650px){
+ .desktop-tool-launchers,.scroll-to-top{display:none}
+ .workspace-tool-launchers{left:12px;bottom:calc(12px + var(--visible-bottom-height,0px));}
+ .mobile-quick-tools{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+ .mobile-quick-tools .quick-tool-toggle{display:flex;gap:8px;width:auto;height:auto;min-height:44px;padding:0 14px;background:#49366b;color:#fff;border-color:#49366b;border-radius:14px;font:650 13px system-ui,sans-serif}
+ .quick-tool-menu{display:grid;gap:4px;padding:7px;background:#fff;border:1px solid #ded5eb;border-radius:17px;box-shadow:0 8px 28px #20344f30}
+ .quick-tool-menu button{display:flex;justify-content:flex-start;gap:10px;width:100%;height:auto;min-height:44px;padding:0 12px;border:0;box-shadow:none;font:600 14px system-ui,sans-serif}
+ .quick-tool-menu button:hover{background:#f1eaf8}
+}
+html:has(.signout-overlay,.modal-backdrop,.confirm-backdrop,.rm-overlay) .workspace-tool-launchers{display:none}
