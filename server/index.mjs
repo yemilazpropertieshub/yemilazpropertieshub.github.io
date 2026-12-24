@@ -284,11 +284,11 @@ app.post('/api/tenant-packets', async (req, res) => {
           body: JSON.stringify({
             from: sender, to: [recipient.email],
             subject: `${landlord.business_name || 'Yemilaz Properties'} | Your tenancy documents for ${tenant.full_name}`,
-            html: brandedEmail({ title: 'Your tenancy documents', category: 'Tenancy document pack', name: recipient.name,
+            html: brandedEmail({ brand: landlord.business_name || property?.name || 'Property management', title: 'Your tenancy documents', category: 'Tenancy document pack', name: recipient.name,
               paragraphs: [`Your individual tenancy documents for ${property?.name || 'your tenancy'} are attached.`],
               highlight: `Prepared for you as ${recipient.role}. Receipt PDFs cover payments recorded as paid.`,
               note: 'Please contact the property manager if any information needs correction.' }),
-            text: `Hello ${recipient.name || 'there'},\n\n${landlord.business_name || 'Yemilaz Properties'} has prepared your individual tenancy document packet for ${property?.name || 'the tenancy'}. This copy is addressed to you as ${recipient.role}. The attached receipt PDFs list payments recorded as paid.\n\nPlease contact the landlord if anything needs correction.\n\nYemilaz Properties`,
+            text: `Hello ${recipient.name || 'there'},\n\n${landlord.business_name || 'Yemilaz Properties'} has prepared your individual tenancy document packet for ${property?.name || 'the tenancy'}. This copy is addressed to you as ${recipient.role}. The attached receipt PDFs list payments recorded as paid.\n\nPlease contact the landlord if anything needs correction.\n\nPowered by Yemilaz Properties`,
             attachments: [
               { filename: `Yemilaz-${recipient.role}-tenancy-${tenant.id.slice(0, 8)}.pdf`, content: packet.data.toString('base64') },
               ...sharedDocuments.map((document) => ({ filename: document.name.split('/').at(-1), content: document.data.toString('base64') })),
@@ -350,17 +350,19 @@ app.post('/api/profile-invitations', async (req, res) => {
     joinUrl.searchParams.set('join', role);
     joinUrl.searchParams.set('email', person.email);
     const roleLabel = role === 'tenant' ? 'tenant' : role;
+    const invitationProfile = (await supabaseRequest(`landlord_profiles?user_id=eq.${user.id}&select=business_name`, accessToken))?.[0];
+    const invitationBrand = invitationProfile?.business_name || 'Property management';
     const safeName = String(person.full_name || 'there').replace(/[<>"'&]/g, '');
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: sender, to: [person.email],
-        subject: `Your ${roleLabel} profile invitation | Yemilaz Properties`,
-        html: brandedEmail({ title: `Your ${roleLabel} profile invitation`, category: 'Account invitation', name: safeName,
+        subject: `Your ${roleLabel} profile invitation | ${invitationBrand}`,
+        html: brandedEmail({ brand: invitationBrand, title: `Your ${roleLabel} profile invitation`, category: 'Account invitation', name: safeName,
           paragraphs: [`Your property manager has invited you to create a ${roleLabel} profile.`],
           action: { label: 'Create your profile', url: joinUrl.toString() },
           note: 'Confirm your email after signing up. If you did not expect this invitation, contact your property manager.' }),
-        text: `Hello ${safeName},\n\nYour property manager has invited you to create a ${roleLabel} profile on Yemilaz Properties. Use this secure signup link, then confirm your email to activate your account:\n\n${joinUrl.toString()}\n\nUse this invitation only if you expected it. If you have questions, contact your property manager.\n\nYemilaz Properties`,
+        text: `Hello ${safeName},\n\nYour property manager has invited you to create a ${roleLabel} profile with ${invitationBrand}. Use this secure signup link, then confirm your email to activate your account:\n\n${joinUrl.toString()}\n\nUse this invitation only if you expected it. If you have questions, contact your property manager.\n\nPowered by Yemilaz Properties`,
       }),
     });
     const result = await response.json();
@@ -390,6 +392,8 @@ app.post('/api/tenant-assignment-notifications', async (req, res) => {
     const tenantRows = await supabaseRequest(`tenants?id=eq.${tenantId}&owner_id=eq.${user.id}&select=id,owner_id,full_name,email,property_id,agent_id,caretaker_id,lawyer_id`, accessToken);
     const tenant = tenantRows?.[0];
     if (!tenant) return res.status(404).json({ error: 'That tenant is not registered in your property account.' });
+    const teamProfile=(await supabaseRequest(`landlord_profiles?user_id=eq.${user.id}&select=business_name`,accessToken))?.[0];
+    const teamBrand=teamProfile?.business_name || 'Property management';
 
     const staffIds = [...new Set([...previousIds, tenant.agent_id, tenant.caretaker_id, tenant.lawyer_id].filter(Boolean))];
     const staffRows = staffIds.length
@@ -418,12 +422,12 @@ app.post('/api/tenant-assignment-notifications', async (req, res) => {
         method: 'POST', headers: { Authorization: `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: sender, to: [recipient.email],
-          subject: `Property team update for ${tenant.full_name || 'your tenancy'} | Yemilaz Properties`,
-          html: brandedEmail({ title: 'Property team assignment updated', category: 'Team notification', name: recipient.name,
+          subject: `Property team update for ${tenant.full_name || 'your tenancy'} | ${teamBrand}`,
+          html: brandedEmail({ brand:teamBrand, title: 'Property team assignment updated', category: 'Team notification', name: recipient.name,
             paragraphs: [`The team connected to ${tenant.full_name || 'the tenancy'} has been updated.`],
-            highlight: `Current team: ${roleSummary}`, action: { label: 'Open Yemilaz Properties', url: accountUrl.toString() },
+            highlight: `Current team: ${roleSummary}`, action: { label: 'Open property portal', url: accountUrl.toString() },
             note: 'Contact the property owner if you have questions.' }),
-          text: `Hello ${recipient.name || 'there'},\n\nThe property team assignment for ${tenant.full_name || 'this tenancy'} has been updated. Current team: ${roleSummary}.\n\nReview the tenancy details or set up your ${recipient.role} profile here: ${accountUrl.toString()}\n\nIf you have questions, contact the property owner.\n\nYemilaz Properties`,
+          text: `Hello ${recipient.name || 'there'},\n\nThe property team assignment for ${tenant.full_name || 'this tenancy'} has been updated. Current team: ${roleSummary}.\n\nReview the tenancy details or set up your ${recipient.role} profile here: ${accountUrl.toString()}\n\nIf you have questions, contact the property owner.\n\n${teamBrand}\nPowered by Yemilaz Properties`,
         }),
       });
       const result = await response.json();
@@ -497,10 +501,10 @@ app.post('/api/record-document', async (req, res) => {
         const response = await fetch('https://api.resend.com/emails', {
           method: 'POST', headers: { Authorization: `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ from: sender, to: [recipient.email], subject: `${profile.business_name || 'Yemilaz Properties'} | ${documentTitle}`,
-            html: brandedEmail({ title, category: 'Property record update', name: recipient.name,
+            html: brandedEmail({ brand:profile.business_name || property?.name || 'Property management', title, category: 'Property record update', name: recipient.name,
               paragraphs: ['Your PDF copy is attached and is also available in your account’s property documents area.'],
               highlight: summary, note: 'Contact the property manager if any information needs correction.' }),
-            text: `Hello ${recipient.name || 'there'},\n\nAttached is your copy of “${title}”.\n\n${summary}\n\nThis PDF is also available in the property documents area of your account. Contact the property manager if anything needs correction.\n\nYemilaz Properties`, attachments: [{ filename, content: pdf.toString('base64') }] }),
+            text: `Hello ${recipient.name || 'there'},\n\nAttached is your copy of “${title}”.\n\n${summary}\n\nThis PDF is also available in the property documents area of your account. Contact the property manager if anything needs correction.\n\n${profile.business_name || "Property management"}\nPowered by Yemilaz Properties`, attachments: [{ filename, content: pdf.toString('base64') }] }),
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.message || result.error || `Email provider returned ${response.status}`);

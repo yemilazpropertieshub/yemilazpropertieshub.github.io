@@ -3,71 +3,71 @@
   "migrations": [
     {
       "file": "20261101_property_allocation_and_advertising.sql",
-      "sha256": "00aaa843220841c29b77cedd25f90bb55256123f0c0d66d2f0a663009ad6ec45"
+      "sha256": "642c4c6f673e7c0a8128b41145e72878a236deb65e22286a07ec19fbd0a07225"
     },
     {
       "file": "20261102_landlord_profiles_and_tenant_packets.sql",
-      "sha256": "d22bd401313f6691b017499505381cc6a97072487efd9de73e392dcd8ad4048d"
+      "sha256": "e24fe95b1e56e933bcf9159175a9ac8e4b3cf14f0e959e767f5eb57571d6374a"
     },
     {
       "file": "20261103_property_photos_and_pdf_receipts.sql",
-      "sha256": "0896252203a80d051342ca08d5dd125fea4a614d3b8fc7e368668c539e050c72"
+      "sha256": "a63be133d2943020cceb5ca72f681e5034cab94c865ec58239571287ba9677b4"
     },
     {
       "file": "20261104_international_property_locations.sql",
-      "sha256": "179df226ccf96ea4c05d0473ffd4a6c7bcc1a512f82ddf4229794780a97f2c1a"
+      "sha256": "ec764468c1e7706e77c3c27e0b29a4023d15e08dee5ebdf2e08dedb5af73b992"
     },
     {
       "file": "20261105_landlord_branding_templates.sql",
-      "sha256": "98a04ca79385ee291c6a1fe1fd78728b08a5e08d03bdf4565110cf74a13a53d8"
+      "sha256": "8eb7a4a8b24d87aa1551b138b2e91c5c7a708d8c4aaf5a170e4af4cd95413846"
     },
     {
       "file": "20261105_transaction_edit_void.sql",
-      "sha256": "3d6f08b97c3cadf6f7e328048861109f0160215e731921f6885aef5da5a20c98"
+      "sha256": "c0e5e7adfaa5dbd312d384324e9f9a412f5e32fe54ff658b64fa1a4d4eaa44f8"
     },
     {
       "file": "20261106_landlord_invitation_security.sql",
-      "sha256": "e36482bd7696d4a006130d7ba9c4cfb51fefc52b4e8a36b0e2edf20c030a5e6f"
+      "sha256": "55ebdbadc703d9fb474fa0c8d2aa1c0ffdaf27a7bb8d3cf3ce3cf8577532e5a1"
     },
     {
       "file": "20261107_public_property_complaints.sql",
-      "sha256": "d5cca79b6bb457ce82a06bf8fd95ba6181d420123af8ea3682cf597c8a08e950"
+      "sha256": "57ea7bbea4ecdc9b48ebc2778f8800941f62ee99fd22cb8a002e0ca95b332ccc"
     },
     {
       "file": "20261108_listing_and_resolution_workflows.sql",
-      "sha256": "681f58e111cc879dc8bdc735ec3a0d758311934d14f2f569e6b557fb0c8b0f7b"
+      "sha256": "6716bd369b64b2a590f8e63fe9b9c8a61666ded7b8c72cab17e73739bd480af1"
     },
     {
       "file": "20261109_tenant_workspace.sql",
-      "sha256": "4dd3fcb29f84026c593cb04b281f211dd6fa91e53ef8832534cd55137ed1f085"
+      "sha256": "a1674be95efd18aa493d0ac304cde4c194526f413c142007af4251390fe5e0cc"
     },
     {
       "file": "20261110_platform_contact_directory.sql",
-      "sha256": "3b7f9d31db09ea4807ea27bbd72b6b11561978e5347b831cfbc4c48f809a52a8"
+      "sha256": "a0eaa2859da57c2b104dade106917537bc7582cbd0860cb605efe8fd3aa10c06"
     },
     {
       "file": "20261111_property_wanted_requests.sql",
-      "sha256": "26ada3f8dd18353318252b393a6fc7ce6db228f7d34c7e81b2ec06a5c1b36f90"
+      "sha256": "4421f7e961371479b4457c923187bb87ac96aebbc11f824df1691deeccf6af63"
     },
     {
       "file": "20261112_people_account_invitations.sql",
-      "sha256": "cbca82a6c67899eca05fafb8f8e6fc5594fe3e025f0430ad1db05e886f5af4c3"
+      "sha256": "8aefa783383975f4941eba9479327cc322d1292386ad61b99e76753eecd2d09e"
     },
     {
       "file": "20261113_platform_admin_complaint_inbox.sql",
-      "sha256": "475507675e66fc3cf305014be019878e0a89e079622c80359ede9c95b3d4c5af"
+      "sha256": "aee67d91fd1b890c93c83a2a15a90a7a4f1e0e1e02e93c3ec9d92d94589d9890"
     },
     {
       "file": "20261114_fix_tenant_rls_recursion.sql",
-      "sha256": "108b717b781127d3236ad145622920a7f09b77fd2c336eb3240b977955d06f17"
+      "sha256": "75412a751d642f43d18dd4b33254a15b7bc8b61c484d16dd3845aee7d1187ac2"
     },
     {
       "file": "20261115_property_operations_suite.sql",
-      "sha256": "8705a0fe65b366548015f9f272e9f7e0fcdb541ca3e39df14712db972e6218fe"
+      "sha256": "1f3af223d4d943f097d0622e8d214c6e9a5c2faba64a00126b4b7637d3fcd43d"
     },
     {
       "file": "20261116_accountability_and_operations.sql",
-      "sha256": "1ecd1e1567227a8255e1fcab8f731965bd329229974c0c8c631d28419fa5fb31"
+      "sha256": "1e158a0911fc07f0d7c6110a2bcdf7e77a36a07c7f0f029bf888f88c82f7b7aa"
     },
     {
       "file": "20261117_property_communication_roles.sql",
@@ -75,83 +75,83 @@
     },
     {
       "file": "20261118_fix_property_contact_rpc_types.sql",
-      "sha256": "8d76d81151ca9faecf8ca169ee046ff5a6652cff875b165a5008b26f1382ff8c"
+      "sha256": "17aa599ef8c9d506f9238d76d61819bf375290905c953e7b526fbdb3354a5f0b"
     },
     {
       "file": "20261119_property_message_notifications.sql",
-      "sha256": "34a170098dc01b6cb3f8a014f7e64cb3e97f5ae04894dfdbe90666ecc038a1f4"
+      "sha256": "5758ca7fce654358f70a657ed853a8a0f6ee722e76359310b64daab1b609ec2c"
     },
     {
       "file": "20261120_universal_property_categories.sql",
-      "sha256": "0e8888c4123a1b4e4058fdb70ab550df8e2408c54468a273f4c163c0f256d62f"
+      "sha256": "25106ef95bb666fb3865ad83dcea51e66e3e2c423b0211f94e42b8001417e1d4"
     },
     {
       "file": "20261121_property_rules_and_shared_document_library.sql",
-      "sha256": "5312cec068c9ee1cfed41f03aa901f818cdfaefda12f0153e669082d3ec8712f"
+      "sha256": "6faa05e74fad6caae0489e82988dfe262d710b1638c1024ff76bd581b4a14dc3"
     },
     {
       "file": "20261121_service_charge_period_dates.sql",
-      "sha256": "e8933c7477af3df2138fd66fcf3a2930718fc2933cfded7a644df038fb6bbd78"
+      "sha256": "a76928f66472419389f09a52a94185526296822b22e479c5e5f054aca56c2f15"
     },
     {
       "file": "20261121_staff_payment_records.sql",
-      "sha256": "7a41e1e100c0ba168eca15c1e603f342122b0bc58fc0f08830c09741915d369c"
+      "sha256": "24354d00f420ab0df004c49d7dbe95724073d69a10346b2203cf9a6fc4e1002b"
     },
     {
       "file": "20261123_tenant_portal_daily_tools.sql",
-      "sha256": "2ed7930f27e5c902fdcd3a4c2d9890509709ef811e30adbf728674db068b59cc"
+      "sha256": "ffc2e1cb1805ca5f5f4c949736753e1a9cda5a251782358b44d72c374d8a3adf"
     },
     {
       "file": "20261124_account_upgrade_requests.sql",
-      "sha256": "2dbd05070403e6d6aaffdd5aaea305930cce073591c25d763c26d9d2f7e6512b"
+      "sha256": "237e56279c3557d22d853cd73dcaf8f886df9d288b90e615c5d3d2fa84490ed2"
     },
     {
       "file": "20261125_nigeria_market_overview.sql",
-      "sha256": "28b74c26b3fb41fa593371b246c3996545328c9349998cc342e804671600f728"
+      "sha256": "5fd1f74e4a8fbe84834ef2c5c14811af4e58dd955fcb2251888dbc03a33630a3"
     },
     {
       "file": "20261126_platform_staff_permissions.sql",
-      "sha256": "a4fdc21663cf9f16aa5c9a0f1331d0079923a551605f3301d3b95782fa70f8ea"
+      "sha256": "b27e9f3d41e6250f25719624dd4dbccd0b8688df74d3ddff3dcbeb1cdc618d28"
     },
     {
       "file": "20261127_caretaker_operations.sql",
-      "sha256": "8909204789af4f78e943b7c82455105d68883cd0ad402ef9289807243f914c4b"
+      "sha256": "eeaf5d774c77899c39340def83691f1734fcfe61c28b82f24491b217ff121292"
     },
     {
       "file": "20261128_rent_schedule_accounting.sql",
-      "sha256": "bdf44af2236d8bf05cd21923ac30fe89f7e036f3bf9b6fd6850fdbc70b2ae2c3"
+      "sha256": "0642327226e26ea7df4b227c6943f7749a322958b1964ab2d081c6ba3dc8a2e0"
     },
     {
       "file": "20261129_rent_renewal_due_charge.sql",
-      "sha256": "4d34f390f6a310bb3a40f4d8fbd88a1883ede2a13120ca5dcdeb33d384291296"
+      "sha256": "4e6262c38d03411241ed61f3d963686512b66891dbdd7e943be15734d0d59105"
     },
     {
       "file": "20261130_create_rent_charges_when_due.sql",
-      "sha256": "cb7d4f92691ff4800fbefc1cfbfc14f5fd2060b5785af3671b645557814f4bd4"
+      "sha256": "f9e068e4042e9baa5dc4af279ffbd0fe065a6d924c969f368703fb7ac8331db9"
     },
     {
       "file": "20261201_reconcile_initial_rent_receipts.sql",
-      "sha256": "fcce6465e2d2dcacfdfb422841ce3274500ea0fa87f229abe8f1fc069b63e9b5"
+      "sha256": "9c4eded9f5da5567cd26f3d67b18fe4fe5585bbc3cb1600d13b38d1eb64fa629"
     },
     {
       "file": "20261202_tenant_dashboard_expired_renewal_charge.sql",
-      "sha256": "c5e2875999828f6572e506ddb27d0f845716c569bed3a5dea9672827a671ac1b"
+      "sha256": "52b258b7bcccbf0fc3ba3f1ce07d389e1305b3cb554896716794506a706f9b36"
     },
     {
       "file": "20261203_payment_transaction_actions.sql",
-      "sha256": "15d6276d8d0c6fe0165adfbb681fccc77b37f8c4432f08cdbb08c6132266e671"
+      "sha256": "ec0fadb95d95f3051a0d6702a3dc317b32020f43dce2b0011ad3acdc3e734570"
     },
     {
       "file": "20261204_professional_agreement_and_property_rules.sql",
-      "sha256": "2d2c23626f8e8649e187052488708a00c5959abaab8360820b7e9a46f70afb4d"
+      "sha256": "257dbb407d3055a4bfcabe3691fb00780883467861b8e61006baaa13d029f6c6"
     },
     {
       "file": "20261205_extend_lease_on_rent_renewal_payment.sql",
-      "sha256": "ef7f7ef12150f79585c4ce797592c4904d7757826c9226f0988de1590e2c24e6"
+      "sha256": "94760fe4bdc95e8984e018e12709c7dcfb4e3630eeaa7ce32473c7e417fde5e3"
     },
     {
       "file": "20261206_rent_renewal_duration.sql",
-      "sha256": "01a3cc1f2ef6a4573e94103a0c484c26f0c5c79526ccac604fe7c343f1236928"
+      "sha256": "92d5fed5167a076b69889795a16494a8a1a0bb92b92960ee39cfc28d6b5a512b"
     },
     {
       "file": "20261207_tenant_team_assignments_and_notifications.sql",
@@ -159,35 +159,35 @@
     },
     {
       "file": "20261208_profile_standing_levels.sql",
-      "sha256": "13bc7144cef4091c4886db1cbb983aa26b8e79b54296be2cf5ce5b8f464aab6f"
+      "sha256": "e4d91855bad69c4cab6480ec52deed2b052463a27785fb841d392410eb1ace65"
     },
     {
       "file": "20261209_opt_in_public_member_spotlight.sql",
-      "sha256": "8bb84af0912bc30aa5282e1c13a23dc69edd19449c3ed17dfa666ffc21099c8f"
+      "sha256": "73741287d7a1f0921e2553c0d8bd479f5c46c0e5ec309b3deee72c476378ad0a"
     },
     {
       "file": "20261210_public_profile_contact_and_messages.sql",
-      "sha256": "a95be6d71b2ad161c3620e305a4c4c631ac670408d0b066c9c4c3465d3040b98"
+      "sha256": "c5b69572cbdc01576704794ec311795f9a2642e93f85dbafb2ec2ee7a24f98b1"
     },
     {
       "file": "20261211_multi_role_account_portals.sql",
-      "sha256": "e1a58b1553eb07c8e39554178a989c3b63c1198c32c93cf75a15d012d7916a5e"
+      "sha256": "e9ae53831b0980eb8061e4e6e28fbb1b8abf5d3b3bac828d8f601fb00bd5e80e"
     },
     {
       "file": "20261212_account_profile_photos.sql",
-      "sha256": "b203230360dc154f511e007561e20866ce5344fbeee795712ecb8c98735b48cd"
+      "sha256": "aaa475a807c35fc339e6946a86b8571422c22ae0dbd2acb7e1cb0f82a11b5075"
     },
     {
       "file": "20261213_spotlight_profile_photos.sql",
-      "sha256": "4366c91d6a394dd89aeb9d1e1028f5bf7216b24c502ec7f8e5e2520df8b0d027"
+      "sha256": "90a3b84c6025fb022b473e376b07608023458bd9d96564f2badf968b12b4e8ea"
     },
     {
       "file": "20261214_member_profile_and_identity_status.sql",
-      "sha256": "4f4000b63f8e8d7625b2ad30ed8c40e0820fa9b7b031c846929f294241c1b49a"
+      "sha256": "186d8b330118bba03450f2993ff01de4e32ede14a54eb1305856a17bf9432d90"
     },
     {
       "file": "20261215_release_reconciliation_moveout_identity_delivery.sql",
-      "sha256": "9505821eb8ac94b9f92076312a33ad7e9747996c23bfcc37675d0dae8c09219e"
+      "sha256": "7e1547f593f608098ed7e678b57a5da31c165b33a42c8445a4569f201d85b256"
     },
     {
       "file": "20261216_roommate_finder.sql",
@@ -195,15 +195,15 @@
     },
     {
       "file": "20261217_wanted_request_operations.sql",
-      "sha256": "fe05d889bce11136cd976e24225833499bf28e5db3d21f2bcaeb0ce7dcf210ac"
+      "sha256": "1d9b94b079ef51474c2f947b88d7451d509685ed2d83c0a2690795d67ee5191f"
     },
     {
       "file": "20261218_roommate_discovery_tools.sql",
-      "sha256": "adc0b9b0d653ac05e7ed6520149bc60ef1a0bda2cd9024d440bdb0e557de42a5"
+      "sha256": "53109516799809dd144eb94c7006d75749fb7184a1618cf069cba664d22449b0"
     },
     {
       "file": "20261219_roommate_moderation.sql",
-      "sha256": "7b076503dd7fdfe3682da8145b7b810cba952c82d8065d7e52371c2845ef1ea4"
+      "sha256": "f975805926883952202f22b609036b9656f0da8bc1f44454606dacdacf194b0f"
     },
     {
       "file": "20261220_lead_followups_and_room_notifications.sql",
@@ -211,15 +211,15 @@
     },
     {
       "file": "20261221_platform_trust_snapshot.sql",
-      "sha256": "7beb79ddd6aa7f8835b996926bd3129a9d8f9018f59f42d8020585aa6f6771b5"
+      "sha256": "b6d5a79463fddbbe78b6756a33fc2b01f2893c150c976c1d13f87dea17f74573"
     },
     {
       "file": "20261222_property_journeys.sql",
-      "sha256": "89c0e647b2ab4d06511ecac4cd1a6cb60ef8270528f8a8d6f1572bbd54ac82f4"
+      "sha256": "0360ffee3ce2f7d43eedd0c366d0e4d4b825d6c5ff93f5a39dd377cdbc24ebe1"
     },
     {
       "file": "20261223_short_stay_calendar.sql",
-      "sha256": "3d87b4f72b1519ddebb67dea587219b12b3f2a29be6a6eb0c8ce0975521a2e5e"
+      "sha256": "17bab23abcc60b28a4443611cba4886baf54dfcbfa21c8e41023cc426233e181"
     },
     {
       "file": "20261224_property_search_alerts.sql",
@@ -228,6 +228,14 @@
     {
       "file": "20261225_commercial_billing.sql",
       "sha256": "5123a43f17f3c7a6b660f94ae9cd03a76500a65ae331d9dba05e9f64a995468f"
+    },
+    {
+      "file": "20261226_landlord_document_templates.sql",
+      "sha256": "695b59a0cdd47452981dc5a3184e75febdfc29cc9b9807c594a36fddec98dbce"
+    },
+    {
+      "file": "20261227_linked_property_brand.sql",
+      "sha256": "e0180bed385ad2a2231a1deffd2aec6ec8274ef936ca19aee68ca88b755f9cde"
     }
   ]
 }

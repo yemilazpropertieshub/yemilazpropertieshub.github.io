@@ -86,7 +86,7 @@ function renderDocument({ brand = 'Yemilaz Properties', title, subtitle = '', re
   if (ops.length) pages.push(ops);
   pages.forEach((page, index) => {
     page.push(line(42, 754, 570, 754));
-    page.push(textAt(42, 772, `${ascii(brand).slice(0, 60)}  |  Private tenancy record  |  Generated ${cleanDate()}`, 'F1', 8, '0.30 0.37 0.49'));
+    page.push(textAt(42, 772, `${ascii(brand).slice(0, 45)}  |  Powered by Yemilaz Properties`, 'F1', 8, '0.30 0.37 0.49'));
     page.push(textAt(522, 772, `${index + 1} / ${pages.length}`, 'F2', 8, '0.396 0.271 0.545'));
   });
   const objects = []; const add = (value) => { objects.push(value); return objects.length; };

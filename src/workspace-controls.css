@@ -76,3 +76,10 @@ select:not([multiple]):focus-visible {outline:2px solid #9675b6;outline-offset:2
   .public-site .public-footer .brand-lockup .yemilaz-wordmark,
   .app-shell .site-footer .brand-lockup .yemilaz-wordmark {width:132px}
 }
+.linked-portal-footer {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:8px 16px;padding:18px clamp(16px,4vw,48px);
+  background:#fff;border-top:1px solid #e5dfd1;color:#526477;
+}
+.linked-portal-footer b {color:#142f43;font-size:14px}
+.linked-portal-footer span {color:#7553a0;font-size:12px}
