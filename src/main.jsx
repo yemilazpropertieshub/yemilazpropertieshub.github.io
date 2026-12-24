@@ -28,7 +28,7 @@ import PropertyDecisionTools, { IntendedUseFilter, StayAvailability } from './Pr
 import { cityOptions, intendedUses, nigeriaStates, propertyTypeGroups, propertyTypeOptions, sameCity, sameState, matchesPropertyType, matchesIntendedUse } from './propertyCatalog';
 
 const supabase = import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
-  ? createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY)
+  ? createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
 const currency = (value) => `₦${Number(value || 0).toLocaleString('en-NG')}`;
 const DEFAULT_AGREEMENT_TERMS = `1. Rent and other agreed charges must be paid in the amount, currency, manner and by the due dates stated in the signed agreement. The landlord or authorized manager should provide a receipt or written acknowledgement for each payment received. Any change to the amount or payment schedule must be recorded in writing and handled in accordance with applicable law.\n\n2. Any security deposit must be recorded separately from rent, with its amount, permitted purpose, custody and return or deduction terms stated in the signed agreement. Any deduction at the end of the tenancy should be itemized and supported by a reasonable explanation, subject to applicable law.\n\n3. The property may be used only for the purpose and by the occupants or activities permitted in the signed agreement. The tenant must not assign, sublet, share possession, or materially change the use of the premises without any approval required by the agreement and applicable law.\n\n4. Each party is responsible for the repairs, maintenance, services and costs assigned to them by the signed agreement and applicable law. The tenant should take reasonable care of the premises and promptly report damage, defects, leaks, safety hazards or other issues that may worsen or cause harm.\n\n5. Alterations, installations or structural work require the written approval specified in the signed agreement and any permits required by law. The tenant must not interfere with utility meters, safety systems, fixtures or shared services.\n\n6. The landlord or authorized representative may access the premises for a lawful purpose, including inspection, repair or an emergency, subject to the notice, consent and access requirements in the signed agreement and applicable law.\n\n7. Renewal, rent review, notices, breach, termination, possession and handover are governed by the signed agreement and applicable law. No notice or record in this template alone authorizes a lockout, utility disconnection, seizure of belongings or eviction without the legally required process. At handover, the parties should record the condition of the property, return of keys and any outstanding account.\n\n8. These are general template terms for discussion and completion by the parties. The signed agreement, any completed schedules and applicable law govern the parties’ rights. Obtain review from a qualified local property lawyer before use; adapt the terms to the property, transaction, location and parties.`;
@@ -1777,8 +1777,21 @@ function App() {
     setToast(`Switched to your ${portalRoleLabels[role] || role} profile.`);
   }
 
+  // Restore a returning session only on the unqualified website entry point.
+  // Explicit public and account links retain their intended destination.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!auth || authChecking || !adminChecked || url.search || url.hash) return;
+    if (!accountPortals.length && !isPlatformAdmin && !platformPermissions.length && !isPlatformReviewer) return;
+    const staffAccess = isPlatformAdmin || platformPermissions.length > 0 || isPlatformReviewer;
+    url.searchParams.set('portal', staffAccess ? 'admin' : 'account');
+    window.location.replace(url.toString());
+  }, [auth, authChecking, adminChecked, accountPortals, isPlatformAdmin, platformPermissions, isPlatformReviewer]);
+
   const requestedPortal = new URLSearchParams(window.location.search).get('portal');
   const portal = requestedPortal;
+  const restoringWorkspace = !portal && !window.location.search && !window.location.hash && (authChecking || (auth && (!adminChecked || !accountPortals.length)));
+
   const adminNavigationLinks = [
     ...(isPlatformAdmin ? [['Platform staff', Users], ['Contact directory', Users], ['Landlord access', KeyRound], ['Complaints', CircleHelp], ['Profile standing', ShieldCheck], ['Commercial billing', Wallet], ['Service health', ShieldCheck]] : platformPermissions.includes('complaints_read') ? [['Complaints', CircleHelp]] : []),
     ...(isPlatformAdmin || platformPermissions.includes('wanted_requests_manage') ? [['Property request inbox', FileText]] : []),
@@ -1790,6 +1803,7 @@ function App() {
     if (portal !== 'admin' && isPlatformAdmin && !adminLandlordMode && page === 'Overview') setPage('Platform overview');
   }, [portal, isPlatformAdmin, adminLandlordMode, page]);
   const roommateView = new URLSearchParams(window.location.search).get('view') === 'roommates' || (portal === 'account' && new URLSearchParams(window.location.search).get('section') === 'roommates');
+  if (restoringWorkspace) return <AuthLoadingScreen onContinue={()=>window.location.replace(window.location.pathname+'?home=1')}/>;
   if (roommateView && authChecking) return <AuthLoadingScreen onContinue={() => setAuthChecking(false)}/>;
   if (roommateView) return <RoommateFinder client={supabase} auth={auth} isAdmin={isPlatformAdmin} onBack={() => window.location.assign(window.location.pathname)} onSignIn={() => window.location.assign(window.location.pathname + '?portal=account&returnTo=roommates' + (new URLSearchParams(window.location.search).get('action') === 'advertise' ? '&action=advertise' : ''))}/>;
   if (authChecking && (portal === 'account' || portal === 'admin' || portal === 'review')) return <AuthLoadingScreen onContinue={() => setAuthChecking(false)}/>;
@@ -1797,6 +1811,7 @@ function App() {
   if (portal === 'admin' && auth && (!adminChecked || (!isPlatformAdmin && !platformPermissions.length && !isPlatformReviewer))) return <AdminAccessScreen checking={!adminChecked} onSignOut={confirmSignOut}/>;
   if (portal === 'review' && auth && (!adminChecked || !isPlatformReviewer)) return <AdminAccessScreen checking={!adminChecked} onSignOut={confirmSignOut}/>;
 
+  if (new URLSearchParams(window.location.search).get('home') === '1') return <div className="brand-site theme-jade"><PropertyHelpAssistant/><PublicLanding domainBrand={domainBrand} properties={publicListings} listingLoad={publicListingLoad} onRetry={()=>setPublicListingRefresh(n=>n+1)} onSignIn={()=>window.location.assign(window.location.pathname+'?portal=account')} onComplaint={()=>setShowComplaintRoom(true)}/></div>;
   if (!auth) return <div className="brand-site theme-jade"><BrandWatermark logo="horizon"/><PropertyHelpAssistant/>
     {portal === 'admin' || portal === 'account'
       ? <LoginPortal audience="account" onSubmit={(event) => login(event, false)} onForgotPassword={requestPasswordReset} signing={signing} onRegister={(role) => { setAuthRegistrationRole(role); setAuthModal(true); }}/>
