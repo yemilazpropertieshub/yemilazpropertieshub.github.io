@@ -16,7 +16,7 @@ export const nigerianCities = [
   'Bauchi', 'Benin City', 'Birnin Kebbi', 'Calabar', 'Damaturu', 'Dutse', 'Ebute Metta',
   'Enugu', 'Gombe', 'Gusau', 'Ibadan', 'Ife', 'Ikeja', 'Ilorin', 'Jalingo', 'Jos',
   'Kaduna', 'Kano', 'Katsina', 'Lagos', 'Lafia', 'Lokoja', 'Maiduguri', 'Makurdi',
-  'Minna', 'Osogbo', 'Owerri', 'Port Harcourt', 'Sokoto', 'Umuahia', 'Uyo',
+  'Minna', 'Osogbo', 'Owerri', 'Oyo', 'Oyo Town', 'Port Harcourt', 'Sokoto', 'Umuahia', 'Uyo',
   'Yenagoa', 'Yola', 'Zaria',
 ];
 
