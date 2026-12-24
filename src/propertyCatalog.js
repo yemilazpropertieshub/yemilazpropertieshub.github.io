@@ -30,6 +30,32 @@ export const cityOptions = (properties = []) => {
 
 export const sameCity = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
+const normalize = value => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+export const sameState = (a,b) => normalize(a).replace(/ state$/, '') === normalize(b).replace(/ state$/, '');
+const commercial = /commercial|shop|retail|office|warehouse|industrial|store|hotel|guesthouse|mixed.use/;
+const residential = /residential|house|apartment|duplex|room|flat|bungalow|short.stay/;
+const land = /land|farm|plot|acre/;
+export function matchesPropertyType(actual, selected) {
+  if (!selected) return true;
+  const a=normalize(actual), s=normalize(selected);
+  if (a===s) return true;
+  if (s==='commercial') return commercial.test(a) && !land.test(a);
+  if (s==='residential') return residential.test(a) && !land.test(a);
+  if (s==='land') return land.test(a);
+  return false;
+}
+export function matchesIntendedUse(property, selected) {
+  if (!selected) return true;
+  const wanted=normalize(selected), recorded=normalize(property.intended_use);
+  if (recorded) return recorded === wanted || recorded.split(/[,;/|]/).some(part=>normalize(part)===wanted);
+  const type=normalize(property.property_type);
+  // A specific type can establish its use. A generic Commercial label cannot.
+  const implied = /^(shop|retail)/.test(type) ? 'retail' : /^office/.test(type) ? 'office' :
+    /warehouse|store \/ warehouse/.test(type) ? 'warehouse / logistics' :
+    /^(house|apartment|duplex|room|residential)/.test(type) && !land.test(type) ? 'residential' : '';
+  return !!implied && implied===wanted;
+}
+
 export const intendedUses = ['Residential','Retail','Office','Warehouse / logistics','Industrial','Hospitality','Agriculture','Mixed use','Other'];
 
 export const nigeriaStates = [
