@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import { Activity, CalendarDays, Smartphone, ShieldCheck } from 'lucide-react';
+import { Activity, CalendarDays, Smartphone, ShieldCheck, Database, Mail, CreditCard, Bell, Users, Server, Clock, RefreshCw } from 'lucide-react';
 
 export function ReminderSettings({client,profile}) {
  const [enabled,setEnabled]=useState(!!profile?.scheduled_email_reminders),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
@@ -31,8 +31,25 @@ export function PlatformHealth({client}) {
   const url=import.meta.env.VITE_DOCUMENT_API_URL;if(!url)throw Error('Document service URL is missing.');
   const {data}=await client.auth.getSession();const response=await fetch(url.replace(/\/$/,'')+'/api/operations/health',{headers:{Authorization:'Bearer '+data.session?.access_token}});if(!response.ok)throw Error('Health check unavailable or access denied.');setResult(await response.json());
  }catch(e){setError(e.message);}finally{setBusy(false);}}
- return <section className="panel upgrade-panel"><span className="eyebrow">PLATFORM OPERATIONS</span><h2><Activity size={20}/> Service health</h2><p>Check the document service, database connectivity and integration configuration.</p><button className="secondary-button" disabled={busy} onClick={check}>{busy?'Checking…':'Run health check'}</button>
- {error&&<p role="alert">{error}</p>}{result&&<dl>{Object.entries(result).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>)}</dl>}</section>;
+ const cards=result?[
+  {label:'Backend service',value:result.backend,good:result.backend==='online',icon:Server},
+  {label:'Database',value:result.database,good:result.database==='reachable',icon:Database},
+  {label:'Email delivery',value:result.emailConfigured===true?'Configured':'Not configured',good:result.emailConfigured===true,icon:Mail},
+  {label:'Paystack',value:result.paystackMode,good:result.paystackMode==='live'||result.paystackMode==='test',icon:CreditCard},
+  {label:'Verified sessions · 24h',value:result.verifiedSessionsLast24h,icon:Users},
+  {label:'Failed reminder jobs',value:result.failedReminderJobs,good:result.failedReminderJobs===0,icon:Bell}
+ ]:[];
+ return <section className="panel upgrade-panel health-panel">
+ <div className="health-heading"><div className="health-mark"><Activity size={24}/></div><div><span className="eyebrow">PLATFORM OPERATIONS</span><h2>Service health</h2></div></div>
+ <p>Monitor service availability and integration settings across your workspace.</p>
+ <button className="secondary-button health-refresh" disabled={busy} onClick={check}><RefreshCw size={16}/>{busy?'Checking…':'Run health check'}</button>
+ {error&&<p role="alert" className="health-error">{error}</p>}
+ {result&&<><div className="health-grid">{cards.map(({label,value,good,icon:Icon})=><article className="health-card" key={label}>
+ <div className="health-card-top"><Icon size={19}/>{typeof good==='boolean'&&<span className={'health-badge '+(good?'ok':'attention')}>{good?'Ready':'Review'}</span>}</div>
+ <span className="health-label">{label}</span><strong>{String(value??'Unknown')}</strong></article>)}</div>
+ <p className="health-time"><Clock size={15}/> Last checked {result.checkedAt?new Date(result.checkedAt).toLocaleString():'Unknown'}</p>
+ <small>Configuration checks do not confirm payment delivery or email receipt.</small></>}
+ </section>;
 }
 
 export function InstallWorkspace(){

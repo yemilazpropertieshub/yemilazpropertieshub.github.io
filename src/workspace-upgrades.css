@@ -14,3 +14,20 @@
 .delivery-summary>div{background:#f4f1f8;border:1px solid #e1dce8;border-radius:10px;padding:12px;display:grid;gap:5px}
 .delivery-summary strong{font-size:22px;color:#20344f}
 .delivery-summary span{font-size:12px;color:#526477}
+
+
+.health-panel{gap:16px;padding:clamp(18px,3vw,32px)}
+.health-heading,.health-card-top,.health-time,.health-refresh{display:flex;align-items:center;gap:12px}
+.health-mark{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px;background:#eee7f7;color:#694794}
+.health-heading h2{margin:3px 0 0}
+.health-refresh{justify-self:start}
+.health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.health-card{min-width:0;border:1px solid #ded8e6;background:#faf8fc;border-radius:14px;padding:16px;display:grid;gap:6px;color:#263d51}
+.health-card-top{justify-content:space-between;color:#694794;margin-bottom:6px}
+.health-label{font-size:.88rem;color:#526477}
+.health-card strong{font-size:1.3rem;text-transform:capitalize;overflow-wrap:anywhere}
+.health-badge{font-size:.72rem;font-weight:700;border-radius:20px;padding:4px 9px}
+.health-badge.ok{background:#e0f3e9;color:#176440}
+.health-badge.attention,.health-error{background:#fff0d9;color:#80500b}
+.health-time{font-size:.85rem}
+.health-panel small{color:#526477}
