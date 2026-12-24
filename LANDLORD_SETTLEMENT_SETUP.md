@@ -11,3 +11,9 @@ An approved account is bound to the current Paystack mode. Changing bank details
 The dashboard shows payment status and estimated shares before processing fees. Paid confirms verified charge success, and does not establish bank settlement. Check Paystack settlements and resolve exceptions manually. Tenant and landlord can download a receipt for verified paid rent. Verify test-mode onboarding, a split payment, webhook delivery, receipt access and actual Paystack settlement before enabling live mode.
 
 Bank account numbers are sent to Paystack and are not stored in the application database. Admin approval records and account labels are retained. Never send keys or bank details in chat.
+
+
+## Optional payments
+Apply 20270107_optional_online_rent.sql and 20270108_offline_payment_reports.sql after 20270106. Offline payment remains available for all parties by agreement. Tenants can report an offline payment in Rent checkout; the landlord confirms receipt in Payment reconciliation. No platform commission is collected automatically on offline payments.
+
+Landlords may enable Paystack rent in Landlord profile after settlement approval. The admin sets the agreed commission during approval. Paystack remains available for configured platform commercial fees and role-upgrade charges where a payable order exists. Existing manual ledger recording remains available. Test each role and payment path before live use.

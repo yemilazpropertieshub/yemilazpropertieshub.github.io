@@ -13,10 +13,14 @@ export function ReminderSettings({client,profile}) {
 export function RentCheckout({client,tenant}) {
  const [charges,setCharges]=useState([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [receipts,setReceipts]=useState([]);
+ const [online,setOnline]=useState(false);
+ useEffect(()=>{if(tenant?.id)client.rpc('my_online_rent_options').then(({data})=>setOnline(!!data?.find(r=>r.tenant_id===tenant.id)?.online_enabled));},[client,tenant?.id]);
+
  useEffect(()=>{client.auth.getUser().then(({data})=>{if(data.user)client.from('rent_payment_intents').select('reference').eq('tenant_user_id',data.user.id).eq('status','paid').not('settlement_code','is',null).then(({data})=>setReceipts(data||[]));});},[client]);
  async function receipt(ref){try{const base=import.meta.env.VITE_DOCUMENT_API_URL?.replace(/\/$/,'');const {data}=await client.auth.getSession();const r=await fetch(base+'/api/settlements/receipt/'+ref,{headers:{Authorization:'Bearer '+data.session?.access_token}});if(!r.ok)throw Error();const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='receipt-'+ref+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setMessage('Receipt unavailable.');}}
 
  useEffect(()=>{if(!tenant)return;client.from('service_charges').select('id,description,amount,due_date,category,status').eq('tenant_id',tenant.id).eq('status','unpaid').then(({data,error})=>{if(error)setMessage(error.message);else setCharges((data||[]).filter(c=>c.category?.toLowerCase()==='rent'));});},[client,tenant?.id]);
+ async function report(id,note){const {error}=await client.rpc('report_offline_payment',{p_charge:id,p_note:note});setMessage(error?error.message:'Offline payment reported. Your landlord must confirm receipt.');}
  async function pay(id){
   const url=import.meta.env.VITE_BILLING_API_URL||import.meta.env.VITE_DOCUMENT_API_URL;
   if(!url){setMessage('Payment service is not configured.');return;}
@@ -24,8 +28,8 @@ export function RentCheckout({client,tenant}) {
   try{const {data}=await client.auth.getSession();const response=await fetch(url.replace(/\/$/,'')+'/api/rent/initialize',{method:'POST',headers:{Authorization:'Bearer '+data.session?.access_token,'Content-Type':'application/json'},body:JSON.stringify({charge_id:id})});const result=await response.json();if(!response.ok)throw Error(result.error||'Checkout unavailable');window.location.assign(result.authorization_url);}
   catch(error){setMessage(error.message);}finally{setBusy(false);}
  }
- return <section className="panel upgrade-panel"><h2>Rent checkout</h2><p>Paystack checkout. Payments are recorded after server verification.</p>
- {charges.map(c=><div className="upgrade-record" key={c.id}><b>{c.description}</b><p>₦{Number(c.amount).toLocaleString('en-NG')} · {c.due_date||'No due date'}</p><button className="primary-button" disabled={busy} onClick={()=>pay(c.id)}>Open Paystack checkout</button></div>)}
+ return <section className="panel upgrade-panel"><h2>Rent checkout</h2><p>Pay your landlord using the method you both agree on. {online?'Paystack is also available. Online payments are verified automatically.':'For offline payment, contact your landlord to arrange payment and confirmation.'}</p>
+ {charges.map(c=><div className="upgrade-record" key={c.id}><b>{c.description}</b><p>₦{Number(c.amount).toLocaleString('en-NG')} · {c.due_date||'No due date'}</p><details><summary>Report an offline payment</summary><form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);report(c.id,f.get('note'));}}><label>Payment reference or agreed details<input name="note" required minLength={3} maxLength={500}/></label><button className="secondary-button">Submit for confirmation</button></form></details>{online&&<button className="primary-button"  disabled={busy} onClick={()=>pay(c.id)}>Open Paystack checkout</button>}</div>)}
  {receipts.map(r=><button key={r.reference} className="secondary-button" onClick={()=>receipt(r.reference)}>Download paid rent receipt</button>)}{!charges.length&&<p>No eligible unpaid rent shown.</p>}{message&&<p role="status">{message}</p>}</section>;
 }
 

@@ -276,6 +276,14 @@
     {
       "file": "20270106_landlord_settlements.sql",
       "sha256": "20571dfbe74ed4514125090e846dce2a50703a6f11a8a7a5980451a87e5f52fa"
+    },
+    {
+      "file": "20270107_optional_online_rent.sql",
+      "sha256": "9de3ef1ecf1f4f434ce78eaa6bd45ed2ec1e7956013becd674b6286c0eeed150"
+    },
+    {
+      "file": "20270108_offline_payment_reports.sql",
+      "sha256": "28532492100c2072a07be53e27d340c79b2e4c1f9d26b233891f160d6c2cacb1"
     }
   ]
 }
