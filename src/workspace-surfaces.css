@@ -90,3 +90,10 @@
   .app-shell .main-area > .topbar .top-divider {display:none}
   .app-shell .main-area .panel:hover {transform:none}
 }
+.role-registration-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin-top:16px}
+.role-registration-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid #dfe3ec;border-radius:12px;background:#faf9fd}
+.role-registration-item>div{display:grid;gap:4px;min-width:0}
+.role-registration-item b{color:#20344f}
+.role-registration-item small{color:#526477;font-size:12px;line-height:1.4}
+.role-registration-item button{flex:none;font-size:12px}
+.role-registration-item button[aria-pressed=true]{color:#176747;background:#e8f6ee;border-color:#b5dfc8}

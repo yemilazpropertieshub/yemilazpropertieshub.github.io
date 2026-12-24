@@ -296,6 +296,10 @@
     {
       "file": "20270111_landlord_registration_switch.sql",
       "sha256": "51a7eef3ffd8c2164db287d82181a26860f0f3a70406d298dd492d09ba944372"
+    },
+    {
+      "file": "20270112_role_registration_controls.sql",
+      "sha256": "ca509bb03dec018405e323220f69c0925636975e54f9cf309740b14ed693d34f"
     }
   ]
 }
