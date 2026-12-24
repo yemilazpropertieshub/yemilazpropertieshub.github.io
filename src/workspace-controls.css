@@ -83,3 +83,27 @@ select:not([multiple]):focus-visible {outline:2px solid #9675b6;outline-offset:2
 }
 .linked-portal-footer b {color:#142f43;font-size:14px}
 .linked-portal-footer span {color:#7553a0;font-size:12px}
+
+/* Selection dialogs retain a readable heading and an independently scrolling list. */
+.select-picker-overlay{box-sizing:border-box;overscroll-behavior:contain;background:#15243988;z-index:2100}
+.select-picker{box-sizing:border-box;min-width:0;min-height:0;overflow:hidden;gap:14px;outline:none;font-family:inherit}
+.select-picker header{flex:none;align-items:flex-start}
+.select-picker header>div{min-width:0}
+.select-picker h2{font-size:1.35rem;line-height:1.25;letter-spacing:-.025em;margin:4px 0 0;overflow-wrap:anywhere}
+.select-picker header small{font-size:.7rem;line-height:1.4}
+.select-picker header button{flex:none;width:40px;height:40px;border:1px solid #e4dce9;border-radius:10px}
+.select-picker .select-picker-search{flex:none;box-sizing:border-box;min-height:46px}
+.select-picker-search input{font-family:inherit;font-size:16px;line-height:1.4}
+.select-picker-options{min-height:0;grid-auto-rows:max-content;gap:7px;scrollbar-gutter:stable;padding:2px}
+.select-picker-options button{box-sizing:border-box;width:100%;font:500 15px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+.select-picker-options button span{min-width:0}
+.select-picker-options button svg{flex:none}
+.select-picker :focus-visible{outline:2px solid #7553a0;outline-offset:1px}
+@media(max-width:600px){
+ .select-picker{max-height:min(82dvh,720px);padding:18px 16px max(16px,env(safe-area-inset-bottom));gap:12px}
+ .select-picker h2{font-size:1.25rem}
+ .select-picker-options button{min-height:46px;padding:10px 12px;font-size:16px}
+}
+@media(max-height:500px){
+ .select-picker{max-height:90dvh}
+}

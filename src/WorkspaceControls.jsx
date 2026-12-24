@@ -43,7 +43,8 @@ export function SelectPicker() {
   },[]);
   useEffect(()=>{
     if(!target)return;
-    search.current?.focus();
+    if (target.options.length > 6 && !window.matchMedia('(pointer: coarse)').matches) search.current?.focus();
+    else dialog.current?.focus();
     function key(event) {
       if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setTarget(null);target.focus();}
       if(event.key==='Tab' && dialog.current) {
@@ -64,12 +65,15 @@ export function SelectPicker() {
     close();
   }
   if(!target)return null;
+  const searchable=target.options.length>6;
   const options=[...target.options].filter(o=>o.textContent.toLowerCase().includes(query.toLowerCase().trim()));
-  const title=target.labels?.[0]?.textContent?.trim() || target.getAttribute('aria-label') || 'Select an option';
+  const label=target.labels?.[0]?.cloneNode(true);
+  label?.querySelectorAll('select,input,textarea,button,svg').forEach(node=>node.remove());
+  const title=target.getAttribute('aria-label') || label?.textContent?.replace(/\s+/g,' ').trim() || 'Select an option';
   return createPortal(<div className="select-picker-overlay" onPointerDown={e=>{if(e.target===e.currentTarget){e.preventDefault();close();}}}>
-    <section ref={dialog} className="select-picker" role="dialog" aria-modal="true" aria-label={title}>
+    <section ref={dialog} tabIndex={-1} className="select-picker" role="dialog" aria-modal="true" aria-label={title}>
       <header><div><small>SELECTION</small><h2>{title.slice(0,90)}</h2></div><button type="button" aria-label="Close selection" onClick={close}><X size={19}/></button></header>
-      <label className="select-picker-search"><Search size={17}/><input ref={search} placeholder="Search options…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+      {searchable&&<label className="select-picker-search"><Search size={17}/><input ref={search} aria-label="Search options" placeholder="Search options…" value={query} onChange={e=>setQuery(e.target.value)}/></label>}
       <div className="select-picker-options">{options.map((option,i)=><button type="button" key={i} disabled={option.disabled || option.parentElement?.disabled} aria-pressed={option.selected} onClick={()=>choose(option)}><span>{option.textContent}</span>{option.selected&&<Check size={17}/>}</button>)}{!options.length&&<p>No matching options.</p>}</div>
     </section>
   </div>,document.body);
