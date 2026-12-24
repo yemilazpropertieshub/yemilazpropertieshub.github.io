@@ -82,10 +82,21 @@ export function WorkspaceLoading(){
 
 export function SecurityCentre({client}){
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ async function reset(){
+  setBusy(true);setMessage('');
+  try {
+   const {data,error}=await client.auth.getUser();
+   if(error||!data.user?.email)throw Error();
+   const result=await client.auth.resetPasswordForEmail(data.user.email,{redirectTo:location.origin+location.pathname+'?auth=reset'});
+   if(result.error)throw result.error;
+   setMessage('Password reset link sent to your account email. Check your inbox and spam folder.');
+  } catch {setMessage('Could not send a password reset link. Please try again.');}
+  finally {setBusy(false);}
+ }
  async function revoke(){
   if(!await askConfirmation({title:'Sign out other sessions?',message:'Other devices will need to sign in again when their access tokens expire. This device stays signed in.',confirmLabel:'Sign out other sessions'}))return;
   setBusy(true);const {error}=await client.auth.signOut({scope:'others'});setBusy(false);
   setMessage(error?'Could not revoke other sessions.':'Other sessions have been revoked.');
  }
- return <section className="panel security-centre"><div className="signout-icon"><ShieldCheck size={22}/></div><h2>Account security</h2><p>Manage sessions associated with your account. This device stays signed in when you revoke other sessions.</p><button className="secondary-button" disabled={busy} onClick={revoke}><LogOut size={16}/> Sign out other sessions</button>{message&&<p role="status">{message}</p>}</section>;
+ return <section className="panel security-centre"><div className="signout-icon"><ShieldCheck size={22}/></div><h2>Account security</h2><p>Manage your password and signed-in devices.</p><button className="primary-button" disabled={busy||!client} onClick={reset}>Email password reset link</button> <button className="secondary-button" disabled={busy} onClick={revoke}><LogOut size={16}/> Sign out other sessions</button>{message&&<p role="status">{message}</p>}</section>;
 }

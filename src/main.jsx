@@ -2881,6 +2881,18 @@ function printPlanReceipt(order,product,email) {
  receipt.contentWindow.focus();receipt.contentWindow.print();setTimeout(()=>receipt.remove(),60000);
 }
 
+function SubscriptionConfirm({quote,product,busy,onCancel,onContinue}) {
+ const ref=React.useRef(null);
+ useEffect(()=>{const dialog=ref.current;dialog.showModal();return()=>dialog.close();},[]);
+ return <dialog ref={ref} className="subscription-dialog" aria-labelledby="subscription-confirm-title" onCancel={e=>{e.preventDefault();onCancel();}} onClick={e=>{if(e.target===e.currentTarget)onCancel();}}>
+  <div><span className="eyebrow">PLAN UPGRADE</span><h2 id="subscription-confirm-title">Confirm subscription</h2>
+   <p><strong>{product?.label}</strong></p><p>{currency(quote.amount/100)} / {quote.annual?'year':'month'}</p>
+   <p>Continue to secure Paystack checkout. Your plan activates after payment is verified.</p>
+   <div className="subscription-dialog-actions"><button className="primary-button" disabled={busy} onClick={onContinue}>Continue to checkout</button><button className="secondary-button" onClick={onCancel}>Cancel</button></div>
+  </div>
+ </dialog>;
+}
+
 function BillingAccountPage({client,auth,role,properties=[]}) {
   const [products,setProducts]=useState([]),[orders,setOrders]=useState([]),[entitlements,setEntitlements]=useState([]),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[currentPlan,setCurrentPlan]=useState(null),[quote,setQuote]=useState(null);
   async function load(){
@@ -2926,7 +2938,7 @@ function BillingAccountPage({client,auth,role,properties=[]}) {
     <span className="eyebrow">YEMILAZ PROPERTIES</span><h1>Plans &amp; billing</h1>
     <p>Review available plans and your billing history. Checkout availability depends on the configured payment environment.</p>
     {message&&<p role="status">{message}</p>}
-    {quote&&<section className="panel" aria-label="Confirm subscription"><h2>Confirm subscription</h2><p>{products.find(p=>p.code===quote.code)?.label} · {currency(quote.amount/100)} / {quote.annual?'year':'month'}</p><p>Payment is required before your plan is activated.</p><button className="primary-button" disabled={busy} onClick={()=>submitOrder(quote.code,null,quote.annual)}>Continue to checkout</button> <button className="secondary-button" onClick={()=>setQuote(null)}>Cancel</button></section>}
+    {quote&&<SubscriptionConfirm quote={quote} product={products.find(p=>p.code===quote.code)} busy={busy} onCancel={()=>setQuote(null)} onContinue={()=>submitOrder(quote.code,null,quote.annual)}/>}
     <SubscriptionUsage client={client} role={role} plan={currentPlan}/>
     <section className="panel plan-comparison"><h2>Compare plans</h2><div className="plan-comparison-grid">{products.filter(p=>p.kind==='subscription'&&((canLandlord&&p.code.startsWith('landlord_'))||(canAgent&&p.code.startsWith('agent_')))).map(p=><article key={p.code}><h3>{p.label}</h3><strong>{p.amount_kobo?currency(p.amount_kobo/100)+' / month':'Free'}</strong><p>{(p.plan_features||[]).join(' · ')||'Features not listed'}</p>{p.code!=='agent_premium'&&<small>Properties {p.property_limit??'Unlimited'} · Tenants {p.tenant_limit??'Unlimited'} · Staff {p.staff_limit??'Unlimited'}</small>}</article>)}</div></section>
     {entitlements.length>0&&<section className="panel"><h2>Active plans</h2>{entitlements.map(e=><p key={e.product_code}>{products.find(p=>p.code===e.product_code)?.label||e.product_code} · active until {e.expires_at?new Date(e.expires_at).toLocaleDateString():'review renewal date'} {e.expires_at&&' · '+Math.max(0,Math.ceil((new Date(e.expires_at)-Date.now())/86400000))+' days remaining'}</p>)}</section>}
