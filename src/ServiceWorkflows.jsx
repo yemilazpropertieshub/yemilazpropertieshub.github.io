@@ -65,7 +65,7 @@ export function PlatformHealth({client}) {
  ]:[];
  return <section className="panel upgrade-panel health-panel">
  <div className="health-heading"><div className="health-mark"><Activity size={24}/></div><div><span className="eyebrow">PLATFORM OPERATIONS</span><h2>Service health</h2></div></div>
- <p>Monitor service availability and integration settings across your workspace.</p>
+ <p>Monitor service availability and integration settings across your account.</p>
  <button className="secondary-button health-refresh" disabled={busy} onClick={check}><RefreshCw size={16}/>{busy?'Checking…':'Run health check'}</button>
  {error&&<p role="alert" className="health-error">{error}</p>}
  {result&&<><div className="health-grid">{cards.map(({label,value,good,icon:Icon})=><article className="health-card" key={label}>
@@ -79,6 +79,6 @@ export function PlatformHealth({client}) {
 export function InstallWorkspace(){
  const [prompt,setPrompt]=useState(null);
  useEffect(()=>{const handler=e=>{e.preventDefault();setPrompt(e);};window.addEventListener('beforeinstallprompt',handler);return()=>window.removeEventListener('beforeinstallprompt',handler);},[]);
- return <section className="panel upgrade-panel"><h2><Smartphone size={20}/> Mobile workspace</h2><p>Use the responsive workspace on your phone. On iPhone, open Safari’s Share menu and choose Add to Home Screen.</p>
- {prompt&&<button className="secondary-button" onClick={async()=>{await prompt.prompt();setPrompt(null);}}>Install workspace</button>}</section>;
+ return <section className="panel upgrade-panel"><h2><Smartphone size={20}/> Mobile access</h2><p>Use the property account on your phone. On iPhone, open Safari’s Share menu and choose Add to Home Screen.</p>
+ {prompt&&<button className="secondary-button" onClick={async()=>{await prompt.prompt();setPrompt(null);}}>Install property app</button>}</section>;
 }

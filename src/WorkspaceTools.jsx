@@ -7,7 +7,7 @@ const articles=[
  ['Getting started','Choose your account type at registration. Landlord-linked roles use the email recorded by the property manager.'],
  ['Payments and receipts','Arrange offline payments directly with the other party. Where enabled, online payments are verified through Paystack.'],
  ['Account security','Use account security to sign out other sessions. Enable multi-factor authentication in account settings when available.'],
- ['Property documents','Open your property workspace to manage documents and share permitted tenant packets.']
+ ['Property documents','Open your property account to manage documents and share permitted tenant packets.']
 ];
 export function WorkspaceTools({client}){
  const [quickOpen,setQuickOpen]=useState(false);
@@ -51,20 +51,20 @@ export function WorkspaceTools({client}){
  async function savePrefs(){const {error}=await client.from('workspace_preferences').upsert({...prefs,user_id:user.id,updated_at:new Date().toISOString()});setMessage(error?error.message:'Preferences saved.');}
  async function ticket(e){e.preventDefault();const form=e.currentTarget;const f=new FormData(form);const {data,error}=await client.rpc('create_support_ticket',{p_subject:f.get('subject'),p_description:f.get('description')});setMessage(error?error.message:'Support request submitted.');if(!error){form.reset();const r=await client.from('workspace_support_tickets').select('*').eq('user_id',user.id).order('created_at',{ascending:false});setTickets(r.data||[]);}}
  return <><div className="workspace-tool-launchers">
- <div className="desktop-tool-launchers"><button onClick={()=>setSearchOpen(true)} aria-label="Search workspace"><Search size={18}/></button><button onClick={loadTools} aria-label="Help and preferences"><LifeBuoy size={18}/></button></div>
+ <div className="desktop-tool-launchers"><button onClick={()=>setSearchOpen(true)} aria-label="Search sections and records"><Search size={18}/></button><button onClick={loadTools} aria-label="Help and preferences"><LifeBuoy size={18}/></button></div>
  </div>
  {navTarget&&createPortal(<div className="navigation-quick-tools" data-quick-tools>
  <button type="button" aria-expanded={quickOpen} onClick={()=>setQuickOpen(v=>!v)}>{quickOpen?<X size={20}/>:<Grid2X2 size={20}/>}<span>Tools</span></button>
  {quickOpen&&<div className="quick-tool-menu">
- <button onClick={()=>{setQuickOpen(false);setSearchOpen(true);}}><Search size={18}/> Search workspace</button>
+ <button onClick={()=>{setQuickOpen(false);setSearchOpen(true);}}><Search size={18}/> Search sections and records</button>
  <button onClick={()=>{setQuickOpen(false);loadTools();}}><LifeBuoy size={18}/> Help &amp; preferences</button>
  <button onClick={()=>{setQuickOpen(false);window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}><ArrowUp size={18}/> Back to top</button>
  </div>}
  </div>,navTarget)}
- {(searchOpen||tools)&&<div className="signout-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setSearchOpen(false);setTools(false);}}}><section className="signout-dialog workspace-tools-dialog" role="dialog" aria-modal="true" aria-label={searchOpen?'Workspace search':'Help and preferences'}>
+ {(searchOpen||tools)&&<div className="signout-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setSearchOpen(false);setTools(false);}}}><section className="signout-dialog workspace-tools-dialog" role="dialog" aria-modal="true" aria-label={searchOpen?'Account search':'Help and preferences'}>
  <button className="tools-close" onClick={()=>{setSearchOpen(false);setTools(false);}} aria-label="Close">×</button>
- {searchOpen?<><span className="eyebrow">WORKSPACE SEARCH</span><h2>Search your workspace</h2><input autoFocus placeholder="Search sections or records" value={query} onChange={e=>setQuery(e.target.value)}/><div className="tools-results">{loading&&<p>Searching…</p>}{results.map((r,i)=><button key={i} onClick={()=>{setSearchOpen(false);r.action();}}>{r.label}</button>)}{query.length>=2&&!loading&&!results.length&&<p>No matches found.</p>}</div></>:<>
- <span className="eyebrow">WORKSPACE SETTINGS</span><h2>Help and preferences</h2><div className="tools-tabs">{[['help','Help'],['preferences','Notifications'],['security','Security']].map(([k,l])=><button key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{l}</button>)}</div>
+ {searchOpen?<><span className="eyebrow">ACCOUNT SEARCH</span><h2>Search your account</h2><input autoFocus placeholder="Search sections or records" value={query} onChange={e=>setQuery(e.target.value)}/><div className="tools-results">{loading&&<p>Searching…</p>}{results.map((r,i)=><button key={i} onClick={()=>{setSearchOpen(false);r.action();}}>{r.label}</button>)}{query.length>=2&&!loading&&!results.length&&<p>No matches found.</p>}</div></>:<>
+ <span className="eyebrow">ACCOUNT SETTINGS</span><h2>Help and preferences</h2><div className="tools-tabs">{[['help','Help'],['preferences','Notifications'],['security','Security']].map(([k,l])=><button key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{l}</button>)}</div>
  {tab==='help'&&<><input placeholder="Search help articles" value={query} onChange={e=>setQuery(e.target.value)}/>{articles.filter(a=>a.join(' ').toLowerCase().includes(query.toLowerCase())).map(([title,body])=><details key={title}><summary>{title}</summary><p>{body}</p></details>)}
  {user&&<><form data-draft="support-ticket" onSubmit={ticket}><h3>Contact support</h3><label>Subject<input name="subject" required minLength={4} maxLength={160}/></label><label>Details<textarea name="description" required minLength={10} maxLength={4000}/></label><button>Submit ticket</button></form>{tickets.map(t=><p key={t.id}>{t.subject} · {t.status}</p>)}</>}</>}
  {tab==='preferences'&&(user?<><label><input type="checkbox" checked={prefs.notification_email} onChange={e=>setPrefs({...prefs,notification_email:e.target.checked})}/> Email alerts</label><label><input type="checkbox" checked={prefs.notification_in_app} onChange={e=>setPrefs({...prefs,notification_in_app:e.target.checked})}/> In-app alerts</label>{['payments','tenancy','messages','system'].map(c=><label key={c}><input type="checkbox" checked={prefs.categories.includes(c)} onChange={e=>setPrefs({...prefs,categories:e.target.checked?[...prefs.categories,c]:prefs.categories.filter(x=>x!==c)})}/> {c}</label>)}<button onClick={savePrefs}>Save preferences</button><small>Preferences are stored for future notification delivery integration.</small></>:<p>Sign in to manage preferences.</p>)}

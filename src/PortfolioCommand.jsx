@@ -48,7 +48,7 @@ export default function PortfolioCommand({properties,tenants,payments,onNavigate
         <label>Period<select value={period} onChange={e=>setPeriod(Number(e.target.value))}><option value={6}>6 months</option><option value={12}>12 months</option></select></label></div>
       <div className="portfolio-bars" aria-label="Monthly recorded receipts">{months.map(m=><div className="portfolio-bar-column" key={m.key} title={m.key+' · '+money(m.amount)}><span>{money(m.amount)}</span><div className="portfolio-bar-track"><i style={{height:Math.max(2,m.amount/max*100)+'%'}}/></div><small>{m.label}</small></div>)}</div>
     </div>
-    <div className="portfolio-shortcuts panel"><span className="eyebrow">WORKSPACE SHORTCUTS</span><h2>Manage your portfolio</h2>
+    <div className="portfolio-shortcuts panel"><span className="eyebrow">PORTFOLIO SHORTCUTS</span><h2>Manage your portfolio</h2>
       <p><Building2 size={16}/> {occupied} of {properties.length} properties occupied · {tenants.filter(t=>t.status==='active').length} active tenant records</p>
       {actions.map(([target,Icon,description])=><button key={target} onClick={()=>onNavigate(target)}><span className="portfolio-shortcut-icon"><Icon size={18}/></span><span><b>{target}</b><small>{description}</small></span><ArrowUpRight size={16}/></button>)}
     </div>

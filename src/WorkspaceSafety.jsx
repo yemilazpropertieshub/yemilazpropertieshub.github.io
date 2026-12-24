@@ -77,7 +77,7 @@ export function WorkspaceSafety({client}){
 }
 
 export function WorkspaceLoading(){
- return <div className="workspace-loading" role="status" aria-label="Loading workspace"><div/><div/><div/><span>Loading workspace…</span></div>;
+ return <div className="workspace-loading" role="status" aria-label="Loading your account"><div/><div/><div/><span>Loading your account…</span></div>;
 }
 
 export function SecurityCentre({client}){

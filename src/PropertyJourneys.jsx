@@ -56,7 +56,7 @@ export function ShortStayCalendar({client}) {
     if(error) setMessage(error.message); else {setMessage('Stay status updated.'); await refresh();}
   }
   return <section className="panel journey-panel">
-    <div className="panel-heading"><div><span className="eyebrow">HOST WORKSPACE</span><h2>Short-stay calendar</h2><p>Review dates and confirm requests. Confirmed stays block overlapping dates.</p></div><button className="secondary-button" onClick={refresh}>Refresh</button></div>
+    <div className="panel-heading"><div><span className="eyebrow">SHORT-STAY HOSTING</span><h2>Short-stay calendar</h2><p>Review dates and confirm requests. Confirmed stays block overlapping dates.</p></div><button className="secondary-button" onClick={refresh}>Refresh</button></div>
     {message && <p role="status">{message}</p>}
     {rows.length ? rows.map(row=><article className="journey-card" key={row.enquiry_id}>
       <b>{row.property_name} · {row.guest_name}</b><p>{row.check_in} to {row.check_out} · {row.guests} guests · {row.status}</p>
@@ -115,7 +115,7 @@ export default function PropertyJourneys({client}) {
   const [loading,setLoading] = useState(true);
   const [refreshing,setRefreshing] = useState(false);
   async function refresh() {
-    if(!client) {setLoading(false);setError('Workspace connection unavailable.');return;}
+    if(!client) {setLoading(false);setError('Property service connection unavailable.');return;}
     setRefreshing(true);
     try {
       const {data,error} = await client.rpc('my_property_journeys');
@@ -145,6 +145,6 @@ export default function PropertyJourneys({client}) {
     <div className="journey-list-heading"><h3>Journey register</h3><small>{visible.length} {visible.length===1 ? 'record' : 'records'}</small></div>
     {loading ? <p role="status">Loading journeys…</p> : visible.length ? <div className="journey-list">{visible.map(row=><JourneyCard key={row.enquiry_id} journey={row} client={client} onSaved={refresh}/>)}</div> :
       <div className="journey-empty"><ClipboardList size={28}/><h3>{rows.length ? 'No matching journeys' : 'No journeys yet'}</h3><p>{rows.length ? 'Try a different stage or search term.' : 'Listing enquiries will appear here when they are received.'}</p>{(filter!=='all' || query) && <button className="secondary-button" onClick={()=>{setFilter('all');setQuery('');}}>Clear filters</button>}</div>}
-    <small className="journey-note">Checklist updates are private workspace notes. Payment and booking records remain in their existing workflows.</small>
+    <small className="journey-note">Checklist updates are private property notes. Payment and booking records remain in their existing workflows.</small>
   </section>;
 }
