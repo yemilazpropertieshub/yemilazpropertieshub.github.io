@@ -31,41 +31,45 @@ function line(x1, y1, x2, y2, color = '0.87 0.90 0.88', width = 1) { return `${c
 
 function renderDocument({ brand = 'Yemilaz Properties', title, subtitle = '', recipient = '', sections = [] }) {
   const pages = []; let ops = []; let y = 148;
-  const startPage = () => { ops = [rect(0, 0, 612, 116, '0.07 0.31 0.28'), rect(0, 112, 612, 4, '0.79 0.62 0.34')];
-    ops.push(textAt(42, 34, ascii(brand).toUpperCase(), 'F2', 9, '0.93 0.84 0.66'));
-    ops.push(textAt(42, 67, title, 'F2', 22, '1 1 1'));
-    if (subtitle) ops.push(textAt(42, 91, subtitle, 'F1', 9, '0.86 0.92 0.89'));
-    if (recipient) ops.push(textAt(42, 105, `Prepared for ${recipient}`, 'F1', 8, '0.86 0.92 0.89'));
-    y = 145; };
+  const startPage = () => { ops = [rect(0, 0, 612, 126, '0.125 0.204 0.310'), rect(0, 122, 612, 4, '0.459 0.325 0.627')];
+    ops.push(textAt(42, 28, ascii(brand).toUpperCase().slice(0, 65), 'F2', 10, '0.84 0.77 0.94'));
+    ops.push(textAt(42, 60, title, 'F2', 23, '1 1 1'));
+    if (subtitle) ops.push(textAt(42, 83, ascii(subtitle).slice(0, 100), 'F1', 10, '0.87 0.90 0.96'));
+    if (recipient) ops.push(textAt(42, 108, `Prepared for ${ascii(recipient).slice(0, 90)}`, 'F1', 9, '0.87 0.90 0.96'));
+    y = 151; };
   const finishPage = () => { pages.push(ops); startPage(); };
   const ensure = (height) => { if (y + height > 738) finishPage(); };
   startPage();
   for (const section of sections) {
     if (section.type === 'section') {
-      ensure(34); ops.push(rect(42, y - 1, 3, 18, '0.08 0.40 0.35'));
-      ops.push(textAt(54, y + 12, section.title.toUpperCase(), 'F2', 10, '0.08 0.31 0.28'));
+      ensure(34); ops.push(rect(42, y - 1, 3, 18, '0.459 0.325 0.627'));
+      ops.push(textAt(54, y + 12, section.title.toUpperCase(), 'F2', 11, '0.125 0.204 0.310'));
       y += 27; continue;
     }
     if (section.type === 'paragraph' || section.type === 'bullet') {
-      const lines = wrap(section.text, section.type === 'bullet' ? 86 : 96); const h = lines.length * 14 + 7; ensure(h);
-      lines.forEach((item, index) => ops.push(textAt(section.type === 'bullet' ? 58 : 48, y + index * 14, `${section.type === 'bullet' && index === 0 ? '-  ' : ''}${item}`, 'F1', 9, '0.18 0.24 0.25')));
-      y += h; continue;
+      const lines = wrap(section.text, section.type === 'bullet' ? 82 : 90);
+      lines.forEach((item, index) => {
+        ensure(16);
+        ops.push(textAt(section.type === 'bullet' ? 58 : 48, y, `${section.type === 'bullet' && index === 0 ? '-  ' : ''}${item}`, 'F1', 10, '0.16 0.21 0.29'));
+        y += 15;
+      });
+      y += 7; continue;
     }
     if (section.type === 'callout') {
       const lines = wrap(section.text, 92); const h = lines.length * 14 + 22; ensure(h);
-      ops.push(rect(42, y, 528, h, '0.93 0.96 0.94'));
-      lines.forEach((item, index) => ops.push(textAt(54, y + 16 + index * 14, item, 'F1', 8, '0.18 0.31 0.28')));
+      ops.push(rect(42, y, 528, h, '0.945 0.918 0.973'));
+      lines.forEach((item, index) => ops.push(textAt(54, y + 16 + index * 14, item, 'F1', 9, '0.125 0.204 0.310')));
       y += h + 8; continue;
     }
     if (section.type === 'table') {
       const widths = section.widths || section.headers.map(() => 528 / section.headers.length);
       const drawRow = (cells, header = false) => {
-        const linesByCell = cells.map((cell, index) => wrap(cell, Math.max(10, Math.floor(widths[index] / (header ? 6 : 6.1)))));
+        const linesByCell = cells.map((cell, index) => wrap(cell, Math.max(6, Math.floor((widths[index] - 12) / 4.8))));
         const height = Math.max(24, Math.max(...linesByCell.map((cell) => cell.length)) * 12 + 10); ensure(height);
-        ops.push(rect(42, y, 528, height, header ? '0.91 0.95 0.93' : (section.rowIndex++ % 2 ? '0.97 0.98 0.97' : '1 1 1')));
+        ops.push(rect(42, y, 528, height, header ? '0.91 0.93 0.96' : (section.rowIndex++ % 2 ? '0.97 0.97 0.98' : '1 1 1')));
         let x = 48;
         linesByCell.forEach((cellLines, index) => {
-          cellLines.forEach((cell, lineIndex) => ops.push(textAt(x, y + 15 + lineIndex * 12, cell, header ? 'F2' : 'F1', header ? 7 : 7.5, header ? '0.08 0.31 0.28' : '0.20 0.25 0.25')));
+          cellLines.forEach((cell, lineIndex) => ops.push(textAt(x, y + 15 + lineIndex * 12, cell, header ? 'F2' : 'F1', header ? 8 : 8, header ? '0.125 0.204 0.310' : '0.16 0.21 0.29')));
           x += widths[index];
         });
         ops.push(line(42, y + height, 570, y + height)); y += height;
@@ -73,8 +77,8 @@ function renderDocument({ brand = 'Yemilaz Properties', title, subtitle = '', re
       section.rowIndex = 0; drawRow(section.headers, true); section.rows.forEach((row) => drawRow(row)); y += 8; continue;
     }
     if (section.type === 'signatures') {
-      ensure(92); const labels = section.labels || ['Landlord / authorized representative', 'Tenant', 'Guarantor'];
-      labels.forEach((label) => { ops.push(textAt(48, y + 10, label, 'F2', 8, '0.25 0.31 0.30')); ops.push(line(48, y + 34, 386, y + 34)); ops.push(textAt(410, y + 10, 'Date', 'F2', 8, '0.25 0.31 0.30')); ops.push(line(438, y + 34, 560, y + 34)); y += 48; });
+      const labels = section.labels || ['Landlord / authorized representative', 'Tenant', 'Guarantor'];
+      labels.forEach((label) => { ensure(48); ops.push(textAt(48, y + 10, label, 'F2', 9, '0.125 0.204 0.310')); ops.push(line(48, y + 34, 386, y + 34)); ops.push(textAt(410, y + 10, 'Date', 'F2', 9, '0.125 0.204 0.310')); ops.push(line(438, y + 34, 560, y + 34)); y += 48; });
       continue;
     }
     if (section.type === 'spacer') y += section.height || 10;
@@ -82,8 +86,8 @@ function renderDocument({ brand = 'Yemilaz Properties', title, subtitle = '', re
   if (ops.length) pages.push(ops);
   pages.forEach((page, index) => {
     page.push(line(42, 754, 570, 754));
-    page.push(textAt(42, 772, `${ascii(brand)}  |  Private tenancy record  |  Generated ${cleanDate()}`, 'F1', 7, '0.40 0.47 0.45'));
-    page.push(textAt(522, 772, `${index + 1} / ${pages.length}`, 'F2', 7, '0.08 0.31 0.28'));
+    page.push(textAt(42, 772, `${ascii(brand).slice(0, 60)}  |  Private tenancy record  |  Generated ${cleanDate()}`, 'F1', 8, '0.30 0.37 0.49'));
+    page.push(textAt(522, 772, `${index + 1} / ${pages.length}`, 'F2', 8, '0.396 0.271 0.545'));
   });
   const objects = []; const add = (value) => { objects.push(value); return objects.length; };
   const catalogId = add(''); const pagesId = add('');
