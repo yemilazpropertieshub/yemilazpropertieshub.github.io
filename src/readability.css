@@ -145,3 +145,12 @@ body:has(.app-shell .bottom-navigation){
 .account-review-grid small,.account-review-grid span{color:#526477;font-size:13px}
 .account-review-roles{display:flex;flex-wrap:wrap;gap:8px}
 .admin-account-review h3,.admin-account-review p{margin:0}
+
+.current-plan-banner{display:flex;align-items:center;gap:14px;padding:14px 18px;margin:16px 0;border:1px solid #ded5e9;border-radius:16px;background:linear-gradient(115deg,#f2ecfa,#fff);color:#142f43}
+.current-plan-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:#e8def4;color:#65448b}
+.current-plan-banner>div{display:grid;gap:3px;flex:1;min-width:0}
+.current-plan-banner small{font-size:11px;letter-spacing:1.4px;font-weight:700;color:#694b92}
+.current-plan-banner strong{font-size:19px}
+.current-plan-banner div span{font-size:13px;color:#526477}
+.current-plan-banner button{display:flex;align-items:center;gap:8px}
+@media(max-width:600px){.current-plan-banner{flex-wrap:wrap;padding:12px}.current-plan-banner button{width:100%;justify-content:center}}
