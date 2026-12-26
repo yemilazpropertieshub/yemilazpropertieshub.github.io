@@ -1,0 +1,19 @@
+.holiday-ribbon {
+  box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  gap:12px;padding:10px 16px;text-align:center;color:white;
+  font:600 clamp(14px,1.4vw,17px)/1.45 system-ui;letter-spacing:.02em;
+  background:radial-gradient(ellipse at top left,#ffffff20,transparent 50%),linear-gradient(110deg,var(--from),var(--to));
+}
+.holiday-ribbon span{overflow-wrap:anywhere;color:white}
+.holiday-ribbon svg{color:#ffe29a;flex:none}
+.holiday-ribbon::before,.holiday-ribbon::after{content:"";width:min(9vw,95px);height:1px;background:linear-gradient(90deg,transparent,#ffe29a)}
+.holiday-ribbon::after{transform:rotate(180deg)}
+.holiday-admin,.holiday-admin .panel,.holiday-admin label{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.holiday-admin .panel{padding:clamp(16px,3vw,30px)}
+.holiday-admin label{gap:6px;font-weight:600}
+.holiday-admin input:not([type=checkbox]),.holiday-admin select{box-sizing:border-box;width:100%;min-width:0;min-height:46px;border:1px solid #cbd3de;border-radius:10px;background:white;padding:10px;font-size:16px}
+.holiday-times{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px}
+.holiday-admin .holiday-toggle,.holiday-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.holiday-admin article{border-top:1px solid #ded9e8;padding-top:14px;overflow-wrap:anywhere}
+.holiday-admin article .holiday-actions{margin-top:12px}
+.holiday-admin .holiday-ribbon{border-radius:10px}

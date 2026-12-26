@@ -336,6 +336,10 @@
     {
       "file": "20270121_fix_portal_role_ambiguity.sql",
       "sha256": "fd5e286cf6d356b07b06912c5b42f7c346e2f9435c1d15cb33b19447311a6fdb"
+    },
+    {
+      "file": "20270122_site_celebrations.sql",
+      "sha256": "1bedf3bf00d1d8e54c0eeba81962d45209788665c049ae5e3e709e04f5155ad4"
     }
   ]
 }
