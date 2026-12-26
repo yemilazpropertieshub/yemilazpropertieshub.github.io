@@ -14,7 +14,16 @@ const rpc = async (client, name, args = {}) => {
 };
 
 export default function RoommateFinder({ client, auth, onSignIn, onBack, isAdmin = false }) {
-  const [tab,setTab] = useState('browse');
+  const [tab,setTab] = useState(()=>{
+    const saved=history.state?.roomView;
+    const allowed=['browse','safety',...(auth?['inbox','viewings']:[]),...(isAdmin?['reports']:[])];
+    return saved?.user===(auth?.id||null)&&allowed.includes(saved.tab)?saved.tab:'browse';
+  });
+  useEffect(()=>{
+    const save=()=>history.replaceState({...history.state,roomView:{tab,user:auth?.id||null}},'');
+    window.addEventListener('pagehide',save);
+    return ()=>window.removeEventListener('pagehide',save);
+  },[tab,auth?.id]);
   const [kind,setKind] = useState(() => new URLSearchParams(window.location.search).get('kind') === 'seeker' ? 'seeker' : 'all');
   const [query,setQuery] = useState('');
   const [budget,setBudget] = useState('');

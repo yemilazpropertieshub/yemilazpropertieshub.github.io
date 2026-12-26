@@ -4,6 +4,10 @@ import {AlertTriangle,ShieldCheck,LogOut} from 'lucide-react';
 export function askConfirmation(options){
  return new Promise(resolve=>window.dispatchEvent(new CustomEvent('workspace-confirm',{detail:{...options,resolve}})));
 }
+export async function askForText(message){
+ const result=await askConfirmation({title:'Confirm action',message,textInput:true});
+ return result===false?null:result;
+}
 export function WorkspaceSafety({client}){
  const [request,setRequest]=useState(null),[session,setSession]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const dirty=useRef(new Set()),focus=useRef(null),dialog=useRef(null),pending=useRef(null);
@@ -55,11 +59,11 @@ export function WorkspaceSafety({client}){
  useEffect(()=>{
   if(!request)return;
   const old=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
-  dialog.current?.querySelector('button')?.focus();
+  dialog.current?.querySelector('textarea,button')?.focus();
   function key(e){
    if(e.key==='Escape'){e.preventDefault();close(false);}
    if(e.key==='Tab'){
-    const buttons=[...dialog.current.querySelectorAll('button')];
+    const buttons=[...dialog.current.querySelectorAll('textarea,button')];
     if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1).focus();}
     else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0].focus();}
    }
@@ -72,7 +76,8 @@ export function WorkspaceSafety({client}){
  {request&&<div className="signout-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)close(false);}}><section ref={dialog} className="signout-dialog" role="dialog" aria-modal="true" aria-labelledby="shared-confirm-title">
  <div className="signout-icon"><AlertTriangle size={22}/></div><span className="eyebrow">PLEASE CONFIRM</span>
  <h2 id="shared-confirm-title">{request.title}</h2><p>{request.message}</p>
- <div className="signout-actions"><button onClick={()=>close(false)}>{request.cancelLabel||'Cancel'}</button><button onClick={()=>close(true)}>{request.confirmLabel||'Confirm'}</button></div>
+ {request.textInput&&<textarea rows={3} aria-label={request.message}/>}
+ <div className="signout-actions"><button onClick={()=>close(false)}>{request.cancelLabel||'Cancel'}</button><button onClick={()=>close(request.textInput?dialog.current.querySelector("textarea").value:true)}>{request.confirmLabel||'Confirm'}</button></div>
  </section></div>}</>;
 }
 

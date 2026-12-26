@@ -53,3 +53,21 @@ html:has(.modal-backdrop, .confirm-backdrop, .rm-overlay, .spotlight-message-ove
 }
 /* A lightbox also needs to sit above the fixed public header. */
 .gallery-lightbox { z-index: 1000; }
+
+/* Keep confirmations centred even when other mobile panels use bottom sheets. */
+body :is(.confirm-backdrop,.signout-overlay,.auth-notice-backdrop) {
+  position:fixed; inset:0; display:grid; place-items:center;
+  grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr);
+  padding: max(16px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+  box-sizing:border-box; z-index:10000;
+}
+body :is(.confirm-backdrop,.signout-overlay,.auth-notice-backdrop) > section,
+body dialog.subscription-dialog {
+  position:relative; inset:auto; margin:auto; width:min(100%,460px);
+  max-height:100%; overflow:auto; overscroll-behavior:contain; box-sizing:border-box;
+}
+body dialog.subscription-dialog {
+  position:fixed; inset:0; width:min(460px,100% - 32px); max-height:calc(100dvh - 32px);
+}
+.signout-dialog textarea {width:100%; box-sizing:border-box; font:inherit; padding:12px; border:1px solid #bec9d4; border-radius:10px; margin-bottom:16px}
+html:has(dialog.subscription-dialog[open]) {overflow:hidden}

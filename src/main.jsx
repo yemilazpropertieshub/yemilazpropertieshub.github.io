@@ -2,7 +2,7 @@ import {PropertyActivity} from './PropertyActivity';
 import {LocalDrafts} from './LocalDrafts';
 const WorkspaceToolsChunk=React.lazy(()=>import('./WorkspaceTools').then(m=>({default:m.WorkspaceTools})));
 function WorkspaceTools(props){return <React.Suspense fallback={<PageLoadingScreen/>}><WorkspaceToolsChunk {...props}/></React.Suspense>;}
-import {WorkspaceSafety,SecurityCentre,WorkspaceLoading,askConfirmation} from './WorkspaceSafety';
+import {WorkspaceSafety,SecurityCentre,WorkspaceLoading,askConfirmation,askForText} from './WorkspaceSafety';
 const SettlementCentreChunk=React.lazy(()=>import('./SettlementCentre').then(m=>({default:m.SettlementCentre})));
 function SettlementCentre(props){return <React.Suspense fallback={<PageLoadingScreen/>}><SettlementCentreChunk {...props}/></React.Suspense>;}
 const OfflinePaymentReviewChunk=React.lazy(()=>import('./SettlementCentre').then(m=>({default:m.OfflinePaymentReview})));
@@ -447,6 +447,30 @@ function scrollToPublicProfileSettings(attempt = 0) {
   settings.focus({ preventScroll: true });
 }
 
+// Keep navigation with this history entry. Never persist form values or approvals.
+const refreshed = performance.getEntriesByType('navigation')[0]?.type === 'reload'
+  ? history.state?.ymzView : null;
+
+function restorePosition(y) {
+  if (!y) return;
+  const observer = new ResizeObserver(move);
+  const events = ['pointerdown','wheel','keydown','touchstart'];
+  const timer = setTimeout(stop, 8000);
+  function stop() {
+    clearTimeout(timer);
+    observer.disconnect();
+    events.forEach(name => window.removeEventListener(name, stop, true));
+  }
+  function move() {
+    window.scrollTo({top:y,behavior:'instant'});
+    if (Math.abs(window.scrollY-y)<2) stop();
+  }
+  events.forEach(name => window.addEventListener(name, stop, true));
+  observer.observe(document.body);
+  move();
+  return stop;
+}
+
 function App() {
   const [page, setPageState] = useState(() => { const search = new URLSearchParams(window.location.search); const adminPage = search.get('adminPage'); return search.get('portal') === 'admin' ? (!adminPage || adminPage === 'Overview' ? 'Platform overview' : adminPage) : 'Overview'; });
   const pageTrail=useRef([]);
@@ -464,12 +488,14 @@ function App() {
   }
   function navigatePage(next){
     if(typeof next!=='string'||next===currentPage.current) return;
+    pendingScroll.current?.();
     pageTrail.current.push(currentPage.current);
     currentPage.current=next;
     setCanGoBack(true);setPageState(next);
     window.scrollTo({top:0,behavior:'auto'});
   }
   function goToPreviousPage(){
+    pendingScroll.current?.();
     const previous=pageTrail.current.pop();
     if(!previous) return;
     currentPage.current=previous;setPageState(previous);
@@ -822,7 +848,7 @@ function App() {
   async function setAccountStatus(person) {
     if (!person.user_id) { setToast('No login account is linked to this directory record yet.'); return; }
     const next = person.account_status === 'suspended' ? 'active' : 'suspended';
-    const reason = next === 'suspended' ? window.prompt(`Reason for suspending ${person.full_name || person.email || 'this account'}?`) : null;
+    const reason = next === 'suspended' ? await askForText(`Reason for suspending ${person.full_name || person.email || 'this account'}?`) : null;
     if (next === 'suspended' && reason === null) return;
     if (next === 'suspended' && !reason.trim()) { setToast('Enter a reason before suspending this account.'); return; }
     const { error } = await supabase.rpc('set_platform_account_status', { p_user_id: person.user_id, p_status: next, p_reason: reason });
@@ -1065,12 +1091,6 @@ function App() {
     if (page === 'Complaints' && !isPlatformAdmin && !platformPermissions.includes('complaints_read')) request = request.eq('landlord_id', auth.id);
     request.then(({ data, error }) => { if (error) setToast(error.message); else setRecords((data || []).map((item) => ({ ...item, property_name: propertyRecords.find((property) => property.id === item.property_id)?.name || 'Property listing', staff_name: staffRecords.find((staff) => staff.id === item.staff_id)?.full_name || 'Team member', tenant_name: tenants.find((tenant) => tenant.id === item.tenant_id)?.full_name || '—' }))); });
   }, [auth, page, propertyRecords, paymentRecords, staffRecords, tenants, isPlatformAdmin, platformPermissions]);
-
-  useEffect(() => {
-    if (!auth || !adminChecked || new URLSearchParams(window.location.search).get('portal') !== 'admin' || isPlatformAdmin) return;
-    const firstWorkPage = platformPermissions.includes('wanted_requests_manage') ? 'Property request inbox' : platformPermissions.includes('listing_verification') ? 'Listing verification' : platformPermissions.includes('complaints_read') ? 'Complaints' : 'Account upgrade review';
-    setPage(firstWorkPage);
-  }, [auth, adminChecked, isPlatformAdmin, platformPermissions]);
 
   useEffect(() => {
     if (!activeComplaint || !supabase) { setComplaintMessages([]); return; }
@@ -1854,9 +1874,54 @@ function App() {
     ...(isPlatformAdmin || isPlatformReviewer ? [['Account upgrade review', ShieldCheck]] : []),
   ];
   const showAdministrationOnly = !adminLandlordMode && (portal === 'admin' || isPlatformAdmin);
-  useEffect(() => {
-    if (portal !== 'admin' && isPlatformAdmin && !adminLandlordMode && page === 'Overview') setPage('Platform overview');
-  }, [portal, isPlatformAdmin, adminLandlordMode, page]);
+  const restored = useRef(false);
+  const pendingScroll = useRef(null);
+  useEffect(()=>()=>pendingScroll.current?.(),[]);
+  React.useLayoutEffect(() => {
+    if (authChecking || (auth && !adminChecked)) return;
+    const staff = auth && portal==='admin' && !isPlatformAdmin;
+    const permitted = adminNavigationLinks.map(([route])=>route);
+    if (!restored.current) {
+      restored.current=true;
+      const saved=refreshed;
+      if (saved && saved.user===(auth?.id||null) && (!auth || saved.role===accountRole)) {
+        const landlordMode=isPlatformAdmin && saved.landlordMode;
+        const routes=showAdministrationOnly && !landlordMode
+          ? [...permitted,...(isPlatformAdmin?['Platform overview']:[])]
+          : nav.flatMap(group=>group.links.map(([route])=>route));
+        if (auth && routes.includes(saved.page)) {
+          setAdminLandlordMode(!!landlordMode);
+          currentPage.current=saved.page;
+          setPageState(saved.page);
+          pageTrail.current=(saved.trail||[]).filter(name=>routes.includes(name));
+          setCanGoBack(pageTrail.current.length>0);
+        }
+        setShowComplaintRoom(!!saved.complaint);
+        if (!staff || permitted.includes(currentPage.current)) {
+          const frame=requestAnimationFrame(()=>{pendingScroll.current=restorePosition(saved.y);});
+          pendingScroll.current=()=>cancelAnimationFrame(frame);
+          return;
+        }
+      }
+    }
+    if (staff && permitted.length && !permitted.includes(currentPage.current)) {
+      currentPage.current=permitted[0];
+      setPageState(permitted[0]);
+    } else if (isPlatformAdmin && !adminLandlordMode && currentPage.current==='Overview') {
+      currentPage.current='Platform overview';
+      setPageState('Platform overview');
+    }
+  },[authChecking,adminChecked,auth?.id,accountRole,isPlatformAdmin,platformPermissions,isPlatformReviewer,adminLandlordMode,portal,page]);
+  useEffect(()=>{
+    function saveView(){
+      history.replaceState({...history.state,ymzView:{
+        user:auth?.id||null,role:accountRole,page,landlordMode:adminLandlordMode,
+        trail:pageTrail.current.slice(-50),complaint:showComplaintRoom,y:window.scrollY
+      }},'');
+    }
+    window.addEventListener('pagehide',saveView);
+    return ()=>window.removeEventListener('pagehide',saveView);
+  },[auth?.id,accountRole,page,adminLandlordMode,showComplaintRoom]);
   const roommateView = new URLSearchParams(window.location.search).get('view') === 'roommates' || (portal === 'account' && new URLSearchParams(window.location.search).get('section') === 'roommates');
   if (restoringWorkspace) return <AuthLoadingScreen onContinue={()=>window.location.replace(window.location.pathname+'?home=1')}/>;
   if (roommateView && authChecking) return <AuthLoadingScreen onContinue={() => setAuthChecking(false)}/>;
@@ -1866,6 +1931,7 @@ function App() {
   if (portal === 'admin' && auth && (!adminChecked || (!isPlatformAdmin && !platformPermissions.length && !isPlatformReviewer))) return <AdminAccessScreen checking={!adminChecked} onSignOut={confirmSignOut}/>;
   if (portal === 'review' && auth && (!adminChecked || !isPlatformReviewer)) return <AdminAccessScreen checking={!adminChecked} onSignOut={confirmSignOut}/>;
 
+  if (new URLSearchParams(window.location.search).get('home') === '1' && showComplaintRoom) return <PublicComplaintRoom properties={publicListings} onBack={()=>setShowComplaintRoom(false)} onSubmit={submitComplaint}/>;
   if (new URLSearchParams(window.location.search).get('home') === '1') return <div className="brand-site theme-jade"><PropertyHelpAssistant/><PublicLanding domainBrand={domainBrand} properties={publicListings} listingLoad={publicListingLoad} onRetry={()=>setPublicListingRefresh(n=>n+1)} onSignIn={()=>window.location.assign(window.location.pathname+'?portal=account')} onComplaint={()=>setShowComplaintRoom(true)}/></div>;
   if (!auth) return <div className="brand-site theme-jade"><BrandWatermark logo="horizon"/><PropertyHelpAssistant/>
     {portal === 'admin' || portal === 'account'
@@ -2136,9 +2202,10 @@ function PublicMemberProfileDialog({ member, onClose, onMessage }) {
 }
 
 function PublicLanding({ domainBrand, properties, listingLoad, onRetry, onSignIn, onComplaint }) {
+  const listingView=useRef(refreshed && history.state?.listingView || {}).current;
   const [policyPage, setPolicyPage] = useState(() => window.location.hash === '#about-us' ? 'about-us' : window.location.hash === '#short-lets' ? 'short-lets' : window.location.hash.startsWith('#policy=') ? decodeURIComponent(window.location.hash.slice(8)) : window.location.hash.startsWith('#feature=') ? decodeURIComponent(window.location.hash.slice(9)) : '');
   const [publicMenuOpen, setPublicMenuOpen] = useState(false);
-  const [showAllListings, setShowAllListings] = useState(false);
+  const [showAllListings, setShowAllListings] = useState(listingView.showAllListings ?? false);
   useEffect(() => { const sync = () => setPolicyPage(window.location.hash === '#about-us' ? 'about-us' : window.location.hash === '#short-lets' ? 'short-lets' : window.location.hash.startsWith('#policy=') ? decodeURIComponent(window.location.hash.slice(8)) : window.location.hash.startsWith('#feature=') ? decodeURIComponent(window.location.hash.slice(9)) : ''); window.addEventListener('hashchange', sync); window.addEventListener('popstate', sync); return () => { window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync); }; }, []);
   useEffect(() => { const policy = PUBLIC_POLICIES.find((item) => item.id === policyPage); const feature = PUBLIC_FEATURES.find((item) => item.id === policyPage); document.title = policy ? `${policy.title} | Yemilaz Properties` : feature ? `${feature.title} | Yemilaz Properties` : policyPage === 'about-us' ? 'About us | Yemilaz Properties' : policyPage === 'short-lets' ? 'Short stays | Yemilaz Properties' : 'Yemilaz Properties | Find your place'; }, [policyPage]);
   function openPolicy(id) { window.history.pushState({}, '', `${window.location.pathname}${window.location.search}#policy=${id}`); setPolicyPage(id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -2149,11 +2216,11 @@ function PublicLanding({ domainBrand, properties, listingLoad, onRetry, onSignIn
   function openAbout() { window.history.pushState({}, '', `${window.location.pathname}${window.location.search}#about-us`); setPolicyPage('about-us'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   function closeAbout() { window.history.pushState({}, '', `${window.location.pathname}${window.location.search}#top`); setPolicyPage(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   function closePolicy() { window.history.pushState({}, '', `${window.location.pathname}${window.location.search}#support`); setPolicyPage(''); window.setTimeout(() => document.getElementById('support')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0); }
-  const [filters, setFilters] = useState({ country: '', state: '', city: '', listing_type: '', property_type: '', min: '', max: '' });
+  const [filters, setFilters] = useState(listingView.filters ?? { country: '', state: '', city: '', listing_type: '', property_type: '', min: '', max: '' });
   const [heroLocation,setHeroLocation] = useState({state:'',city:'',area:''});
   const clearFilters = () => {setBrowseCategory('');setSavedOnly(false);setFilters({country:'',state:'',city:'',area:'',listing_type:'',property_type:'',intended_use:'',min:'',max:''});};
   const removeFilter = key => setFilters(f=>({...f,[key]:''}));
-  const [browseCategory, setBrowseCategory] = useState('');
+  const [browseCategory, setBrowseCategory] = useState(listingView.browseCategory ?? '');
   function browsePropertyCategory(category) {
     setBrowseCategory(category);
     setFilters({ country:'', state:'', city:'', listing_type:'', property_type:'', min:'', max:'' });
@@ -2182,20 +2249,20 @@ function PublicLanding({ domainBrand, properties, listingLoad, onRetry, onSignIn
     }).catch(() => { if (active) setFeaturedMembers([]); });
     return () => { active = false; };
   }, []);
-  const [mapMode, setMapMode] = useState(false);
+  const [mapMode, setMapMode] = useState(listingView.mapMode ?? false);
   const [selected, setSelected] = useState(null);
   const [leadMode, setLeadMode] = useState('');
   const [leadMessage, setLeadMessage] = useState('');
   const [wantedOpen, setWantedOpen] = useState(false);
   const [wantedMessage, setWantedMessage] = useState('');
   const [favourites, setFavourites] = useState(() => { try { return JSON.parse(localStorage.getItem('yemilaz-favourites') || '[]'); } catch { return []; } });
-  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(listingView.savedOnly ?? false);
   const [comparison,setComparison] = useState(() => { try { const saved=JSON.parse(localStorage.getItem('yemilaz-comparison')||'[]'); return Array.isArray(saved)?saved.slice(0,3):[]; } catch { return []; } });
   useEffect(() => { try { localStorage.setItem('yemilaz-comparison',JSON.stringify(comparison)); } catch {} }, [comparison]);
   const [compareOpen,setCompareOpen] = useState(false);
   const [compareMessage,setCompareMessage] = useState('');
-  const [layout,setLayout] = useState('grid');
-  const [sort,setSort] = useState('default');
+  const [layout,setLayout] = useState(listingView.layout ?? 'grid');
+  const [sort,setSort] = useState(listingView.sort ?? 'default');
   const [helpQuery,setHelpQuery] = useState('');
   function toggleCompare(id) {
     setComparison(current => {
@@ -2238,7 +2305,17 @@ function PublicLanding({ domainBrand, properties, listingLoad, onRetry, onSignIn
     window.history.replaceState({}, '', '#homes');
   }
 
-  useEffect(() => { setShowAllListings(false); }, [filters, browseCategory, savedOnly, sort]);
+  const previousSearch=useRef([filters,browseCategory,savedOnly,sort]);
+  useEffect(()=>{
+    const next=[filters,browseCategory,savedOnly,sort];
+    if(next.some((v,i)=>v!==previousSearch.current[i]))setShowAllListings(false);
+    previousSearch.current=next;
+  },[filters,browseCategory,savedOnly,sort]);
+  useEffect(()=>{
+    const save=()=>history.replaceState({...history.state,listingView:{filters,browseCategory,savedOnly,sort,layout,mapMode,showAllListings}},'');
+    window.addEventListener('pagehide',save);
+    return ()=>window.removeEventListener('pagehide',save);
+  },[filters,browseCategory,savedOnly,sort,layout,mapMode,showAllListings]);
   const locatedListing = visibleListings.find((item) => Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude)));
   const mapQuery = locatedListing ? `${locatedListing.latitude},${locatedListing.longitude}` : [filters.city, filters.state, filters.country].filter(Boolean).join(', ') || visibleListings.map((item) => [item.city, item.state, item.country].filter(Boolean).join(', ')).join(' | ');
   const toggleFavourite = (propertyId) => setFavourites((current) => {
@@ -3369,7 +3446,7 @@ function TenantOperations({ auth, tenant, properties }) {
   }
   async function reply(event,item){event.preventDefault();const body=(replyDrafts[item.id]||'').trim();if(!body)return;setBusy(true);const {error}=await supabase.from('maintenance_request_updates').insert({owner_id:tenant.owner_id,request_id:item.id,tenant_id:tenant.id,author_id:auth.id,body});setBusy(false);if(error)setMessage(error.message);else{setReplyDrafts((all)=>({...all,[item.id]:''}));setMessage('Update sent to your property manager.');refresh();}}
   async function requestProfile(event){event.preventDefault();const form=event.currentTarget,values=new FormData(form);setBusy(true);const {error}=await supabase.from('tenant_profile_requests').insert({owner_id:tenant.owner_id,tenant_id:tenant.id,requester_id:auth.id,field_name:values.get('field_name'),requested_value:String(values.get('requested_value')).trim(),note:String(values.get('note')||'').trim()||null});setBusy(false);if(error)setMessage(error.message);else{setMessage('Correction request sent to your landlord for review.');form.reset();refresh();}}
-  async function signDocument(document){const signature=window.prompt('Type your full legal name to sign this document snapshot.');if(!signature?.trim())return;const {error}=await supabase.from('tenancy_signatures').insert({tenant_id:tenant.id,owner_id:tenant.owner_id,document_type:document.document_type,document_version:document.document_version,document_text:document.document_text,signer_id:auth.id,signer_role:'tenant',signer_name:tenant.full_name,signature_text:signature.trim()});if(error)setMessage(error.message);else{setMessage('Your signature and the current timestamp have been recorded.');refresh();}}
+  async function signDocument(document){const signature=await askForText('Type your full legal name to sign this document snapshot.');if(!signature?.trim())return;const {error}=await supabase.from('tenancy_signatures').insert({tenant_id:tenant.id,owner_id:tenant.owner_id,document_type:document.document_type,document_version:document.document_version,document_text:document.document_text,signer_id:auth.id,signer_role:'tenant',signer_name:tenant.full_name,signature_text:signature.trim()});if(error)setMessage(error.message);else{setMessage('Your signature and the current timestamp have been recorded.');refresh();}}
   if(!tenant)return null;
   async function openShared(path){const {data,error}=await supabase.storage.from('property-documents').createSignedUrl(path,60,{download:true});if(error)setMessage(error.message);else window.open(data.signedUrl,'_blank','noopener,noreferrer');}
   async function openEvidence(path){const {data,error}=await supabase.storage.from('maintenance-evidence').createSignedUrl(path,60);if(error)setMessage(error.message);else window.open(data.signedUrl,'_blank','noopener,noreferrer');}
@@ -3575,7 +3652,7 @@ function OperationsHub({ page, auth, tenants, properties, isAdmin, onRecordDocum
   async function openFile(path,bucket='property-documents'){const {data,error}=await supabase.storage.from(bucket).createSignedUrl(path,60);if(error)setFeedback(error.message);else window.open(data.signedUrl,'_blank','noopener,noreferrer');}
   async function retryDelivery(row){setBusy(true);await onRetryDelivery(row.tenant_id,{recipientEmail:row.recipient_email,retryOf:row.id});setBusy(false);load();}
   async function publishNotice(event){event.preventDefault();const form=event.currentTarget;const fd=new FormData(form);const propertyId=fd.get('property_id')||null;const title=String(fd.get('title')).trim();const body=String(fd.get('body')).trim();setBusy(true);const {data,error}=await supabase.from('property_notices').insert({owner_id:auth.id,created_by:auth.id,property_id:propertyId,title,body,priority:fd.get('priority')}).select().single();setBusy(false);if(error)setFeedback(error.message);else{const linkedTenants=tenants.filter(tenant=>propertyId?tenant.property_id===propertyId:true);let deliveryError='';for(const tenant of linkedTenants){const pdf=await onRecordDocument({type:'property_notice',title:`Property notice: ${title}`,summary:body,tenantId:tenant.id,propertyId:tenant.property_id,details:[{label:'Notice priority',value:data.priority},{label:'Published',value:new Date(data.created_at||Date.now()).toLocaleDateString('en-NG')}]});if(!pdf.ok)deliveryError=pdf.error;}form.reset();setFeedback(deliveryError?`Notice published. PDF/email copy needs attention: ${deliveryError}`:'Notice published. Labelled PDF copies were emailed and saved for linked tenants.');load();}}
-  async function reviewProfileRequest(request,approve){const response=window.prompt(approve?'Optional note for the tenant:':'Reason for declining this request:');if(response===null)return;setBusy(true);const {error}=await supabase.rpc('review_tenant_profile_request',{p_request_id:request.id,p_approve:approve,p_response:response});setBusy(false);if(error)setFeedback(error.message);else{setFeedback(approve?'Correction approved and tenant profile updated.':'Correction request declined.');load();}}
+  async function reviewProfileRequest(request,approve){const response=await askForText(approve?'Optional note for the tenant:':'Reason for declining this request:');if(response===null)return;setBusy(true);const {error}=await supabase.rpc('review_tenant_profile_request',{p_request_id:request.id,p_approve:approve,p_response:response});setBusy(false);if(error)setFeedback(error.message);else{setFeedback(approve?'Correction approved and tenant profile updated.':'Correction request declined.');load();}}
   const headings={'Audit history':'Audit history','Security & privacy':'Security and privacy','Property documents':'Property files','Inspections':'Property inspections','Property incidents':'Incident reports','Email delivery':'Document delivery history','Property messages':'Property messages','Property notices':'Property updates','Tenant profile requests':'Tenant profile corrections'};
   return <section className="management"><div className="welcome-row"><div><div className="eyebrow">OPERATIONS</div><h1>{headings[page]}</h1><p>{page==='Audit history'?'Review who changed important records and when.':page==='Security & privacy'?'Choose optional account security and submit a data request.':page==='Property documents'?'Store private tenancy, inspection, ownership and invoice files.':page==='Inspections'?'Record move-in, routine and move-out property condition checks.':page==='Property incidents'?'Review safety, damage and urgent property reports submitted by caretakers.':page==='Email delivery'?'See the status of tenant document email attempts.':page==='Property notices'?'Publish updates to everyone or tenants at a selected property.':page==='Tenant profile requests'?'Review requests from tenants to correct their profile details.':'Keep tenant and landlord conversations in a property-linked message thread.'}</p></div></div>
   {page==='Security & privacy'&&<><section className="panel operations-card"><h2>Optional two-step verification</h2><p>This extra sign-in step is optional. You can enable or disable it for this account.</p>{mfa?<button className="secondary-button" onClick={mfaDisable}>Turn off two-step verification</button>:!mfaData?<button className="primary-button" onClick={mfaStart} disabled={busy}>{busy?'Preparing…':'Enable two-step verification'}</button>:<div className="mfa-enrol"><p>Scan this QR code with an authenticator app, then enter its six-digit code.</p><img alt="Authenticator setup QR code" src={mfaData.totp.qr_code}/><code>{mfaData.totp.secret}</code><form onSubmit={mfaVerify}><label>Verification code<input value={otp} onChange={e=>setOtp(e.target.value)} inputMode="numeric" autoComplete="one-time-code" required minLength="6" maxLength="6"/></label><button className="primary-button" disabled={busy}>Verify and enable</button></form></div>}{mfa&&<span className="invite-status">Enabled on this account</span>}</section><section className="panel operations-card"><h2>Privacy request</h2><p>Request access to, correction of, or deletion of personal information associated with your account.</p><form className="maintenance-create" onSubmit={submitPrivacy}><label>Full name<input required name="full_name" defaultValue={auth.user_metadata?.full_name||''}/></label><label>Request type<select name="request_type"><option value="access">Access / copy of my information</option><option value="correction">Correct my information</option><option value="deletion">Delete my information</option><option value="other">Other privacy question</option></select></label><label>Details<textarea required name="details" minLength="10" maxLength="3000" rows="3"/></label><button className="primary-button" disabled={busy}>Submit request</button></form></section>{isAdmin&&<section className="panel operations-card"><h2>Administrator privacy-request queue</h2><div className="table-wrap"><table><thead><tr><th>REQUESTER</th><th>TYPE</th><th>DETAILS</th><th>STATUS</th><th>SUBMITTED</th></tr></thead><tbody>{pageRows.map(r=><tr key={r.id}><td>{r.full_name}<small className="directory-subline">{r.email}</small></td><td>{r.request_type}</td><td>{r.details}</td><td><select value={r.status} onChange={async e=>{const status=e.target.value;const {error}=await supabase.from('privacy_requests').update({status,resolved_at:status==='completed'?new Date().toISOString():null}).eq('id',r.id);if(error)setFeedback(error.message);else load();}}><option value="new">New</option><option value="reviewing">Reviewing</option><option value="completed">Completed</option><option value="declined">Declined</option></select></td><td>{new Date(r.created_at).toLocaleDateString()}</td></tr>)}</tbody></table>{!rows.length&&<EmptyState title="No privacy requests" text="Submitted data requests will appear here."/>}</div></section>}</>}
@@ -3830,7 +3907,7 @@ function PlatformUpgradeReview({ client, isAdmin = false, onBack, onManageStaff 
   const [requests,setRequests]=useState([]);const [historyView,setHistoryView]=useState('pending');const [roleFilter,setRoleFilter]=useState('all'),[dateFilter,setDateFilter]=useState('all');const pendingRequests=requests.filter(item=>(historyView==='all'||(historyView==='pending'?['pending','reviewing'].includes(item.status):['approved','declined'].includes(item.status)))&&(roleFilter==='all'||item.target_role===roleFilter)&&(dateFilter==='all'||new Date(item.created_at).getTime()>=Date.now()-Number(dateFilter)*86400000));const {pageItems:pageRequests,controls:upgradePagination}=usePaginatedItems(pendingRequests, 'upgrade requests');const [reviewers,setReviewers]=useState([]);const [staffEmail,setStaffEmail]=useState('');const [feedback,setFeedback]=useState('');const [busyId,setBusyId]=useState('');
   async function load(){if(!client)return;const {data,error}=await client.from('account_upgrade_requests').select('*').order('created_at',{ascending:false});if(error)setFeedback(`Could not load the account upgrade queue: ${error.message}`);else setRequests(data||[]);if(isAdmin){const {data:reviewerRows,error:reviewerError}=await client.rpc('list_platform_account_reviewers');if(reviewerError)setFeedback(`Could not load review staff: ${reviewerError.message}`);else setReviewers(reviewerRows||[]);}}
   useEffect(()=>{load();},[isAdmin]);
-  async function decide(item,decision,suppliedNote){let note=suppliedNote||'';if(decision==='declined'&&!note.trim()){note=window.prompt('Reason for declining this account upgrade:')??null;if(note===null)return;}if(decision==='declined'&&!note.trim()){setFeedback('Add a short reason before declining the request.');return;}setBusyId(item.id);const {error}=await client.rpc('review_account_upgrade',{p_request_id:item.id,p_decision:decision,p_notes:note});setBusyId('');if(error)setFeedback(`Could not update this request: ${error.message}`);else{setFeedback(decision==='approved'?'Profile approved. It will be added to the user’s account alongside their existing roles after refresh.':decision==='declined'?'Request declined.':'Request marked as reviewing.');await load();}}
+  async function decide(item,decision,suppliedNote){let note=suppliedNote||'';if(decision==='declined'&&!note.trim()){note=await askForText('Reason for declining this account upgrade:')??null;if(note===null)return;}if(decision==='declined'&&!note.trim()){setFeedback('Add a short reason before declining the request.');return;}setBusyId(item.id);const {error}=await client.rpc('review_account_upgrade',{p_request_id:item.id,p_decision:decision,p_notes:note});setBusyId('');if(error)setFeedback(`Could not update this request: ${error.message}`);else{setFeedback(decision==='approved'?'Profile approved. It will be added to the user’s account alongside their existing roles after refresh.':decision==='declined'?'Request declined.':'Request marked as reviewing.');await load();}}
   async function openEvidence(path){const {data,error}=await client.storage.from('account-upgrade-evidence').createSignedUrl(path,90,{download:true});if(error)setFeedback(error.message);else window.open(data.signedUrl,'_blank','noopener,noreferrer');}
   async function assignReviewer(event){event.preventDefault();const email=String(new FormData(event.currentTarget).get('email')||'').trim();const {error}=await client.rpc('set_platform_account_reviewer',{p_email:email,p_enabled:true});if(error)setFeedback(error.message);else{setFeedback('Platform staff reviewer assigned.');setStaffEmail('');await load();}}
   async function removeReviewer(email){const {error}=await client.rpc('set_platform_account_reviewer',{p_email:email,p_enabled:false});if(error)setFeedback(error.message);else{setFeedback('Reviewer access removed.');await load();}}
