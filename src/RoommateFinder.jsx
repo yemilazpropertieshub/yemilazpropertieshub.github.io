@@ -17,6 +17,8 @@ export default function RoommateFinder({ client, auth, onSignIn, onBack, isAdmin
   const [tab,setTab] = useState(()=>{
     const saved=history.state?.roomView;
     const allowed=['browse','safety',...(auth?['inbox','viewings']:[]),...(isAdmin?['reports']:[])];
+    const tabLink=new URLSearchParams(location.search).get('tab');
+    if(!saved && allowed.includes(tabLink))return tabLink;
     return saved?.user===(auth?.id||null)&&allowed.includes(saved.tab)?saved.tab:'browse';
   });
   useEffect(()=>{
