@@ -1,0 +1,17 @@
+.public-site .yp-info{max-width:1100px;margin:auto;padding:clamp(18px,4vw,48px) clamp(16px,4vw,42px) 48px;color:#142f43;overflow-wrap:anywhere}
+.yp-info>header{margin:18px 0;padding:clamp(24px,5vw,56px);background:radial-gradient(circle at 100% 0,#8162ab55,transparent 60%),#142f43;border-radius:22px}
+.public-site .yp-info header span{color:#e1d2fb;font-size:12px;font-weight:700;letter-spacing:.15em}
+.public-site .yp-info header h1{font-size:clamp(32px,5vw,54px);color:white;letter-spacing:-.04em;margin:12px 0}
+.public-site .yp-info p{font-size:16px;line-height:1.65;color:#485c70;margin:8px 0 16px;max-width:65ch}
+.public-site .yp-info header p{color:#edf1fa}
+.yp-cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+.yp-cards article,.yp-info aside{padding:clamp(20px,3vw,32px);border:1px solid #dedbe5;background:white;border-radius:18px;display:flex;flex-direction:column;align-items:flex-start}
+.yp-cards article>svg{color:#705097;background:#f1eaf8;padding:10px;box-sizing:content-box;border-radius:12px;margin-bottom:14px}
+.public-site .yp-info h2{font-size:21px;margin:0;line-height:1.25}
+.yp-info aside{margin-top:18px;background:#f4eff9;display:block}
+.yp-info :is(article,aside) button,.yp-info a,.yp-contact-link{display:inline-flex;gap:8px;align-items:center;border:0;background:transparent;padding:8px 0;min-height:44px;color:#603d88;font-size:15px;font-weight:700;text-align:left;margin-top:auto;cursor:pointer}
+.yp-info aside button{margin-right:20px}
+.public-site .yp-info header a{color:white;text-decoration:underline;text-underline-offset:5px}
+.yp-info :is(button,a):hover,.yp-contact-link:hover{text-decoration:underline}
+.yp-feature-search{display:grid;gap:6px;margin:16px 0;font-size:14px;font-weight:600}
+.yp-feature-search input{min-width:0;width:100%;box-sizing:border-box;font-size:16px;padding:12px 16px;background:white;border:1px solid #c7c2d1;border-radius:12px}
