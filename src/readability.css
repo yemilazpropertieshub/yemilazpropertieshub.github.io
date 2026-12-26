@@ -207,3 +207,17 @@ body:has(.app-shell .bottom-navigation){
 .nav-shortcuts{padding:8px 0;border-bottom:1px solid #e5dfeb}
 .nav-link mark{background:#e9dcfa;color:#49316b;border-radius:3px}
 @media(max-width:800px){.nav-pin{min-height:44px;width:40px}.nav-link-row .nav-link{min-height:44px}}
+
+.customer-pages,.portal-links{grid-column:1/-1;min-width:0;margin-block:12px}
+.customer-pages details{background:white;border:1px solid #ded9e8;border-radius:16px;box-shadow:0 4px 16px #19294308}
+.customer-pages summary,.customer-pages button{display:flex;align-items:center;gap:10px;min-height:48px;padding:12px 16px;color:#203550;cursor:pointer;overflow-wrap:anywhere}
+.customer-pages summary{list-style:none}
+.customer-pages summary::-webkit-details-marker{display:none}
+.customer-pages summary span{margin-left:auto;white-space:nowrap;font-weight:600;font-size:13px;color:#684887}
+.customer-pages summary svg{flex:none;color:#684887}
+.customer-pages details[open] summary svg:last-child{transform:rotate(180deg)}
+.customer-pages details>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px;border-top:1px solid #ece7f1;padding:8px}
+.customer-pages button{justify-content:space-between;background:transparent;border:0;border-radius:10px;text-align:left;font:inherit}
+.customer-pages button:hover,.customer-pages button[aria-current]{background:#f1ebfa;color:#563779}
+.customer-pages button[aria-current]{font-weight:700}
+.portal-links{display:flex;flex-wrap:wrap;gap:8px}

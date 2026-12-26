@@ -241,22 +241,72 @@ function BottomNavigation({ items, active, label = 'Quick navigation' }) {
   </nav>;
 }
 
-function PortalBottomNavigation({ items }) {
-  const [available, setAvailable] = useState([]);
+function useCustomerPages(auth, role, links) {
+  const read = () => {
+    const view = history.state?.customerPage;
+    return view?.user === auth.id && view.role === role ? view.id : 'home';
+  };
+  const [requested, setRequested] = useState(read);
   useEffect(() => {
-    const update = () => setAvailable(items.filter(item => document.getElementById(item.id)));
-    update();
-  }, [items.map(item => item.id).join('|')]);
-  const iconFor = (title) => /message/i.test(title) ? MessageCircle : /property|properties|tenancy/i.test(title) ? Building2 : /charge|payment/i.test(title) ? Wallet : /profile|account/i.test(title) ? UserRound : FileText;
-  const chosen = available.slice(0, 3);
-  if (!chosen.length) return null;
-  const messages = available.find(item => /messages/i.test(item.title));
-  if (messages && !chosen.some(item => item.id === messages.id)) chosen.push(messages);
-  return <BottomNavigation label="Portal quick navigation" items={chosen.map((item, index) => ({
-    label: item.title, Icon: iconFor(item.title),
-    onClick: () => document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }))}/>;
+    const restore = () => setRequested(read());
+    restore();
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, [role, auth.id]);
+  const pages = [{id:'home', title:'Dashboard'}, {id:'activity', title:'Activity & search'}, ...links];
+  const active = pages.some(page => page.id === requested) ? requested : 'home';
+  function go(id) {
+    if (id === 'Notifications' || id === 'portal-notifications' || id === 'staff-notifications') {
+      document.querySelector('.portal-header .notification-trigger')?.click();
+      return;
+    }
+    if (!pages.some(page => page.id === id) || active === id) return;
+    const open = () => {
+      history.pushState({...history.state, customerPage:{user:auth.id, role, id}}, '');
+      setRequested(id);
+      window.scrollTo({top:0, behavior:'instant'});
+      requestAnimationFrame(() => document.querySelector('.customer-pages summary')?.focus({preventScroll:true}));
+    };
+    if (window.dispatchEvent(new CustomEvent('workspace-before-navigate',{detail:open,cancelable:true}))) open();
+  }
+  return {active, pages, go};
 }
+
+function CustomerPages({active, pages, go}) {
+  const quick = [
+    ['home','Home',LayoutDashboard], ['staff-properties','Properties',Building2],
+    ['tenant-payments','Charges',Wallet], ['staff-documents','Files',FileText],
+    ['staff-private-messages','Messages',MessageCircle], ['tenant-complaints','Cases',CircleHelp],
+    ['account-profile-details','Profile',UserRound]
+  ].filter(([id]) => pages.some(page => page.id === id)).slice(0,4);
+  return <>
+    <nav className="customer-pages" aria-label="Portal pages">
+      <details key={active}>
+        <summary><Menu size={19}/><strong>{pages.find(page => page.id === active).title}</strong><span>All pages</span><ChevronDown size={16}/></summary>
+        <div>{pages.map(({id,title}) => <button type="button" key={id} aria-current={active===id?'page':undefined}
+          onClick={event => {event.currentTarget.closest('details').open=false; go(id);}}>
+          {title}{active===id && <Check size={16}/>}
+        </button>)}</div>
+      </details>
+    </nav>
+    <BottomNavigation active={active} items={quick.map(([key,label,Icon])=>({key,label,Icon,onClick:()=>go(key)}))}/>
+  </>;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function confirmSignOut() {
   window.dispatchEvent(new CustomEvent('request-sign-out'));
@@ -354,13 +404,13 @@ function BrandingFields({ profile, defaultBusinessName = 'Yemilaz Properties' })
 }
 
 const nav = [
-  { title: 'Dashboard', links: [['Overview', LayoutDashboard, 'Dashboard']] },
+  { title: 'Dashboard', links: [['Overview', LayoutDashboard, 'Dashboard'], ['Activity centre', Search], ['Portfolio summary', Building2], ['Dashboard advertisements', FileText]] },
   { title: 'Portfolio & tenancy', links: [['Properties', Building2], ['Tenants', Users], ['Rent schedule', CalendarDays, 'Rent & lease schedule'], ['Renewal timeline', CalendarDays], ['Payments & charges', Wallet], ['Payment reconciliation', FileText], ['Property insights', Sparkles, 'Portfolio insights']] },
   { title: 'Property operations', links: [['Maintenance', Wrench], ['Inspections', Check], ['Property incidents', ShieldCheck, 'Incident reports'], ['Property notices', Bell, 'Property updates'], ['Complaints', CircleHelp]] },
   { title: 'Lettings & enquiries', links: [['Short-stay calendar', CalendarDays], ['Short-let requests', CalendarDays, 'Short-stay enquiries'], ['Enquiries', FileText, 'Listing enquiries'], ['Lead pipeline', SlidersHorizontal, 'Enquiry pipeline'], ['Property journeys', MapPin, 'Property journeys'], ['Public profile enquiries', MessageCircle, 'Public profile messages'], ['Property requests', FileText, 'Property wanted requests'], ['Viewing requests', CalendarDays], ['Viewing calendar', CalendarDays], ['Listing reports', ShieldCheck]] },
   { title: 'People & team', links: [['Guarantors', ShieldCheck], ['Caretakers', KeyRound], ['Agents', Users], ['Lawyers', ShieldCheck], ['Staff payments', Wallet]] },
   { title: 'Messages & records', links: [['Property messages', MessageCircle, 'Messages'], ['Notifications', Bell], ['Financial statements', Wallet], ['Tenant onboarding', FileText, 'Tenant onboarding'], ['Documents & signatures', PenLine, 'Agreements & signatures'], ['Property documents', FileText, 'Property files'], ['Email delivery', Bell, 'Document delivery']] },
-  { title: 'Account & oversight', links: [['Landlord profile', UserRound], ['Identity & verification', ShieldCheck], ['Community spotlight', Sparkles], ['Security & privacy', ShieldCheck], ['Tenant profile requests', UserRound, 'Tenant profile corrections'], ['Audit history', Clock3], ['Account upgrades', UserRound, 'Role change requests']] },
+  { title: 'Account & oversight', links: [['Landlord profile', UserRound], ['Rent settlements', Wallet], ['Document settings', FileText], ['Reminder settings', Bell], ['Domain settings', Building2], ['Identity & verification', ShieldCheck], ['Community spotlight', Sparkles], ['Security & privacy', ShieldCheck], ['Tenant profile requests', UserRound, 'Tenant profile corrections'], ['Audit history', Clock3], ['Account upgrades', UserRound, 'Role change requests']] },
 ];
 const navLabels = Object.fromEntries(nav.flatMap(({ links }) => links.map(([route, , label]) => [route, label || route])));
 const portalRoleLabels = { landlord: 'Landlord', property_developer: 'Property developer', tenant: 'Tenant', agent: 'Agent', caretaker: 'Caretaker', lawyer: 'Lawyer', property_seeker: 'Property seeker', complainant: 'Community member' };
@@ -477,7 +527,7 @@ function App() {
   const currentPage=useRef(page);
   const [canGoBack,setCanGoBack]=useState(false);
   useEffect(()=>{
-    const go=e=>navigatePage(e.detail);
+    const go=e=>typeof e.detail === "function" ? e.detail() : navigatePage(e.detail);
     window.addEventListener('workspace-navigate-approved',go);
     return()=>window.removeEventListener('workspace-navigate-approved',go);
   },[]);
@@ -925,10 +975,16 @@ function App() {
       document_templates: Object.fromEntries(['agreement', 'rules', 'handover', 'guide', 'schedule', 'ledger', 'contacts', 'overview', 'receipt'].map((key) => [key, String(form.get(`template_${key}`) || '')])),
     };
     setSaving(true);
-    const { data, error } = await supabase.from('landlord_profiles').upsert(profile).select().single();
+    const { lawyer_name, lawyer_email, agreement_terms, house_rules, document_templates, ...contacts } = profile;
+    const editingDocuments = event.currentTarget.dataset.section === 'documents';
+    const table = supabase.from('landlord_profiles');
+    const query = editingDocuments
+      ? table.update({lawyer_name, lawyer_email, agreement_terms, house_rules, document_templates, updated_at:profile.updated_at}).eq('user_id',auth.id)
+      : table.upsert(landlordProfile ? contacts : {...contacts, agreement_terms:DEFAULT_AGREEMENT_TERMS, house_rules:DEFAULT_PROPERTY_RULES});
+    const { data, error } = await query.select().single();
     setSaving(false);
     if (error) { setToast(error.message); return; }
-    setLandlordProfile(data); setToast('Landlord profile and document templates saved.');
+    setLandlordProfile(data); setToast(editingDocuments ? 'Document settings saved.' : 'Landlord profile saved.');
   }
 
   async function sendTenantPackets(tenantId, retry = null) {
@@ -1974,11 +2030,7 @@ function App() {
         {notificationsOpen && <NotificationsPopover notices={notifications} onRead={markNotificationRead} onClose={() => closeNotifications()} onViewAll={() => closeNotifications('Notifications')}/>}
         {auth && !showAdministrationOnly && <CurrentPlanBanner key={accountRole} client={supabase} role={accountRole}/>}
         {page === 'Properties' && auth && <PropertyActivity client={supabase} ownerId={auth.id}/>}
-        {page === 'Administrator security' && isPlatformAdmin ? <AdminSecuritySetup client={supabase}/> : showAdministrationOnly && !adminLandlordMode && page === 'Platform overview' ? <PlatformAdminHome links={adminNavigationLinks} onNavigate={setPage} isAdmin={isPlatformAdmin} permissions={platformPermissions} userId={auth?.id}/> : page === 'Profile standing' && portal === 'admin' && isPlatformAdmin ? <ProfileStandingAdminPage client={supabase}/> : page === 'Commercial billing' && isPlatformAdmin ? <CommercialBillingAdmin client={supabase}/> : page === 'Financial statements' && auth && !showAdministrationOnly ? <FinancialStatements payments={paymentRecords} client={supabase} ownerId={auth.id} properties={propertyRecords}/> : page === 'Service health' && isPlatformAdmin ? <><PlatformHealth client={supabase}/><SettlementCentre client={supabase} userId={auth.id} admin/></> : page === 'Tenant onboarding' && auth && !showAdministrationOnly ? <TenantOnboarding tenants={tenants} payments={paymentRecords} client={supabase} onNavigate={setPage}/> : page === 'Renewal timeline' && auth && !showAdministrationOnly ? <LeaseTimeline tenants={visibleTenants} onNavigate={setPage}/> : page === 'Short-stay calendar' && auth && !showAdministrationOnly ? <ShortStayCalendar client={supabase}/> : page === 'Property journeys' && auth && !showAdministrationOnly ? <PropertyJourneys client={supabase}/> : page === 'Lead pipeline' && auth && !showAdministrationOnly ? <LeadPipeline client={supabase} onNavigate={setPage}/> : page === 'Property request inbox' && (isPlatformAdmin || platformPermissions.includes('wanted_requests_manage')) ? <WantedRequestInbox client={supabase} mode="admin"/> : page === 'Platform staff' && isPlatformAdmin ? <PlatformStaffPage client={supabase}/> : page === 'Listing verification' && (isPlatformAdmin || platformPermissions.includes('listing_verification')) ? <ListingVerificationPage client={supabase}/> : page === 'Complaints' && portal === 'admin' && !isPlatformAdmin && platformPermissions.includes('complaints_read') ? <ComplaintInbox records={records} activeComplaint={activeComplaint} setActiveComplaint={setActiveComplaint} messages={complaintMessages} onSend={addComplaintMessage} onResolution={changeComplaintResolution} currentUserId={auth.id} onNew={() => {}} allowNew={false} readOnly unreadCounts={complaintUnreadCounts} onOpenComplaint={(item) => setActiveComplaint(item)}/> : ['Audit history','Security & privacy','Property documents','Inspections','Property incidents','Email delivery','Property messages','Property notices','Tenant profile requests'].includes(page) ? <OperationsHub page={page} auth={auth} tenants={tenants} properties={propertyRecords} isAdmin={isPlatformAdmin} onRecordDocument={sendRecordDocument} onRetryDelivery={sendTenantPackets}/> : page === 'Identity & verification' ? <><AccountProfileDetails auth={auth} role={accountRole}/><SecurityCentre client={supabase}/></> : page === 'Property insights' ? <PropertyInsights properties={propertyRecords} tenants={tenants} payments={paymentRecords} onNavigate={setPage} onExport={() => exportPortfolioCsv(propertyRecords, tenants, paymentRecords)}/> : page === 'Notifications' ? <NotificationsPage notices={notifications} onRead={markNotificationRead}/> : page === 'Payment reconciliation' ? <><PaymentReconciliationPage payments={paymentRecords} tenants={tenants} properties={propertyRecords} onNavigate={setPage}/><PaymentExceptionReview client={supabase} ownerId={auth?.id}/><OfflinePaymentReview client={supabase} ownerId={auth?.id}/></> : page === 'Rent schedule' ? <RentSchedulePage charges={paymentRecords} tenants={tenants} onNavigate={setPage} onSetTransactionPaid={setTransactionPaid}/> : page === 'Maintenance' ? <MaintenancePage records={records} properties={propertyRecords} tenants={tenants} staff={staffRecords} userId={auth?.id} onRecordDocument={sendRecordDocument} onSave={async (row, invoice) => { const { data, error } = await supabase.from('maintenance_requests').insert(row).select().single(); if (error) { setToast(error.message); return false; } let saved=data; if(invoice instanceof File&&invoice.size){if(invoice.size>20*1024*1024){setToast('Invoice must be smaller than 20 MB. Request saved without the file.');}else{const path=`${auth.id}/${data.id}/${invoice.name.replace(/[^\w.-]/g,'_')}`;const {error:uploadError}=await supabase.storage.from('maintenance-invoices').upload(path,invoice,{contentType:invoice.type});if(uploadError)setToast(`Request saved, but invoice upload failed: ${uploadError.message}`);else{const updated=await supabase.from('maintenance_requests').update({invoice_path:path}).eq('id',data.id).select().single();if(!updated.error)saved=updated.data;}}}setRecords((current) => [saved, ...current]); const tenant=tenants.find((item)=>item.id===saved.tenant_id); const pdf=await sendRecordDocument({type:'maintenance',title:`Maintenance request: ${saved.title}`,summary:saved.description,tenantId:saved.tenant_id,propertyId:saved.property_id,details:[{label:'Priority',value:saved.priority},{label:'Status',value:saved.status},{label:'Reported',value:dateLabel(saved.created_at?.slice(0,10))}]}); setToast(pdf.ok?'Maintenance request recorded. A labelled PDF copy was emailed and saved to property documents.':`Maintenance request recorded. PDF/email copy needs attention: ${pdf.error}`); return true; }} onUpdate={async (item, values) => { const { data, error } = await supabase.from('maintenance_requests').update(values).eq('id', item.id).eq('owner_id', auth.id).select().single(); if (error) setToast(error.message); else { setRecords((current) => current.map((row) => row.id === data.id ? data : row)); const note = values.resolution_notes?.trim() || `Request status updated to ${(values.status || item.status).replaceAll('_',' ')}.`; const updateResult = await supabase.from('maintenance_request_updates').insert({ owner_id: auth.id, request_id: item.id, tenant_id: item.tenant_id, author_id: auth.id, body: note }); if (updateResult.error) setToast(`Maintenance status saved, but tenant update could not be sent: ${updateResult.error.message}`); const pdf=await sendRecordDocument({type:'maintenance',title:'Maintenance status update',summary:note,tenantId:item.tenant_id,propertyId:item.property_id,details:[{label:'Request',value:item.title},{label:'New status',value:String(values.status||item.status).replaceAll('_',' ')},{label:'Updated',value:dateLabel(new Date().toISOString().slice(0,10))}]}); if(!pdf.ok)setToast(`Maintenance updated. PDF/email copy needs attention: ${pdf.error}`); } }}/> : page === 'Documents & signatures' ? <TenancySignaturesPage tenants={tenants} profile={landlordProfile} auth={auth}/> : page === 'Viewing calendar' ? <ViewingCalendarPage requests={records} onUpdate={updateViewingStatus} properties={propertyRecords}/> : page === 'Overview' ? <>
-          <section className="welcome-row"><div><div className="eyebrow">{new Date().toLocaleDateString('en-NG', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase()} <span className="live-dot"/></div><h1>{localGreeting()}, {landlordProfile?.full_name?.trim().split(/\s+/)[0] || auth?.user_metadata?.full_name?.trim().split(/\s+/)[0] || auth?.email?.split('@')[0] || 'there'} <span>✳</span></h1><p>Here’s what’s happening with your properties today.</p></div><button className="primary-button" onClick={() => { if (!auth) { setAuthModal(true); return; } setInitialPaymentTotal(0); setModal(true); }}><Plus size={17}/> Add a tenant</button></section>
-
-          {auth && <PortfolioCommand properties={propertyRecords} tenants={tenants} payments={paymentRecords} client={supabase} userId={auth.id} onNavigate={setPage}/>}
-          {auth && <><LeadPipeline client={supabase} onNavigate={setPage}/><button className="secondary-button" onClick={() => setPage('Property journeys')}>Open property journeys <ArrowRight size={15}/></button></>}
+        {page === 'Administrator security' && isPlatformAdmin ? <AdminSecuritySetup client={supabase}/> : showAdministrationOnly && !adminLandlordMode && page === 'Platform overview' ? <PlatformAdminHome links={adminNavigationLinks} onNavigate={setPage} isAdmin={isPlatformAdmin} permissions={platformPermissions} userId={auth?.id}/> : page === 'Profile standing' && portal === 'admin' && isPlatformAdmin ? <ProfileStandingAdminPage client={supabase}/> : page === 'Commercial billing' && isPlatformAdmin ? <CommercialBillingAdmin client={supabase}/> : page === 'Financial statements' && auth && !showAdministrationOnly ? <FinancialStatements payments={paymentRecords} client={supabase} ownerId={auth.id} properties={propertyRecords}/> : page === 'Service health' && isPlatformAdmin ? <><PlatformHealth client={supabase}/><SettlementCentre client={supabase} userId={auth.id} admin/></> : page === 'Tenant onboarding' && auth && !showAdministrationOnly ? <TenantOnboarding tenants={tenants} payments={paymentRecords} client={supabase} onNavigate={setPage}/> : page === 'Renewal timeline' && auth && !showAdministrationOnly ? <LeaseTimeline tenants={visibleTenants} onNavigate={setPage}/> : page === 'Short-stay calendar' && auth && !showAdministrationOnly ? <ShortStayCalendar client={supabase}/> : page === 'Property journeys' && auth && !showAdministrationOnly ? <PropertyJourneys client={supabase}/> : page === 'Lead pipeline' && auth && !showAdministrationOnly ? <LeadPipeline client={supabase} onNavigate={setPage}/> : page === 'Property request inbox' && (isPlatformAdmin || platformPermissions.includes('wanted_requests_manage')) ? <WantedRequestInbox client={supabase} mode="admin"/> : page === 'Platform staff' && isPlatformAdmin ? <PlatformStaffPage client={supabase}/> : page === 'Listing verification' && (isPlatformAdmin || platformPermissions.includes('listing_verification')) ? <ListingVerificationPage client={supabase}/> : page === 'Complaints' && portal === 'admin' && !isPlatformAdmin && platformPermissions.includes('complaints_read') ? <ComplaintInbox records={records} activeComplaint={activeComplaint} setActiveComplaint={setActiveComplaint} messages={complaintMessages} onSend={addComplaintMessage} onResolution={changeComplaintResolution} currentUserId={auth.id} onNew={() => {}} allowNew={false} readOnly unreadCounts={complaintUnreadCounts} onOpenComplaint={(item) => setActiveComplaint(item)}/> : ['Audit history','Security & privacy','Property documents','Inspections','Property incidents','Email delivery','Property messages','Property notices','Tenant profile requests'].includes(page) ? <OperationsHub page={page} auth={auth} tenants={tenants} properties={propertyRecords} isAdmin={isPlatformAdmin} onRecordDocument={sendRecordDocument} onRetryDelivery={sendTenantPackets}/> : page === 'Identity & verification' ? <><AccountProfileDetails auth={auth} role={accountRole}/><SecurityCentre client={supabase}/></> : page === 'Property insights' ? <PropertyInsights properties={propertyRecords} tenants={tenants} payments={paymentRecords} onNavigate={setPage} onExport={() => exportPortfolioCsv(propertyRecords, tenants, paymentRecords)}/> : page === 'Notifications' ? <NotificationsPage notices={notifications} onRead={markNotificationRead}/> : page === 'Payment reconciliation' ? <><PaymentReconciliationPage payments={paymentRecords} tenants={tenants} properties={propertyRecords} onNavigate={setPage}/><PaymentExceptionReview client={supabase} ownerId={auth?.id}/><OfflinePaymentReview client={supabase} ownerId={auth?.id}/></> : page === 'Rent schedule' ? <RentSchedulePage charges={paymentRecords} tenants={tenants} onNavigate={setPage} onSetTransactionPaid={setTransactionPaid}/> : page === 'Maintenance' ? <MaintenancePage records={records} properties={propertyRecords} tenants={tenants} staff={staffRecords} userId={auth?.id} onRecordDocument={sendRecordDocument} onSave={async (row, invoice) => { const { data, error } = await supabase.from('maintenance_requests').insert(row).select().single(); if (error) { setToast(error.message); return false; } let saved=data; if(invoice instanceof File&&invoice.size){if(invoice.size>20*1024*1024){setToast('Invoice must be smaller than 20 MB. Request saved without the file.');}else{const path=`${auth.id}/${data.id}/${invoice.name.replace(/[^\w.-]/g,'_')}`;const {error:uploadError}=await supabase.storage.from('maintenance-invoices').upload(path,invoice,{contentType:invoice.type});if(uploadError)setToast(`Request saved, but invoice upload failed: ${uploadError.message}`);else{const updated=await supabase.from('maintenance_requests').update({invoice_path:path}).eq('id',data.id).select().single();if(!updated.error)saved=updated.data;}}}setRecords((current) => [saved, ...current]); const tenant=tenants.find((item)=>item.id===saved.tenant_id); const pdf=await sendRecordDocument({type:'maintenance',title:`Maintenance request: ${saved.title}`,summary:saved.description,tenantId:saved.tenant_id,propertyId:saved.property_id,details:[{label:'Priority',value:saved.priority},{label:'Status',value:saved.status},{label:'Reported',value:dateLabel(saved.created_at?.slice(0,10))}]}); setToast(pdf.ok?'Maintenance request recorded. A labelled PDF copy was emailed and saved to property documents.':`Maintenance request recorded. PDF/email copy needs attention: ${pdf.error}`); return true; }} onUpdate={async (item, values) => { const { data, error } = await supabase.from('maintenance_requests').update(values).eq('id', item.id).eq('owner_id', auth.id).select().single(); if (error) setToast(error.message); else { setRecords((current) => current.map((row) => row.id === data.id ? data : row)); const note = values.resolution_notes?.trim() || `Request status updated to ${(values.status || item.status).replaceAll('_',' ')}.`; const updateResult = await supabase.from('maintenance_request_updates').insert({ owner_id: auth.id, request_id: item.id, tenant_id: item.tenant_id, author_id: auth.id, body: note }); if (updateResult.error) setToast(`Maintenance status saved, but tenant update could not be sent: ${updateResult.error.message}`); const pdf=await sendRecordDocument({type:'maintenance',title:'Maintenance status update',summary:note,tenantId:item.tenant_id,propertyId:item.property_id,details:[{label:'Request',value:item.title},{label:'New status',value:String(values.status||item.status).replaceAll('_',' ')},{label:'Updated',value:dateLabel(new Date().toISOString().slice(0,10))}]}); if(!pdf.ok)setToast(`Maintenance updated. PDF/email copy needs attention: ${pdf.error}`); } }}/> : page === 'Documents & signatures' ? <TenancySignaturesPage tenants={tenants} profile={landlordProfile} auth={auth}/> : page === 'Viewing calendar' ? <ViewingCalendarPage requests={records} onUpdate={updateViewingStatus} properties={propertyRecords}/> : page === 'Activity centre' ? <>
           {auth && <WorkspaceActionCentre onNavigate={setPage} notices={notifications}
             destinations={nav.flatMap(group=>group.links.map(([id,Icon,title])=>({id,title:title||id})))}
             records={[
@@ -1999,13 +2051,46 @@ function App() {
               {label:'Unread updates', value:notifications.filter(n=>!n.read_at).length, icon:Bell, target:'Notifications'}
             ]}
             actions={[{label:'Manage properties',target:'Properties',icon:Building2},{label:'Review payments',target:'Payment reconciliation',icon:Wallet},{label:'Maintenance',target:'Maintenance',icon:Wrench}]}/>}
+        </> : page === 'Portfolio summary' ? <>
+          {auth && <PortfolioCommand properties={propertyRecords} tenants={tenants} payments={paymentRecords} client={supabase} userId={auth.id} onNavigate={setPage}/>}
+        </> : page === 'Dashboard advertisements' ? <>
+          <section className="listings-section"><div className="listings-heading"><div><span className="eyebrow">AVAILABLE TO RENT OR BUY</span><h2>Dashboard advertisements</h2></div><button className="text-button" onClick={() => setPage('Properties')}>Manage properties <ArrowRight size={15}/></button></div>{dashboardAds.length ? <div className="property-grid">{dashboardAds.map((property) => <PropertyCard key={property.id} property={property}/>)}</div> : <div className="empty-management"><span><Building2 size={23}/></span><h3>No advertised properties yet</h3><p>Add an available property, then choose “Advertise” in Properties to show it here.</p><button className="secondary-button" onClick={() => { if (!auth) { setAuthModal(true); return; } setPage('Properties'); setModal(true); }}><Plus size={15}/> Add a property</button></div>}</section>
+        </> : page === 'Overview' ? <>
+          <section className="welcome-row"><div><div className="eyebrow">{new Date().toLocaleDateString('en-NG', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase()} <span className="live-dot"/></div><h1>{localGreeting()}, {landlordProfile?.full_name?.trim().split(/\s+/)[0] || auth?.user_metadata?.full_name?.trim().split(/\s+/)[0] || auth?.email?.split('@')[0] || 'there'} <span>✳</span></h1><p>Here’s what’s happening with your properties today.</p></div><button className="primary-button" onClick={() => { if (!auth) { setAuthModal(true); return; } setInitialPaymentTotal(0); setModal(true); }}><Plus size={17}/> Add a tenant</button></section>
+
+          {auth && <div className="portal-links">{['Activity centre','Portfolio summary','Lead pipeline','Property journeys','Dashboard advertisements'].map(name=><button className="secondary-button" key={name} onClick={()=>setPage(name)}>{name}<ArrowRight size={14}/></button>)}</div>}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
           <section className="metric-grid"><Metric icon={Building2} label="Total properties" value={auth ? propertyRecords.length : '—'} note="Across your portfolio" color="lavender"/><Metric icon={Users} label="Active tenants" value={auth ? tenants.filter((tenant) => tenant.status === 'active' && (!tenant.lease_end || tenant.lease_end >= todayISO)).length : '—'} note="Current lease records" color="mint"/><Metric icon={Wallet} label="Overdue rent" value={auth ? currency(overdueRentTotal) : '—'} note={`${overdueRent.length} unpaid rent ${overdueRent.length === 1 ? 'record' : 'records'}`} color="peach"/><Metric icon={Wallet} label="Other unpaid charges" value={auth ? currency(otherUnpaidTotal) : '—'} note={`${otherUnpaidCharges.length} outstanding ${otherUnpaidCharges.length === 1 ? 'charge' : 'charges'} · utilities, deposits & services`} color="peach"/><Metric icon={Clock3} label="Renewals due soon" value={auth ? leasesNeedingRenewal.length : '—'} note={`${leasesPastEnd.length} lease${leasesPastEnd.length === 1 ? '' : 's'} ended · review`} color="blue"/></section>
           {(overdueRent.length > 0 || otherUnpaidCharges.length > 0 || leasesNeedingRenewal.length > 0 || leasesPastEnd.length > 0) && <section className="panel attention-panel"><div><span className="eyebrow">NEEDS YOUR ATTENTION</span><h2>Balances and lease reminders</h2><p>Review unpaid rent, other unpaid charges and lease end dates. Lease end is a prompt to review renewal or next steps; no eviction action is automatic.</p></div><div className="attention-actions">{overdueRent.length > 0 && <button className="attention-action overdue" onClick={() => setPage('Rent schedule')}><b>{overdueRent.length} overdue rent {overdueRent.length === 1 ? 'item' : 'items'}</b><small>{currency(overdueRentTotal)} outstanding · Review rent schedule</small></button>}{otherUnpaidCharges.length > 0 && <button className="attention-action" onClick={() => { setQuery(''); setPage('Payments & charges'); }}><b>{otherUnpaidCharges.length} other unpaid {otherUnpaidCharges.length === 1 ? 'charge' : 'charges'}</b><small>{currency(otherUnpaidTotal)} outstanding · View payments & charges</small></button>}{leasesNeedingRenewal.length > 0 && <button className="attention-action" onClick={() => setPage('Tenants')}><b>{leasesNeedingRenewal.length} renewal {leasesNeedingRenewal.length === 1 ? 'due' : 'dates due'} within 30 days</b><small>Contact the tenant and record the agreed renewal</small></button>}{leasesPastEnd.length > 0 && <button className="attention-action overdue" onClick={() => setPage('Tenants')}><b>{leasesPastEnd.length} lease{leasesPastEnd.length === 1 ? '' : 's'} ended · review</b><small>Check occupancy, agreement terms and required notice steps</small></button>}</div></section>}
           <section className="content-grid"><div className="panel tenants-panel"><div className="panel-heading"><div><span className="eyebrow">YOUR PORTFOLIO</span><h2>Recent tenants {auth && <span className="count-badge">{tenants.length}</span>}</h2></div><button className="text-button" onClick={() => setPage('Tenants')}>View all <ArrowRight size={15}/></button></div><div className="table-tools"><label className="search-box"><Search size={16}/><input placeholder="Search tenants..." value={query} onChange={(event) => setQuery(event.target.value)}/></label><button className="filter-button" onClick={() => setFilter(filter === 'All properties' ? 'Active only' : 'All properties')}><SlidersHorizontal size={15}/>{filter}<ChevronDown size={13}/></button></div><div className="table-wrap"><table><thead><tr><th>TENANT</th><th>PROPERTY / ASSIGNED TEAM</th><th>LEASE START</th><th>STATUS</th><th>ANNUAL RENT</th></tr></thead><tbody>{(auth ? displayedTenants : []).slice(0, 5).map((tenant, index) => <tr key={tenant.id}><td><div className="tenant-cell"><div className={`tenant-avatar avatar-${index % 4}`}>{tenant.initials}</div><b>{tenant.name}</b></div></td><td>{tenant.property}<small className="directory-subline">{tenant.assignedTeam || 'No assigned team member'}</small></td><td>{tenant.date}</td><td><span className={`status ${tenant.displayStatus === 'Active' ? 'active' : 'renewal'}`}><i/>{tenant.displayStatus}</span></td><td className="rent-cell">{tenant.rent}</td></tr>)}</tbody></table>{auth && displayedTenants.length === 0 && <div className="empty-state">No tenant records yet.</div>}{!auth && <div className="empty-state">Sign in to view your tenant records.</div>}</div><div className="panel-footer"><span>{auth ? `Showing ${Math.min(displayedTenants.length, 5)} of ${tenants.length} tenants` : 'Your tenant records appear after sign in'}</span><button onClick={() => setPage('Tenants')}>Manage tenants <ArrowUpRight size={14}/></button></div></div>
             <div className="right-column"><div className="panel activity-panel"><div className="panel-heading"><div><span className="eyebrow">THE LATEST</span><h2>Portfolio reminders</h2></div></div><div className="activity-list"><Activity icon={Check} tone="green" title="Properties ready to advertise" text={`${dashboardAds.length} available properties featured`} time="Dashboard listings"/><Activity icon={FileText} tone="purple" title="Payment records" text={`${paymentRecords.length} rent and service records`} time="Payments & charges"/><Activity icon={CalendarDays} tone="orange" title="Tenant allocations" text={`${tenants.filter((tenant) => tenant.property_id).length} properties allocated`} time="Tenant directory"/></div><button className="activity-link" onClick={() => setPage('Payments & charges')}>View payments <ArrowRight size={14}/></button></div><div className="reminder-card"><div className="reminder-icon"><Building2 size={17}/></div><div><span className="eyebrow">AVAILABLE LISTINGS</span><h3>{availableProperties.length} unallocated properties</h3><p>Advertise an available property from Properties.</p></div><ArrowUpRight className="reminder-arrow" size={17}/></div></div>
           </section>
-          <section className="listings-section"><div className="listings-heading"><div><span className="eyebrow">AVAILABLE TO RENT OR BUY</span><h2>Dashboard advertisements</h2></div><button className="text-button" onClick={() => setPage('Properties')}>Manage properties <ArrowRight size={15}/></button></div>{dashboardAds.length ? <div className="property-grid">{dashboardAds.map((property) => <PropertyCard key={property.id} property={property}/>)}</div> : <div className="empty-management"><span><Building2 size={23}/></span><h3>No advertised properties yet</h3><p>Add an available property, then choose “Advertise” in Properties to show it here.</p><button className="secondary-button" onClick={() => { if (!auth) { setAuthModal(true); return; } setPage('Properties'); setModal(true); }}><Plus size={15}/> Add a property</button></div>}</section>
-        </> : page === 'Community spotlight' ? <CommunitySpotlightContent auth={auth}/> : page === 'Account upgrades' ? <AccountUpgradePanel client={supabase} auth={auth} role={accountRole} availableRoles={accountPortals} canReview={isPlatformReviewer} onOpenReview={() => setPage('Account upgrade review')}/> : page === 'Account upgrade review' && isPlatformReviewer ? <PlatformUpgradeReview client={supabase} isAdmin={isPlatformAdmin} onBack={() => setPage('Account upgrades')} onManageStaff={() => window.location.assign(`${window.location.pathname}?portal=admin&adminPage=Platform%20staff`)}/> : page === 'Landlord profile' ? <><SettlementCentre client={supabase} userId={auth.id}/><LandlordProfilePage profile={landlordProfile} email={auth.email} onSave={saveLandlordProfile} saving={saving}/></> : page === 'Contact directory' && isPlatformAdmin ? <PlatformContactDirectory client={supabase} onSetStatus={setAccountStatus}/> : page === 'Landlord access' && isPlatformAdmin ? <PlatformAccessPage client={supabase}/> : page === 'Listing verification' && isPlatformAdmin ? <ListingVerificationPage client={supabase}/> : page === 'Complaints' ? showComplaintRoom ? <PublicComplaintRoom properties={propertyRecords} tenants={tenants} roleDefault="Landlord" onBack={() => setShowComplaintRoom(false)} onSubmit={submitComplaint}/> : <ComplaintInbox records={records} activeComplaint={activeComplaint} setActiveComplaint={setActiveComplaint} messages={complaintMessages} onSend={addComplaintMessage} onResolution={changeComplaintResolution} currentUserId={auth.id} onNew={() => setShowComplaintRoom(true)} unreadCounts={complaintUnreadCounts} onOpenComplaint={(item) => { markComplaintNotificationsRead(item.id); setActiveComplaint(item); }}/> : <ManagementPage
+
+        </> : page === 'Community spotlight' ? <CommunitySpotlightContent auth={auth}/> : page === 'Account upgrades' ? <AccountUpgradePanel client={supabase} auth={auth} role={accountRole} availableRoles={accountPortals} canReview={isPlatformReviewer} onOpenReview={() => setPage('Account upgrade review')}/> : page === 'Account upgrade review' && isPlatformReviewer ? <PlatformUpgradeReview client={supabase} isAdmin={isPlatformAdmin} onBack={() => setPage('Account upgrades')} onManageStaff={() => window.location.assign(`${window.location.pathname}?portal=admin&adminPage=Platform%20staff`)}/> : page === 'Rent settlements' ? <SettlementCentre client={supabase} userId={auth.id}/>
+        : page === 'Reminder settings' ? <ReminderSettings client={supabase} profile={landlordProfile}/>
+        : page === 'Domain settings' ? <DomainCentre client={supabase} apiUrl={import.meta.env.VITE_DOCUMENT_API_URL}/>
+        : ['Landlord profile','Document settings'].includes(page) ? <LandlordProfilePage key={page} documents={page==='Document settings'} onNavigate={setPage} profile={landlordProfile} email={auth.email} onSave={saveLandlordProfile} saving={saving}/>
+        : page === 'Contact directory' && isPlatformAdmin ? <PlatformContactDirectory client={supabase} onSetStatus={setAccountStatus}/> : page === 'Landlord access' && isPlatformAdmin ? <PlatformAccessPage client={supabase}/> : page === 'Listing verification' && isPlatformAdmin ? <ListingVerificationPage client={supabase}/> : page === 'Complaints' ? showComplaintRoom ? <PublicComplaintRoom properties={propertyRecords} tenants={tenants} roleDefault="Landlord" onBack={() => setShowComplaintRoom(false)} onSubmit={submitComplaint}/> : <ComplaintInbox records={records} activeComplaint={activeComplaint} setActiveComplaint={setActiveComplaint} messages={complaintMessages} onSend={addComplaintMessage} onResolution={changeComplaintResolution} currentUserId={auth.id} onNew={() => setShowComplaintRoom(true)} unreadCounts={complaintUnreadCounts} onOpenComplaint={(item) => { markComplaintNotificationsRead(item.id); setActiveComplaint(item); }}/> : <ManagementPage
           page={page} tenants={visibleTenants} records={page === 'Properties' ? propertyRecords : page === 'Payments & charges' ? visiblePayments : records}
           query={query} setQuery={setQuery} openModal={() => { if (!auth) { setAuthModal(true); return; } setInitialPaymentTotal(0); setModal(true); }}
           onDeleteProperty={deleteProperty} onToggleAdvertisement={toggleAdvertisement}
@@ -2764,8 +2849,12 @@ function ListingVerificationPage({ client }) {
   return <section className="management"><div className="welcome-row"><div><div className="eyebrow">ADMIN REVIEW</div><h1>Listing verification</h1><p>Review ownership documents outside the public website, then record the decision here.</p></div><button className="secondary-button" onClick={refresh}>Refresh queue</button></div>{message && <p className="setup-note">{message}</p>}<div className="panel management-panel"><div className="table-wrap"><table><thead><tr><th>PROPERTY</th><th>ADDRESS</th><th>OWNER ID</th><th>REQUESTED</th><th>DECISION</th></tr></thead><tbody>{pageProperties.map((property) => <tr key={property.id}><td>{property.name}</td><td>{[property.address,property.city,property.state,property.country].filter(Boolean).join(', ')}</td><td><code>{property.owner_id}</code></td><td>{new Date(property.created_at).toLocaleDateString()}</td><td><div className="row-actions"><button className="primary-button compact-button" disabled={busyId === property.id} onClick={() => decide(property,'verified')}>Verify</button><button className="danger-button" disabled={busyId === property.id} onClick={() => decide(property,'rejected')}>Decline</button></div></td></tr>)}</tbody></table>{!properties.length && <EmptyState title="No verification requests" text="New requests from property managers will appear here."/>}</div>{verificationPagination}</div></section>;
 }
 
-function LandlordProfilePage({ profile, email, onSave, saving }) {
-  return <section className="management"><div className="welcome-row"><div><div className="eyebrow">ACCOUNT SETTINGS</div><h1>Landlord profile</h1><p>Personalize the name, logo, colours and documents for your property account.</p></div></div><form key={`${profile?.user_id || 'profile-loading'}-${profile?.updated_at || ''}`} className="panel profile-form" onSubmit={onSave}><h2>Business and contacts</h2><p className="management-sub">Your records remain private to this signed-in account. Tenants and staff receive separate copies by email.</p><div className="form-row"><label>Landlord name<input required name="full_name" defaultValue={profile?.full_name || ''}/></label><label>Account email (delivery address)<input value={email || ''} readOnly/></label></div><div className="form-row"><label>Business phone<input name="phone" defaultValue={profile?.phone || ''}/></label><label>Business address<input name="business_address" defaultValue={profile?.business_address || ''}/></label></div><BrandingFields profile={profile}/><h2>Tenant complaint routing</h2><label className="checkbox-row"><input type="checkbox" name="allow_direct_tenant_complaints" defaultChecked={profile?.allow_direct_tenant_complaints !== false}/> Allow tenants to send complaints directly to me</label><p className="management-sub">Turn this off to route tenant complaints through their assigned agent or caretaker. Platform administrators can still review all complaints.</p><h2>Property wanted requests</h2><label className="checkbox-row"><input type="checkbox" name="receive_wanted_requests" defaultChecked={profile?.receive_wanted_requests !== false}/> Receive anonymous property requests</label><p className="management-sub">When enabled, you can view and respond to public requests for homes, apartments, land, and commercial property. Turn this off to stop receiving new requests in your property account.</p><h2>Lawyer and document templates</h2><div className="form-row"><label>Lawyer name<input name="lawyer_name" defaultValue={profile?.lawyer_name || ''}/></label><label>Lawyer email<input name="lawyer_email" type="email" defaultValue={profile?.lawyer_email || ''}/><small>When set, the lawyer receives an individual packet.</small></label></div><label>Agreement terms<textarea required name="agreement_terms" rows="5" defaultValue={profile?.agreement_terms || DEFAULT_AGREEMENT_TERMS}/><small>Starting text only. Have your lawyer review and adapt it to each tenancy and applicable local law.</small></label><label>Property rules<textarea required name="house_rules" rows="5" defaultValue={profile?.house_rules || DEFAULT_PROPERTY_RULES}/><small>Use for reasonable rules that apply to the listed property, including a home, shop, office, store, farm or land. Avoid rules that conflict with the signed agreement or local law.</small></label><h2>Custom document templates</h2><p className="management-sub">Optional replacement text for each document. Leave blank to use the standard wording. Changes apply to future PDFs. Review legal wording with your lawyer.</p>{[["agreement","Tenancy agreement"],["rules","Property rules"],["handover","Handover checklist notes"],["guide","Document guide"],["schedule","Rent schedule notes"],["ledger","Payment ledger notes"],["contacts","Contact sheet notes"],["overview","Tenancy overview notes"],["receipt","Receipt notes"]].map(([key,label]) => <label key={key}>{label}<textarea name={`template_${key}`} rows="6" defaultValue={profile?.document_templates?.[key] || ""} placeholder={`Enter your own ${label.toLowerCase()} wording`}/></label>)}<div className="profile-actions"><button className="primary-button" disabled={saving}>{saving ? 'Saving…' : 'Save landlord profile'}</button></div></form><ReminderSettings client={supabase} profile={profile}/><InstallWorkspace/><DocumentVersions client={supabase}/><DomainCentre client={supabase} apiUrl={import.meta.env.VITE_DOCUMENT_API_URL}/></section>;
+function LandlordProfilePage({ documents, onNavigate, profile, email, onSave, saving }) {
+  if (documents && !profile?.full_name) return <section className="panel">
+    <h1>Document settings</h1><p>Save your landlord profile before editing document templates.</p>
+    <button className="primary-button" onClick={()=>onNavigate('Landlord profile')}>Open landlord profile</button>
+  </section>;
+  return <section className="management"><div className="welcome-row"><div><div className="eyebrow">ACCOUNT SETTINGS</div><h1>{documents?'Document settings':'Landlord profile'}</h1><p>Personalize the name, logo, colours and documents for your property account.</p></div></div><div className="portal-links">{(documents?['Landlord profile']:['Rent settlements','Document settings','Reminder settings','Domain settings']).map(name=><button key={name} className="secondary-button" onClick={()=>onNavigate(name)}>{name}<ArrowRight size={14}/></button>)}</div><form key={`${profile?.user_id || 'profile-loading'}-${profile?.updated_at || ''}`} className="panel profile-form" data-section={documents?"documents":"contacts"} onSubmit={onSave}>{!documents ? <><h2>Business and contacts</h2><p className="management-sub">Your records remain private to this signed-in account. Tenants and staff receive separate copies by email.</p><div className="form-row"><label>Landlord name<input required name="full_name" defaultValue={profile?.full_name || ''}/></label><label>Account email (delivery address)<input value={email || ''} readOnly/></label></div><div className="form-row"><label>Business phone<input name="phone" defaultValue={profile?.phone || ''}/></label><label>Business address<input name="business_address" defaultValue={profile?.business_address || ''}/></label></div><BrandingFields profile={profile}/><h2>Tenant complaint routing</h2><label className="checkbox-row"><input type="checkbox" name="allow_direct_tenant_complaints" defaultChecked={profile?.allow_direct_tenant_complaints !== false}/> Allow tenants to send complaints directly to me</label><p className="management-sub">Turn this off to route tenant complaints through their assigned agent or caretaker. Platform administrators can still review all complaints.</p><h2>Property wanted requests</h2><label className="checkbox-row"><input type="checkbox" name="receive_wanted_requests" defaultChecked={profile?.receive_wanted_requests !== false}/> Receive anonymous property requests</label><p className="management-sub">When enabled, you can view and respond to public requests for homes, apartments, land, and commercial property. Turn this off to stop receiving new requests in your property account.</p></> : <><h2>Lawyer and document templates</h2><div className="form-row"><label>Lawyer name<input name="lawyer_name" defaultValue={profile?.lawyer_name || ''}/></label><label>Lawyer email<input name="lawyer_email" type="email" defaultValue={profile?.lawyer_email || ''}/><small>When set, the lawyer receives an individual packet.</small></label></div><label>Agreement terms<textarea required name="agreement_terms" rows="5" defaultValue={profile?.agreement_terms || DEFAULT_AGREEMENT_TERMS}/><small>Starting text only. Have your lawyer review and adapt it to each tenancy and applicable local law.</small></label><label>Property rules<textarea required name="house_rules" rows="5" defaultValue={profile?.house_rules || DEFAULT_PROPERTY_RULES}/><small>Use for reasonable rules that apply to the listed property, including a home, shop, office, store, farm or land. Avoid rules that conflict with the signed agreement or local law.</small></label><h2>Custom document templates</h2><p className="management-sub">Optional replacement text for each document. Leave blank to use the standard wording. Changes apply to future PDFs. Review legal wording with your lawyer.</p>{[["agreement","Tenancy agreement"],["rules","Property rules"],["handover","Handover checklist notes"],["guide","Document guide"],["schedule","Rent schedule notes"],["ledger","Payment ledger notes"],["contacts","Contact sheet notes"],["overview","Tenancy overview notes"],["receipt","Receipt notes"]].map(([key,label]) => <label key={key}>{label}<textarea name={`template_${key}`} rows="6" defaultValue={profile?.document_templates?.[key] || ""} placeholder={`Enter your own ${label.toLowerCase()} wording`}/></label>)}</>}<div className="profile-actions"><button className="primary-button" disabled={saving}>{saving ? 'Saving…' : documents ? 'Save document settings' : 'Save landlord profile'}</button></div></form>{documents?<DocumentVersions client={supabase}/>:<InstallWorkspace/>}</section>;
 }
 
 function AccountProfileDetails({ auth, role }) {
@@ -3151,14 +3240,14 @@ function PortalNotificationCenter({ notices = [], onRead }) {
   return <div className="portal-notification-center"><button type="button" className="secondary-button notification-trigger" onClick={() => setOpen((value) => !value)} aria-expanded={open}><Bell size={15}/> Notifications{unread.length > 0 && <span className="pending-message-badge">{unread.length}</span>}</button>{open && <div className="portal-notification-popover"><b>Recent notifications</b>{notices.slice(0, 8).map((notice) => <article className={notice.read_at ? '' : 'notification-unread'} key={notice.id}><span><strong>{notice.title}</strong><small>{notice.message.replace(/\bworkspaces\b/gi, 'portals').replace(/\bworkspace\b/gi, 'portal')}</small><small>{new Date(notice.created_at).toLocaleString()}</small></span>{!notice.read_at && <button type="button" className="text-button" onClick={() => onRead(notice)}>Mark read</button>}</article>)}{!notices.length && <p>No notifications yet. New messages and complaint replies will appear here.</p>}</div>}</div>;
 }
 
-function PortalSectionNavigation({ items, label = 'Quick navigation' }) {
-  const availableItems = items.filter((item) => item && item.id && item.title);
-  if (!availableItems.length) return null;
-  return <nav className="portal-section-navigation" aria-label={label}>
-    <span className="portal-section-navigation-label">Jump to</span>
-    <div>{availableItems.map((item) => <button type="button" key={item.id} onClick={() => document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{item.title}</button>)}</div>
-  </nav>;
-}
+
+
+
+
+
+
+
+
 
 function StaffPortal({ linkedBrand, auth, role, availablePortals = [], onSwitchPortal, staff, tenants, properties, cases, activeComplaint, setActiveComplaint, messages, onSend, onResolution, onSubmitComplaint, notifications, onReadNotification, complaintUnreadCounts, onOpenComplaint, onSignOut, toast, onClearToast, canReviewUpgrades = false, onOpenUpgradeReview }) {
   const roleLabel = role === 'caretaker' ? 'Caretaker' : role === 'lawyer' ? 'Lawyer' : 'Agent';
@@ -3176,7 +3265,7 @@ function StaffPortal({ linkedBrand, auth, role, availablePortals = [], onSwitchP
     : role === 'lawyer'
       ? [['Review shared documents','staff-documents',FileText],['Open assigned matters','staff-complaints',ShieldCheck],['View tenant contacts','staff-tenants',Users]]
       : [['View tenant contacts','staff-tenants',Users],['Review property assignments','staff-properties',Building2],['Open messages','staff-private-messages',MessageCircle]];
-  function jumpTo(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
   const sectionLinks = [
     { id: 'account-profile-details', title: 'Profile & verification' },
     { id: 'staff-properties', title: 'Properties' }, { id: 'staff-tenants', title: 'Tenant contacts' },
@@ -3186,10 +3275,16 @@ function StaffPortal({ linkedBrand, auth, role, availablePortals = [], onSwitchP
     { id: 'staff-private-messages', title: 'Messages' }, { id: 'staff-complaints', title: 'Complaints' },
     { id: 'staff-account-roles', title: 'Account roles' },
   ];
+  const navigation = useCustomerPages(auth, role, sectionLinks);
+  const {active, go:jumpTo} = navigation;
   return <div className="brand-site theme-jade staff-portal-shell" style={brandStyle(linkedBrand)}><header className="portal-header"><div className="portal-header-identity"><BrandLockup name={linkedBrand?.business_name || "Property management"} image={linkedBrand?.brand_image_url}/><span className="portal-role-chip">{roleLabel} portal</span></div><div className="portal-header-actions"><AccountPortalSwitcher roles={availablePortals} activeRole={role} onSelect={onSwitchPortal}/><button className="homepage-visibility-shortcut" onClick={() => window.location.assign(`${window.location.pathname}?portal=account&section=roommates`)}><Users size={15}/><span>Roommate Finder</span></button><button className="homepage-visibility-shortcut" onClick={() => window.location.assign(`${window.location.pathname}?portal=account&section=community`)}><Sparkles size={15}/><span>Community spotlight</span></button><div id="portal-notifications"><PortalNotificationCenter notices={notifications} onRead={onReadNotification}/></div>{canReviewUpgrades&&<button className="secondary-button" onClick={onOpenUpgradeReview}><ShieldCheck size={14}/> Upgrade reviews</button>}<AccountProfilePhoto auth={auth}/><span className="portal-email" title={auth.email}>{auth.email}</span><button className="secondary-button portal-logout" onClick={onSignOut}><LogOut size={15}/> Sign out</button></div></header><main className="stakeholder-portal staff-portal"><CurrentPlanBanner key={role} client={supabase} role={role}/>
+    <CustomerPages {...navigation}/>
+    {active === 'home' && <>
     <section className={`staff-command-hero role-${role}`}><div className="staff-hero-content"><div className="staff-hero-kicker"><span className="staff-live-mark"><i/> YOUR PROPERTY TEAM</span><span className="staff-role-badge"><ShieldCheck size={13}/>{roleLabel} access</span></div><h1>Good day, {staffName.split(' ')[0]}</h1><p>{focus} Your role is connected to {properties.length} {properties.length === 1 ? 'property' : 'properties'} and {tenants.length} {tenants.length === 1 ? 'tenant record' : 'tenant records'}.</p><div className="staff-hero-actions">{shortcuts.map(([label,id,Icon],index)=><button key={id} className={index===0?'staff-hero-primary':'staff-hero-secondary'} onClick={()=>jumpTo(id)}><Icon size={16}/>{label}<ArrowRight size={14}/></button>)}</div></div><div className="staff-hero-aside"><div className="staff-monogram">{initials(staffName)}</div><span className="eyebrow">TODAY’S SNAPSHOT</span><div className="staff-hero-metrics"><article><Building2 size={15}/><span>Properties</span><b>{properties.length}</b></article><article><Users size={15}/><span>Tenant contacts</span><b>{tenants.length}</b></article><article><MessageCircle size={15}/><span>Open matters</span><b>{openCaseCount}</b></article><article><Bell size={15}/><span>New updates</span><b>{unreadCount}</b></article></div><small>{staff?.full_name ? `Profile: ${roleLabel}` : 'Your linked profile is being prepared'}</small></div></section>
-    <section className="staff-operations-links"><span className="eyebrow">STAFF OPERATIONS</span><h2>Operations centre</h2><p>Open your assigned work and follow up with your property team.</p><div className="workspace-actions">{shortcuts.map(([label,id,Icon])=><button key={id} onClick={()=>jumpToWorkspaceSection(id)}><Icon size={16}/>{label}<ArrowRight size={14}/></button>)}<button onClick={()=>jumpToWorkspaceSection('staff-private-messages')}><MessageCircle size={16}/> Handover via messages</button></div></section>
-    <WorkspaceActionCentre onNavigate={jumpToWorkspaceSection} destinations={sectionLinks} notices={notifications}
+    </>}
+
+    {active === 'activity' && <>
+    <WorkspaceActionCentre onNavigate={jumpTo} destinations={sectionLinks} notices={notifications}
       records={[
         ...properties.map(p=>({id:p.id,title:p.name,type:'Property',status:p.status,target:'staff-properties',date:p.created_at})),
         ...tenants.map(t=>({id:t.id,title:t.full_name,type:'Tenant',status:t.status,target:'staff-tenants',date:t.created_at}))
@@ -3199,28 +3294,53 @@ function StaffPortal({ linkedBrand, auth, role, availablePortals = [], onSwitchP
         ...(unreadCount?[{title:'Review updates',description:unreadCount+' unread notifications',target:'staff-notifications'}]:[]),
         {title:role==='caretaker'?'Review care tasks':role==='lawyer'?'Review shared documents':'Review assignments',description:'Open your linked records',target:role==='caretaker'?'staff-caretaker-operations':role==='lawyer'?'staff-documents':'staff-properties'}
       ]}/>
-    <WorkspaceSnapshot title={role === 'caretaker' ? 'Care overview' : role === 'lawyer' ? 'Matter overview' : 'Assignment overview'} onNavigate={jumpToWorkspaceSection}
-      metrics={[
-        {label:'Assigned properties',value:properties.length,icon:Building2,target:'staff-properties'},
-        {label:'Tenant contacts',value:tenants.length,icon:Users,target:'staff-tenants'},
-        {label:'Open matters',value:openCaseCount,icon:MessageCircle,target:'staff-complaints',tone:openCaseCount?'attention':''},
-        {label:'Unread updates',value:unreadCount,icon:Bell,target:'staff-notifications'}
-      ]}
-      actions={shortcuts.map(([label,target,icon])=>({label,target,icon}))}/>
-    <PortalSectionNavigation items={sectionLinks} label={`${roleLabel} portal sections`}/>
-    <PortalBottomNavigation items={sectionLinks}/>
+    </>}
+
+
+
+
+
+
+
+
+
+
+    {active === 'account-profile-details' && <>
     <div className="staff-section-intro"><span className="eyebrow">YOUR ROLE AT A GLANCE</span><h2>{role === 'caretaker' ? 'Property care, made clear' : role === 'lawyer' ? 'Your legal work, in one place' : 'Your property relationships'}</h2><p>{roleDescription}</p></div>
     <div className="tenant-profile-grid"><section className="panel tenant-profile-section"><span className="eyebrow">CONTACT DETAILS</span><h2>{staffName}</h2><p>{staff?.email || auth.email}</p><p>{staff?.phone || 'Ask your property manager to add a phone number.'}</p><p>{staff?.permanent_address || 'No address is on file.'}</p></section><section className="panel tenant-profile-section"><span className="eyebrow">YOUR RESPONSIBILITIES</span><h2>{roleLabel}</h2><p>{roleDescription}</p><div className="tenant-profile-facts"><span>Assigned properties <b>{properties.length}</b></span><span>Tenant contacts <b>{tenants.length}</b></span></div></section></div>
+    </>}
+    {active === 'staff-properties' && <>
     <section id="staff-properties" className="panel tenant-profile-section"><div className="panel-heading"><div><span className="eyebrow">PROPERTY RECORDS</span><h2>Properties assigned to you</h2><p>Review the locations and property details connected to your role.</p></div></div>{properties.length ? <div className="property-grid">{properties.map((property) => <article className="panel tenant-profile-section staff-property-card" key={property.id}><span className="eyebrow">{property.property_type || 'PROPERTY'} · {property.status || 'ASSIGNED'}</span><h2>{property.name}</h2><p>{[property.address, property.city, property.state, property.country].filter(Boolean).join(', ') || 'Address not provided'}</p></article>)}</div> : <EmptyState title="No properties assigned yet" text="Your property manager will add the property records connected to your role here."/>}</section>
+    </>}
+    {active === 'staff-tenants' && <>
     <section id="staff-tenants" className="panel tenant-profile-section"><div className="panel-heading"><div><span className="eyebrow">TENANT RELATIONSHIPS</span><h2>Tenant contacts</h2><p>People associated with the properties you support. Use the private conversation area below for property-related messages.</p></div></div>{tenants.length ? <div className="table-wrap"><table><thead><tr><th>TENANT</th><th>EMAIL</th><th>PHONE</th><th>AGREEMENT</th><th>PROPERTY</th><th>CONTACT</th></tr></thead><tbody>{tenants.map((tenant) => <tr key={tenant.id}><td>{displayPersonName(tenant.full_name)}</td><td>{tenant.email || '—'}</td><td>{tenant.phone || '—'}</td><td>{dateLabel(tenant.lease_start)} – {dateLabel(tenant.lease_end)}</td><td>{properties.find((property) => property.id === tenant.property_id)?.name || 'Not allocated'}</td><td><span className="caretaker-contact-actions">{tenant.email&&<a href={`mailto:${tenant.email}`}>Email</a>}{tenant.phone&&<a href={`tel:${tenant.phone.replace(/[^+\d]/g,'')}`}>Call</a>}</span></td></tr>)}</tbody></table></div> : <EmptyState title="No tenant contacts assigned" text="Tenant records connected to your properties will appear here when your property manager assigns them."/>}</section>
+    </>}
+    {active === 'staff-payment-records' && <>
     <StaffPaymentRegister auth={auth} staff={staff} tenants={tenants} properties={properties}/>
+    </>}
+    {active === 'staff-documents' && <>
     <ParticipantDocumentLibrary auth={auth}/>
+    </>}
+    {active === 'staff-wanted-requests' && <>
     <WantedRequestInbox client={supabase}/>
+    </>}
+    {active === 'staff-caretaker-operations' && <>
     {role === 'caretaker' && staff && <CaretakerOperations auth={auth} staff={staff} tenants={tenants} properties={properties}/>}
+      {!staff && <p role="status">Your staff profile has not been linked yet.</p>}
+    </>}
+    {active === 'account-profile-details' && <>
     <div id="account-profile-details"><><AccountProfileDetails auth={auth} role={role}/><SecurityCentre client={supabase}/></></div>
+    </>}
+    {active === 'staff-account-roles' && <>
     <div id="staff-account-roles"><AccountUpgradePanel client={supabase} auth={auth} role={role} availableRoles={availablePortals} canReview={canReviewUpgrades} onOpenReview={onOpenUpgradeReview}/></div>
+    </>}
+    {active === 'staff-private-messages' && <>
     {staff&&<PropertyMessagePanel auth={auth} staff={staff}/>}
+      {!staff && <p role="status">Your staff profile has not been linked yet.</p>}
+    </>}
+    {active === 'staff-complaints' && <>
     {['agent','caretaker','lawyer'].includes(role) && <div id="staff-complaints"><ComplaintInbox records={cases} activeComplaint={activeComplaint} setActiveComplaint={setActiveComplaint} messages={messages} onSend={onSend} onResolution={onResolution} currentUserId={auth.id} allowNew={false} unreadCounts={complaintUnreadCounts} onOpenComplaint={onOpenComplaint}/></div>}
+    </>}
     {toast && <div className="toast"><Check size={16}/>{toast}<button aria-label="Dismiss notification" onClick={onClearToast}><X size={15}/></button></div>}
   </main><footer className="linked-portal-footer"><b>{linkedBrand?.business_name || "Property management"}</b><span>Powered by Yemilaz Properties</span></footer></div>;
 }
@@ -3417,7 +3537,7 @@ function ParticipantDocumentLibrary({ auth }) {
   return <section id="staff-documents" className="panel tenant-profile-section"><div className="panel-heading"><div><span className="eyebrow">SHARED DOCUMENTS</span><h2>Documents for your assignments</h2><p>Files shared with your account are stored here for reference and download.</p></div><label>Sort<select aria-label="Sort documents" value={sortBy} onChange={(event) => { setSortBy(event.target.value); setPage(1); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></label></div>{pageDocuments.map((file) => <article className="tenant-document-row" key={file.id}><div><b>{file.title}</b><small>{file.document_category?.replaceAll('_', ' ')} · {dateLabel(file.created_at?.slice(0, 10))}</small></div><button className="secondary-button" onClick={() => download(file.storage_path)}><Download size={15}/> Download PDF</button></article>)}<PaginationControls total={sorted.length} page={page} setPage={setPage} label="assignment documents"/>{!sorted.length && !feedback && <p>No documents have been shared with your account yet.</p>}{feedback && <p className="setup-note" role="status">{feedback}</p>}</section>;
 }
 
-function TenantOperations({ auth, tenant, properties }) {
+function TenantOperations({ active, auth, tenant, properties }) {
   const [items,setItems]=useState([]),[documents,setDocuments]=useState([]),[sharedFiles,setSharedFiles]=useState([]),[charges,setCharges]=useState([]),[notices,setNotices]=useState([]),[inspections,setInspections]=useState([]),[updates,setUpdates]=useState([]),[staff,setStaff]=useState([]),[profileRequests,setProfileRequests]=useState([]);
   const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[fileSort,setFileSort]=useState('newest'),[docFilter,setDocFilter]=useState('all'),[replyDrafts,setReplyDrafts]=useState({});
   async function refresh(){
@@ -3460,17 +3580,41 @@ function TenantOperations({ auth, tenant, properties }) {
   const {pageItems:pageSignatures,controls:tenantSignaturePagination}=usePaginatedItems(documents,'tenancy documents');
   const categories=[...new Set(sharedFiles.map(f=>f.document_category).filter(Boolean))];
   return <>
+    {message&&<p className="setup-note" role="status">{message}</p>}
+    {active === 'home' && <>
     {(overdue.length>0||leaseEnded||renewalDue)&&<section className={`panel tenancy-alert-panel ${overdue.length>0||leaseEnded?'has-urgent-alert':''}`} aria-live="polite"><span className="eyebrow">TENANCY REMINDERS</span><h2>{overdue.length>0?'Action may be needed':leaseEnded?'Lease end date passed':'Lease renewal coming up'}</h2>{overdue.length>0&&<p><b>{currency(overdue.reduce((sum,c)=>sum+Number(c.amount||0),0))}</b> in charges is past its recorded due date. Please contact your property manager if you have paid or need to discuss the balance.</p>}{leaseEnded&&<p>Your recorded lease end date was {dateLabel(tenant.lease_end)}. Contact your property manager to confirm your renewal or next steps.</p>}{renewalDue&&<p>Your lease is due to end on {dateLabel(tenant.lease_end)}. Please contact your property manager to discuss renewal before that date.</p>}</section>}
+    </>}
+    {active === 'tenant-account' && <>
     <section id="tenant-summary" className="tenant-summary-grid">{[[Wallet,'Outstanding charges',currency(unpaid.reduce((sum,c)=>sum+Number(c.amount||0),0)),`${unpaid.length} unpaid or upcoming items`],[Wrench,'Open maintenance',openRepairs.length,`${items.length} total requests`],[CalendarDays,'Upcoming inspections',upcoming.length,upcoming[0]?`Next: ${dateLabel(upcoming[0].inspection_date)}`:'No inspections scheduled']].map(([Icon,label,value,note])=><article className="panel tenant-summary-card" key={label}><span><Icon size={18}/></span><b>{value}</b><strong>{label}</strong><small>{note}</small></article>)}</section>
+    </>}
+    {active === 'tenant-payments' && <>
     <section id="tenant-payments" className="panel tenant-profile-section"><div className="panel-heading"><div><span className="eyebrow">ACCOUNT ACTIVITY</span><h2>Rent and charge history</h2><p>When your lease reaches its end date, an unpaid renewal charge is added here for the next rent period. It appears in outstanding charges until your property manager records it as paid or updates the tenancy. Contact your property manager if the amount or renewal needs correction. Online payments are not available in this portal; receipts shared with you are available in your property documents.</p></div></div>{charges.length?<><div className="table-wrap"><table><thead><tr><th>CHARGE</th><th>DUE</th><th>PAID</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody>{pageCharges.map(c=><tr key={c.id}><td>{c.description||c.category||'Property charge'}</td><td>{dateLabel(c.due_date)}</td><td>{dateLabel(c.paid_at?.slice(0,10))}</td><td>{currency(c.amount)}</td><td><span className={`status-pill status-${c.status}`}>{c.status}</span></td></tr>)}</tbody></table></div>{chargePagination}</>:<p>No charges have been recorded for this property account yet.</p>}</section>
+    </>}
+    {active === 'tenant-notices' && <>
     <section id="tenant-notices" className="panel tenant-profile-section"><span className="eyebrow">FROM YOUR PROPERTY MANAGER</span><h2>Property notices</h2>{notices.length ? <>{pageNotices.map(n=><article className="tenant-notice" key={n.id}><div><b>{n.title}</b><small>{n.priority} · {dateLabel(n.created_at?.slice(0,10))}</small></div><p>{n.body}</p></article>)}{noticePagination}</> : <p>No notices have been shared for this property yet.</p>}</section>
+    </>}
+    {active === 'staff-private-messages' && <>
     <PropertyMessagePanel auth={auth} tenant={tenant}/>
+    </>}
+    {active === 'tenant-payments' && <>
     <StaffPaymentTenantView tenant={tenant}/>
-    <section id="tenant-maintenance" className="panel tenant-profile-section tenant-maintenance"><div className="panel-heading"><div><span className="eyebrow">PROPERTY CARE</span><h2>Maintenance requests</h2><p>Track progress and reply to the assigned team here.</p></div></div><form onSubmit={submit}><div className="form-row"><label>Issue title<input required name="title" minLength="3" maxLength="160" placeholder="e.g. Water leak in bathroom"/></label><label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label></div><label>Describe the issue<textarea name="description" required minLength="10" maxLength="4000" rows="3"/></label><label>Photo evidence (optional)<input type="file" name="evidence" accept="image/jpeg,image/png,image/webp"/><small>JPG, PNG or WebP, up to 10 MB.</small></label><button className="primary-button" disabled={busy}>{busy?'Sending…':'Send maintenance request'}</button></form>{message&&<p className="setup-note" role="status">{message}</p>}<div className="tenant-request-list">{pageMaintenance.map(item=><article key={item.id}><div className="tenant-maintenance-heading"><b>{item.title}</b><span className="status-pill">{item.status.replaceAll('_',' ')}</span></div><span>{item.description}</span><small>{item.priority} priority · {dateLabel(item.created_at?.slice(0,10))}{item.due_date?` · Target ${dateLabel(item.due_date)}`:''}{item.assigned_staff_id?` · Assigned to ${staff.find(s=>s.id===item.assigned_staff_id)?.full_name||'property team'}`:''}</small>{item.evidence_path&&<button className="text-button" onClick={()=>openEvidence(item.evidence_path)}>View photo evidence</button>}{updates.filter(u=>u.request_id===item.id).map(u=><div className="maintenance-update" key={u.id}><p>{u.body}</p><small>{u.author_id===auth.id?'You · ':'Property team · '}{new Date(u.created_at).toLocaleString()}</small></div>)}<form className="maintenance-reply" onSubmit={e=>reply(e,item)}><label htmlFor={`maintenance-reply-${item.id}`}>Add an update</label><textarea id={`maintenance-reply-${item.id}`} rows="2" maxLength="3000" required value={replyDrafts[item.id]||''} onChange={e=>setReplyDrafts(all=>({...all,[item.id]:e.target.value}))}/><button className="secondary-button" disabled={busy}>Send update</button></form></article>)}</div>{maintenancePagination}{!items.length&&<p>No maintenance requests yet.</p>}</section>
+    <RentCheckout client={supabase} tenant={tenant}/>
+    </>}
+    {active === 'tenant-maintenance' && <>
+    <section id="tenant-maintenance" className="panel tenant-profile-section tenant-maintenance"><div className="panel-heading"><div><span className="eyebrow">PROPERTY CARE</span><h2>Maintenance requests</h2><p>Track progress and reply to the assigned team here.</p></div></div><form onSubmit={submit}><div className="form-row"><label>Issue title<input required name="title" minLength="3" maxLength="160" placeholder="e.g. Water leak in bathroom"/></label><label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label></div><label>Describe the issue<textarea name="description" required minLength="10" maxLength="4000" rows="3"/></label><label>Photo evidence (optional)<input type="file" name="evidence" accept="image/jpeg,image/png,image/webp"/><small>JPG, PNG or WebP, up to 10 MB.</small></label><button className="primary-button" disabled={busy}>{busy?'Sending…':'Send maintenance request'}</button></form><div className="tenant-request-list">{pageMaintenance.map(item=><article key={item.id}><div className="tenant-maintenance-heading"><b>{item.title}</b><span className="status-pill">{item.status.replaceAll('_',' ')}</span></div><span>{item.description}</span><small>{item.priority} priority · {dateLabel(item.created_at?.slice(0,10))}{item.due_date?` · Target ${dateLabel(item.due_date)}`:''}{item.assigned_staff_id?` · Assigned to ${staff.find(s=>s.id===item.assigned_staff_id)?.full_name||'property team'}`:''}</small>{item.evidence_path&&<button className="text-button" onClick={()=>openEvidence(item.evidence_path)}>View photo evidence</button>}{updates.filter(u=>u.request_id===item.id).map(u=><div className="maintenance-update" key={u.id}><p>{u.body}</p><small>{u.author_id===auth.id?'You · ':'Property team · '}{new Date(u.created_at).toLocaleString()}</small></div>)}<form className="maintenance-reply" onSubmit={e=>reply(e,item)}><label htmlFor={`maintenance-reply-${item.id}`}>Add an update</label><textarea id={`maintenance-reply-${item.id}`} rows="2" maxLength="3000" required value={replyDrafts[item.id]||''} onChange={e=>setReplyDrafts(all=>({...all,[item.id]:e.target.value}))}/><button className="secondary-button" disabled={busy}>Send update</button></form></article>)}</div>{maintenancePagination}{!items.length&&<p>No maintenance requests yet.</p>}</section>
+    </>}
+    {active === 'tenant-dates' && <>
     <section id="tenant-dates" className="panel tenant-profile-section"><div className="panel-heading"><div><span className="eyebrow">IMPORTANT DATES</span><h2>Inspections and lease dates</h2></div></div><div className="tenant-date-list">{tenant.lease_start&&<article><b>Lease started</b><span>{dateLabel(tenant.lease_start)}</span></article>}{tenant.lease_end&&<article><b>Lease ends</b><span>{dateLabel(tenant.lease_end)}</span></article>}{upcoming.map(i=><article key={i.id}><b>{i.inspection_type?.replaceAll('_',' ')||'Property inspection'}</b><span>{dateLabel(i.inspection_date)} · {i.notes||i.condition}</span></article>)}{!tenant.lease_start&&!tenant.lease_end&&!upcoming.length&&<p>No upcoming dates are recorded.</p>}</div></section>
+    </>}
+    {active === 'tenant-files' && <>
     <section id="tenant-files" className="panel tenant-profile-section"><div className="panel-heading"><div><span className="eyebrow">SHARED PROPERTY FILES</span><h2>Documents from your landlord</h2></div><div className="tenant-document-filters"><label>Category<select aria-label="Filter property documents" value={docFilter} onChange={e=>setDocFilter(e.target.value)}><option value="all">All categories</option>{categories.map(c=><option value={c} key={c}>{c.replaceAll('_',' ')}</option>)}</select></label><label>Sort<select aria-label="Sort property documents" value={fileSort} onChange={e=>setFileSort(e.target.value)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></label></div></div>{pageSharedFiles.map(file=><article className="tenant-document-row" key={file.id}><div><b>{file.title}</b><small>{file.document_category?.replaceAll('_',' ')||'Shared file'} · {dateLabel(file.created_at?.slice(0,10))}</small></div><button className="secondary-button" onClick={()=>openShared(file.storage_path)}><Download size={15}/> Download</button></article>)}{sharedFilePagination}{!sortedSharedFiles.length&&<p>No files match this filter, or no documents have been shared yet.</p>}</section>
+    </>}
+    {active === 'tenant-profile-requests' && <>
     <section id="tenant-profile-requests" className="panel tenant-profile-section"><span className="eyebrow">PROFILE DETAILS</span><h2>Request a profile correction</h2><p>For your security, your landlord reviews and approves changes to your tenancy record.</p><form className="maintenance-reply" onSubmit={requestProfile}><div className="form-row"><label>Field to update<select name="field_name"><option value="phone">Phone number</option><option value="full_name">Full name</option><option value="permanent_address">Permanent address</option></select></label><label>Correct information<input name="requested_value" required minLength="2" maxLength="500"/></label></div><label>Note (optional)<textarea name="note" rows="2" maxLength="1000"/></label><button className="secondary-button" disabled={busy}>Request correction</button></form>{pageProfileRequests.map(r=><article className="tenant-notice" key={r.id}><b>{r.field_name.replaceAll('_',' ')}: {r.requested_value}</b><small>{r.status} · {dateLabel(r.created_at?.slice(0,10))}{r.response?` · ${r.response}`:''}</small></article>)}{profileRequestPagination}</section>
-    <RentCheckout client={supabase} tenant={tenant}/><section id="tenant-signatures" className="panel tenant-profile-section"><span className="eyebrow">TENANCY DOCUMENTS</span><h2>Review and sign</h2>{pageSignatures.map(document=><article className="tenant-document-row" key={document.id}><div><b>{document.document_type.replaceAll('_',' ')}</b><small>Version {document.document_version} · {document.signer_role==='landlord'?'Landlord has signed':'Signed by you'} · {new Date(document.signed_at).toLocaleDateString()}</small><details><summary>Read document</summary><pre className="document-snapshot">{document.document_text}</pre></details></div>{document.signer_role==='landlord'&&!documents.some(item=>item.document_type===document.document_type&&item.document_version===document.document_version&&item.signer_id===auth.id)&&<button className="primary-button" onClick={()=>signDocument(document)}>Review &amp; sign</button>}</article>)}{tenantSignaturePagination}{!documents.length&&<p>Your landlord has not shared a document for signature yet.</p>}<p className="setup-note">Typed signature and timestamp records are provided; this is not a certified electronic-signature service.</p></section>
+    </>}
+    {active === 'tenant-signatures' && <>
+<section id="tenant-signatures" className="panel tenant-profile-section"><span className="eyebrow">TENANCY DOCUMENTS</span><h2>Review and sign</h2>{pageSignatures.map(document=><article className="tenant-document-row" key={document.id}><div><b>{document.document_type.replaceAll('_',' ')}</b><small>Version {document.document_version} · {document.signer_role==='landlord'?'Landlord has signed':'Signed by you'} · {new Date(document.signed_at).toLocaleDateString()}</small><details><summary>Read document</summary><pre className="document-snapshot">{document.document_text}</pre></details></div>{document.signer_role==='landlord'&&!documents.some(item=>item.document_type===document.document_type&&item.document_version===document.document_version&&item.signer_id===auth.id)&&<button className="primary-button" onClick={()=>signDocument(document)}>Review &amp; sign</button>}</article>)}{tenantSignaturePagination}{!documents.length&&<p>Your landlord has not shared a document for signature yet.</p>}<p className="setup-note">Typed signature and timestamp records are provided; this is not a certified electronic-signature service.</p></section>
+    </>}
   </>;
 }
 
@@ -3670,69 +3814,104 @@ function OperationsHub({ page, auth, tenants, properties, isAdmin, onRecordDocum
 }
 
 function StakeholderPortal({ linkedBrand, auth, role, availablePortals = [], onSwitchPortal, tenant, contacts, cases, activeComplaint, setActiveComplaint, messages, onSend, onResolution, properties, onSubmitComplaint, notifications, onReadNotification, complaintUnreadCounts, onOpenComplaint, onSignOut, toast, onClearToast, onDownloadDocuments, tenantDocsBusy, canReviewUpgrades = false, onOpenUpgradeReview }) {
-  const [newComplaint, setNewComplaint] = useState(false);
+
   const isTenant = role === 'tenant';
   const property = tenant?.property_id ? properties.find((item) => item.id === tenant.property_id) : null;
   const roleLabel = isTenant ? 'Tenant' : portalRoleLabels[role] || (auth.user_metadata?.stakeholder_kind === 'property_seeker' ? 'Property seeker' : 'Property member');
-
-  if (newComplaint) return <div className="brand-site theme-jade"><PublicComplaintRoom properties={properties} tenants={tenant ? [tenant] : []} recipients={contacts} roleDefault={isTenant ? 'Tenant' : ''} onBack={() => setNewComplaint(false)} onSubmit={async (event) => { const submitted = await onSubmitComplaint(event); if (submitted) setNewComplaint(false); }}/>{toast && <div className="toast"><Check size={16}/>{toast}<button aria-label="Dismiss notification" onClick={onClearToast}><X size={15}/></button></div>}</div>;
-
-  return <div className={`brand-site theme-jade ${isTenant ? 'tenant-workspace-shell' : ''}`} style={brandStyle(linkedBrand)}>
-    <header className="portal-header"><div className="portal-header-identity"><BrandLockup name={linkedBrand?.business_name || "Property management"} image={linkedBrand?.brand_image_url}/><span className="portal-role-chip">{roleLabel} portal</span></div><div className="portal-header-actions"><AccountPortalSwitcher roles={availablePortals} activeRole={role} onSelect={onSwitchPortal}/><button className="homepage-visibility-shortcut" onClick={() => window.location.assign(`${window.location.pathname}?portal=account&section=roommates`)}><Users size={15}/><span>Roommate Finder</span></button><button className="homepage-visibility-shortcut" onClick={() => window.location.assign(`${window.location.pathname}?portal=account&section=community`)}><Sparkles size={15}/><span>Community spotlight</span></button><div id="portal-notifications"><PortalNotificationCenter notices={notifications} onRead={onReadNotification}/></div>{canReviewUpgrades&&<button className="secondary-button" onClick={onOpenUpgradeReview}><ShieldCheck size={14}/> Upgrade reviews</button>}<AccountProfilePhoto auth={auth}/><span className="portal-email" title={auth.email}>{auth.email}</span><button className="secondary-button portal-logout" onClick={onSignOut}><LogOut size={15}/> Log out</button></div></header>
-    <main className={`stakeholder-portal ${isTenant ? 'tenant-workspace' : ''}`}>
-      <section className="panel tenant-profile-card"><div><span className="eyebrow">{roleLabel.toUpperCase()} PORTAL</span><h1>Welcome, {displayPersonName(tenant?.full_name || auth.user_metadata?.full_name || 'Tenant')}</h1><p>Your property details, charges, documents and conversations in one place.</p></div>{isTenant && <div className="welcome-actions"><button className="primary-button" onClick={() => setNewComplaint(true)}><Plus size={16}/> Raise a property concern</button><button className="secondary-button" onClick={onDownloadDocuments} disabled={tenantDocsBusy}><Download size={15}/>{tenantDocsBusy ? 'Preparing documents…' : 'Download documents'}</button></div>}</section>
-      <WorkspaceActionCentre onNavigate={jumpToWorkspaceSection} notices={notifications}
-        destinations={isTenant && tenant ? [
-          {id:'tenant-account',title:'My tenancy'},{id:'tenant-payments',title:'Charges'},{id:'tenant-maintenance',title:'Maintenance'},
-          {id:'tenant-dates',title:'Key dates'},{id:'tenant-files',title:'Property files'},{id:'tenant-signatures',title:'Agreements'},
-          {id:'staff-private-messages',title:'Messages'},{id:'tenant-complaints',title:'Complaints'},{id:'tenant-account-roles',title:'Account roles'}
-        ] : [{id:'community-account',title:'My profile'},{id:'staff-documents',title:'Documents'},{id:'tenant-complaints',title:'Complaints'},{id:'tenant-account-roles',title:'Account roles'}]}
-        items={[
-          ...(notifications.some(n=>!n.read_at)?[{title:'Review updates',description:'You have unread notifications',target:'portal-notifications'}]:[]),
-          ...(isTenant && tenant && tenant.lease_end && tenant.lease_end>=localDateISO() && tenant.lease_end<=addDaysISO(localDateISO(),30)?[{title:'Review lease end date',description:dateLabel(tenant.lease_end),target:'tenant-dates',urgent:true}]:[]),
-          {title:isTenant?'Review tenancy charges':'Review your profile',description:isTenant?'View recorded charges and payment status':'Manage your account details',target:isTenant && tenant?'tenant-payments':'account-profile-details'}
-        ]}/>
-      <WorkspaceSnapshot title={isTenant ? 'Your tenancy at a glance' : 'Your account at a glance'} onNavigate={jumpToWorkspaceSection}
-        metrics={isTenant && tenant ? [
-          {label:'Rent amount',value:tenant.rent_amount != null ? currency(tenant.rent_amount) : 'Not recorded',icon:Wallet,target:'tenant-payments'},
-          {label:'Lease ends',value:dateLabel(tenant.lease_end),icon:CalendarDays,target:'tenant-dates'},
-          {label:'Tenancy status',value:tenant.status || 'Not recorded',icon:ShieldCheck,target:'tenant-account'},
-          {label:'Unread updates',value:notifications.filter(n=>!n.read_at).length,icon:Bell,target:'portal-notifications'}
-        ] : [{label:'Unread updates',value:notifications.filter(n=>!n.read_at).length,icon:Bell,target:'account-profile-details'}, {label:'Your complaints',value:cases.length,icon:MessageCircle,target:'tenant-complaints'}]}
-        actions={isTenant && tenant ? [{label:'Review charges',target:'tenant-payments',icon:Wallet},{label:'Maintenance',target:'tenant-maintenance',icon:Wrench},{label:'Agreements',target:'tenant-signatures',icon:FileText}] : [{label:'Account roles',target:'tenant-account-roles',icon:Users},{label:'Complaints',target:'tenant-complaints',icon:MessageCircle}]}/>
-      <PortalBottomNavigation items={isTenant && tenant ? [
-        { id: 'account-profile-details', title: 'Profile' }, { id: 'tenant-account', title: 'My tenancy' },
-        { id: 'tenant-payments', title: 'Charges' }, { id: 'staff-private-messages', title: 'Messages' }
-      ] : [{ id: 'account-profile-details', title: 'Profile' }, { id: 'community-account', title: 'My profile' }, { id: 'tenant-complaints', title: 'Complaints' }]}/>
-      <PortalSectionNavigation items={isTenant && tenant ? [
+  const links = isTenant && tenant ? [
         { id: 'account-profile-details', title: 'Profile & verification' },
-        { id: 'tenant-account', title: 'My tenancy' }, { id: 'tenant-summary', title: 'Overview' }, { id: 'tenant-payments', title: 'Charges' },
+        { id: 'tenant-account', title: 'My tenancy' }, { id: 'tenant-payments', title: 'Charges' },
         { id: 'tenant-notices', title: 'Notices' }, { id: 'staff-private-messages', title: 'Messages' }, { id: 'tenant-maintenance', title: 'Maintenance' },
         { id: 'tenant-dates', title: 'Key dates' }, { id: 'tenant-files', title: 'Property files' }, { id: 'tenant-profile-requests', title: 'Profile updates' },
         { id: 'tenant-signatures', title: 'Agreements' }, { id: 'tenant-complaints', title: 'Complaints' }, { id: 'tenant-account-roles', title: 'Account roles' },
       ] : [
         { id: 'account-profile-details', title: 'Profile & verification' },
-        { id: 'community-account', title: 'My profile' }, { id: 'staff-documents', title: 'Documents' }, { id: 'tenant-complaints', title: 'Complaints' },
+        ...(isTenant ? [{id:'tenant-account',title:'My tenancy'}] : [{id:'community-account',title:'My profile'}, {id:'staff-documents',title:'Documents'}]), { id: 'tenant-complaints', title: 'Complaints' },
         { id: 'tenant-account-roles', title: 'Account roles' },
-      ]} label={`${roleLabel} portal sections`}/>
+  ];
+  if (isTenant) links.push({id:'new-concern',title:'Raise a property concern'});
+  const navigation = useCustomerPages(auth, role, links);
+  const {active,go} = navigation;
+
+  if (active === 'new-concern') return <div className="brand-site theme-jade"><PublicComplaintRoom properties={properties} tenants={tenant ? [tenant] : []} recipients={contacts} roleDefault={isTenant ? 'Tenant' : ''} onBack={() => go('tenant-complaints')} onSubmit={async (event) => { const submitted = await onSubmitComplaint(event); if (submitted) go('tenant-complaints'); }}/>{toast && <div className="toast"><Check size={16}/>{toast}<button aria-label="Dismiss notification" onClick={onClearToast}><X size={15}/></button></div>}</div>;
+
+  return <div className={`brand-site theme-jade ${isTenant ? 'tenant-workspace-shell' : ''}`} style={brandStyle(linkedBrand)}>
+    <header className="portal-header"><div className="portal-header-identity"><BrandLockup name={linkedBrand?.business_name || "Property management"} image={linkedBrand?.brand_image_url}/><span className="portal-role-chip">{roleLabel} portal</span></div><div className="portal-header-actions"><AccountPortalSwitcher roles={availablePortals} activeRole={role} onSelect={onSwitchPortal}/><button className="homepage-visibility-shortcut" onClick={() => window.location.assign(`${window.location.pathname}?portal=account&section=roommates`)}><Users size={15}/><span>Roommate Finder</span></button><button className="homepage-visibility-shortcut" onClick={() => window.location.assign(`${window.location.pathname}?portal=account&section=community`)}><Sparkles size={15}/><span>Community spotlight</span></button><div id="portal-notifications"><PortalNotificationCenter notices={notifications} onRead={onReadNotification}/></div>{canReviewUpgrades&&<button className="secondary-button" onClick={onOpenUpgradeReview}><ShieldCheck size={14}/> Upgrade reviews</button>}<AccountProfilePhoto auth={auth}/><span className="portal-email" title={auth.email}>{auth.email}</span><button className="secondary-button portal-logout" onClick={onSignOut}><LogOut size={15}/> Log out</button></div></header>
+    <main className={`stakeholder-portal ${isTenant ? 'tenant-workspace' : ''}`}>
+      <CustomerPages {...navigation}/>
+    {active === 'home' && <>
+      <section className="panel tenant-profile-card"><div><span className="eyebrow">{roleLabel.toUpperCase()} PORTAL</span><h1>Welcome, {displayPersonName(tenant?.full_name || auth.user_metadata?.full_name || roleLabel)}</h1><p>Choose a page to review your records or manage your account.</p></div>{isTenant && <div className="welcome-actions"><button className="primary-button" onClick={() => go('new-concern')}><Plus size={16}/> Raise a property concern</button><button className="secondary-button" onClick={onDownloadDocuments} disabled={tenantDocsBusy}><Download size={15}/>{tenantDocsBusy ? 'Preparing documents…' : 'Download documents'}</button></div>}</section>
+    </>}
+    {active === 'activity' && <>
+      <WorkspaceActionCentre onNavigate={go} notices={notifications}
+        destinations={links}
+
+
+
+
+        items={[
+          ...(notifications.some(n=>!n.read_at)?[{title:'Review updates',description:'You have unread notifications',target:'portal-notifications'}]:[]),
+          ...(isTenant && tenant && tenant.lease_end && tenant.lease_end>=localDateISO() && tenant.lease_end<=addDaysISO(localDateISO(),30)?[{title:'Review lease end date',description:dateLabel(tenant.lease_end),target:'tenant-dates',urgent:true}]:[]),
+          {title:isTenant?'Review tenancy charges':'Review your profile',description:isTenant?'View recorded charges and payment status':'Manage your account details',target:isTenant && tenant?'tenant-payments':'account-profile-details'}
+        ]}/>
+    </>}
+    {active === 'home' && <>
+      <WorkspaceSnapshot title={isTenant ? 'Your tenancy at a glance' : 'Your account at a glance'} onNavigate={go}
+        metrics={isTenant && tenant ? [
+          {label:'Rent amount',value:tenant.rent_amount != null ? currency(tenant.rent_amount) : 'Not recorded',icon:Wallet,target:'tenant-payments'},
+          {label:'Lease ends',value:dateLabel(tenant.lease_end),icon:CalendarDays,target:'tenant-dates'},
+          {label:'Tenancy status',value:tenant.status || 'Not recorded',icon:ShieldCheck,target:'tenant-account'},
+          {label:'Unread updates',value:notifications.filter(n=>!n.read_at).length,icon:Bell,target:'portal-notifications'}
+        ] : [{label:'Unread updates',value:notifications.filter(n=>!n.read_at).length,icon:Bell,target:'portal-notifications'}, {label:'Your complaints',value:cases.length,icon:MessageCircle,target:'tenant-complaints'}]}
+        actions={isTenant && tenant ? [{label:'Review charges',target:'tenant-payments',icon:Wallet},{label:'Maintenance',target:'tenant-maintenance',icon:Wrench},{label:'Agreements',target:'tenant-signatures',icon:FileText}] : [{label:'Account roles',target:'tenant-account-roles',icon:Users},{label:'Complaints',target:'tenant-complaints',icon:MessageCircle}]}/>
+    </>}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         {isTenant && <>
+    {active === 'tenant-account' && <>
         <div className="tenant-profile-grid">
           <section id="tenant-account" className="panel tenant-profile-section"><span className="eyebrow">YOUR ACCOUNT</span><h2>{displayPersonName(tenant?.full_name || auth.user_metadata?.full_name || 'Tenant profile')}</h2><p>{tenant?.email || auth.email}</p><p>{tenant?.phone || 'Phone number not provided'}</p><p>{tenant?.permanent_address || 'Address not provided'}</p><div className="tenant-profile-facts"><span>Agreement starts <b>{dateLabel(tenant?.lease_start)}</b></span><span>Agreement ends <b>{dateLabel(tenant?.lease_end)}</b></span><span>Status <b>{tenant?.status || 'Profile not linked'}</b></span></div></section>
           <section className="panel tenant-profile-section"><span className="eyebrow">YOUR RENTAL PROPERTY</span><h2>{property?.name || 'Property not assigned'}</h2><p>{property ? [property.address, property.city, property.state, property.country].filter(Boolean).join(', ') : 'Your landlord can assign a property to your tenancy profile.'}</p>{tenant?.rent_amount != null && <p>Rent: <b>{currency(tenant.rent_amount)}</b></p>}<div className="tenant-profile-facts">{contacts.map((contact) => <span key={contact.id}>{contact.role === 'caretaker' ? 'Caretaker' : contact.role === 'lawyer' ? 'Lawyer' : contact.role === 'landlord' ? 'Landlord' : 'Agent'} <b>{contact.full_name}</b></span>)}</div></section>
         </div>
         {!tenant && <div className="panel tenant-profile-section" role="status"><span className="eyebrow">TENANCY LINK</span><h2>Your sign-in is active</h2><p>We could not find a tenancy record linked to <b>{auth.email}</b>. Ask your landlord to check that this is the email on your tenant record and resend your invitation if needed.</p></div>}
-        {tenant && <TenantOperations auth={auth} tenant={tenant} properties={properties}/>}
+    </>}
+        {tenant && <TenantOperations active={active} auth={auth} tenant={tenant} properties={properties}/>}
       </>}
+    {active === 'tenant-account-roles' && <>
       <div id="tenant-account-roles"><AccountUpgradePanel client={supabase} auth={auth} role={role} availableRoles={availablePortals} canReview={canReviewUpgrades} onOpenReview={onOpenUpgradeReview}/></div>
+    </>}
+    {active === 'account-profile-details' && <>
       <div id="account-profile-details"><><AccountProfileDetails auth={auth} role={role}/><SecurityCentre client={supabase}/></></div>
+    </>}
+    {active === 'tenant-complaints' && <>
       <div id="tenant-complaints"><ComplaintInbox records={cases} activeComplaint={activeComplaint} setActiveComplaint={setActiveComplaint} messages={messages} onSend={onSend} onResolution={onResolution} currentUserId={auth.id} onNew={() => setNewComplaint(true)} unreadCounts={complaintUnreadCounts} onOpenComplaint={onOpenComplaint}/></div>
+    </>}
+    {active === 'home' && <>
       {!isTenant && role === 'property_seeker' && <section className="workspace-seeker-actions panel">
         <span className="eyebrow">PROPERTY SEARCH</span><h2>Continue exploring</h2>
         <p>Browse listings and manage your saved shortlist on the website.</p>
         <div className="workspace-actions"><button onClick={()=>window.location.assign('/#homes')}><Search size={16}/> Browse properties <ArrowRight size={14}/></button><button onClick={()=>window.location.assign('/?view=roommates')}><Users size={16}/> Roommate Finder <ArrowRight size={14}/></button></div>
       </section>}
+    </>}
+    {active === 'community-account' && <>
       {!isTenant && <section id="community-account" className="panel tenant-profile-section"><span className="eyebrow">YOUR ACCOUNT</span><h2>{auth.user_metadata?.stakeholder_kind === 'property_seeker' ? 'Property seeker profile' : 'Property community profile'}</h2><p>{auth.user_metadata?.full_name || auth.email}</p><p>{auth.user_metadata?.stakeholder_kind === 'property_seeker' ? 'Browse current listings from the website and use your account to follow property complaints or conversations you are invited to.' : 'Use the complaint room to follow cases connected to this account.'}</p></section>}
+    </>}
+    {active === 'staff-documents' && <>
       {!isTenant && <ParticipantDocumentLibrary auth={auth}/>}
+    </>}
       {toast && <div className="toast"><Check size={16}/>{toast}<button aria-label="Dismiss notification" onClick={onClearToast}><X size={15}/></button></div>}
     </main><footer className="linked-portal-footer"><b>{linkedBrand?.business_name || "Property management"}</b><span>Powered by Yemilaz Properties</span></footer>
   </div>;
@@ -3795,15 +3974,15 @@ function WorkspaceSnapshot({ title = 'Your property overview', subtitle, metrics
     {actions.length > 0 && <div className="workspace-actions" aria-label="Quick actions">{actions.map(({ label, target, icon: Icon }) => <button type="button" key={label} onClick={() => onNavigate(target)}><Icon size={16}/>{label}<ArrowRight size={14}/></button>)}</div>}
   </section>;
 }
-function jumpToWorkspaceSection(id) {
-  if (id === 'portal-notifications' || id === 'staff-notifications') {
-    const trigger = document.querySelector('.portal-header .notification-trigger, .portal-header [aria-haspopup="dialog"], .portal-header [aria-expanded]');
-    if (trigger) { trigger.click(); return; }
-    return;
-  }
-  const target = document.getElementById(id);
-  if (target) { target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }); }
-}
+
+
+
+
+
+
+
+
+
 
 function Metric({ icon: Icon, label, value, note, color }) {
   return <div className="metric-card"><div className="metric-top"><span className={`metric-icon ${color}`}><Icon size={18}/></span></div><div className="metric-value">{value}</div><div className="metric-label">{label}</div><div className="metric-note">{note}</div></div>;
